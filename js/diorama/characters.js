@@ -80,6 +80,7 @@
     angel: person(3, 1, [0xe8eef2, 0xc4d0dc, 0x94a2b4], { beard: true }),
     angel2: person(0, 4, [0xf2e6cc, 0xd6c4a2, 0xa69472], { beard: true }),
     lotwife: person(1, 1, [0xe8b0bc, 0xc88a98, 0x9a6070], { long: true }),
+    abimelech: person(2, 2, [0x5a7ab0, 0x3e5a8e, 0x2a3e66], { beard: true }), // king of Gerar (Genesis 20, 21, 26)
   });
   D.PEOPLE = PEOPLE;
 
