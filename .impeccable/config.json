@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-13T23:35:59.560Z",
+        "reason": "assistant decided (not user-confirmed): parchment is the deliberate surface for an illuminated-manuscript Bible reader the user asked to feel like a storybook"
+      }
+    ]
+  }
+}

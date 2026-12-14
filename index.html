@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Illumined</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="bar" id="bar">
+  <span class="brand">Illumined</span>
+  <button class="passage" id="open-picker" aria-haspopup="dialog">
+    <span id="passage-label">Genesis 1</span>
+    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <nav class="bar-actions">
+    <button id="open-story">Story</button>
+    <button id="open-notes">Notes <span class="count" id="notes-count" hidden></span></button>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="stage" id="stage" aria-label="Scene">
+    <div class="stage-inner">
+    <div class="frame" id="frame">
+      <canvas id="scene" width="480" height="270" role="img" aria-label=""></canvas>
+      <div class="verse-overlay" id="overlay" aria-hidden="true" hidden>
+        <p class="vo-ref" id="vo-ref"></p>
+        <p class="vo-text" id="vo-text"></p>
+      </div>
+      <button class="expand" id="expand" aria-label="Full screen scene" title="Full screen (F)">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+    <div class="caption">
+      <p class="meta"><span id="seg-title"></span> <span class="sep">·</span> <span id="seg-ref"></span></p>
+      <p class="moment" id="moment" aria-live="polite"></p>
+      <div class="progress" id="progress" role="group" aria-label="Verses in this story"></div>
+    </div>
+    </div>
+  </section>
+
+  <article class="reader" id="reader" aria-live="polite">
+    <div class="page">
+      <p class="running-head"><span id="book-name"></span><span id="running-chapter"></span></p>
+      <header class="chapter-head">
+        <h1 class="chapter-num" id="chapter-num"></h1>
+      </header>
+      <p class="note-tip" id="note-tip" hidden>
+        <span>Write in the margins: click <b>+</b> beside a verse, select words to highlight them, or press <kbd>N</kbd>.</span>
+        <button id="tip-close" class="icon-btn" aria-label="Dismiss tip">&times;</button>
+      </p>
+      <div class="text" id="text"></div>
+      <nav class="chapter-nav">
+        <button id="prev" class="ghost">&larr; <span id="prev-label"></span></button>
+        <button id="next" class="ghost"><span id="next-label"></span> &rarr;</button>
+      </nav>
+      <p class="colophon">King James Version (1769). Public domain.</p>
+    </div>
+  </article>
+</main>
+
+<!-- Tools for the selected verse; moved in place beneath it while open. -->
+<div class="verse-tools" id="tools" hidden>
+  <label class="visually-hidden" for="tool-text">Note</label>
+  <textarea id="tool-text" rows="2" placeholder="Write a note…"></textarea>
+  <div class="tools-row">
+    <div class="swatches" role="group" aria-label="Highlight">
+      <button data-color="gold" aria-label="Gold highlight" title="Gold"></button>
+      <button data-color="rose" aria-label="Rose highlight" title="Rose"></button>
+      <button data-color="sage" aria-label="Sage highlight" title="Sage"></button>
+      <button data-color="sky" aria-label="Sky highlight" title="Sky"></button>
+      <button data-color="" class="none" aria-label="No highlight" title="No highlight"></button>
+    </div>
+    <span class="tool-status" id="tool-status" aria-live="polite"></span>
+    <button class="tool quiet" id="tool-delete" hidden>Delete</button>
+    <button class="tool" id="tool-done" title="Done (Esc)">Done</button>
+  </div>
+</div>
+
+<!-- Appears over selected words: highlight every verse in the selection, or write a note. -->
+<div class="sel-bar" id="selbar" role="toolbar" aria-label="Highlight selection" hidden>
+  <button data-color="gold" aria-label="Highlight gold"></button>
+  <button data-color="rose" aria-label="Highlight rose"></button>
+  <button data-color="sage" aria-label="Highlight sage"></button>
+  <button data-color="sky" aria-label="Highlight sky"></button>
+  <span class="sel-sep" aria-hidden="true"></span>
+  <button class="sel-note" id="sel-note">Note</button>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo">Undo</button></div>
+
+<aside class="drawer" id="drawer" aria-labelledby="drawer-title" hidden>
+  <header class="drawer-head">
+    <h2 id="drawer-title"></h2>
+    <button id="drawer-close" class="icon-btn" aria-label="Close">&times;</button>
+  </header>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<dialog id="picker" aria-label="Choose a passage">
+  <div class="picker-head">
+    <button id="picker-back" class="ghost" hidden>&larr; Books</button>
+    <h2 id="picker-title">Books</h2>
+    <button id="picker-close" class="icon-btn" aria-label="Close">&times;</button>
+  </div>
+  <div id="picker-body"></div>
+</dialog>
+
+<script src="js/bible.js"></script>
+<script src="data/books.js"></script>
+<script src="data/outline.js"></script>
+<script src="js/diorama/engine.js"></script>
+<script src="js/diorama/characters.js"></script>
+<script src="js/diorama/nature.js"></script>
+<script src="js/diorama/materials.js"></script>
+<script src="js/diorama/scenes/creation.js"></script>
+<script src="js/diorama/scenes/garden.js"></script>
+<script src="js/diorama/scenes/fall.js"></script>
+<script src="js/diorama/scenes/cain-abel.js"></script>
+<script src="js/diorama/scenes/generations.js"></script>
+<script src="js/diorama/scenes/ark.js"></script>
+<script src="js/diorama/scenes/flood.js"></script>
+<script src="js/diorama/scenes/ararat.js"></script>
+<script src="js/diorama/scenes/rainbow.js"></script>
+<script src="js/diorama/scenes/nations.js"></script>
+<script src="js/diorama/scenes/babel.js"></script>
+<script src="js/diorama/scenes/terah.js"></script>
+<script src="js/diorama/scenes/call.js"></script>
+<script src="js/diorama/scenes/parting.js"></script>
+<script src="js/diorama/scenes/kings.js"></script>
+<script src="js/diorama/scenes/stars.js"></script>
+<script src="js/diorama/scenes/hagar.js"></script>
+<script src="js/diorama/scenes/abraham.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

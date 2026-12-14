@@ -1,0 +1,320 @@
+// The shared palette and the living things that appear in more than one scene: people and animals.
+// Everything else (land, trees, water, light) is painted by each scene itself.
+(function (D) {
+  'use strict';
+  const { clamp } = D;
+
+  // Honey-gold sunlight, terracotta, weathered wood, soft greens, gentle blue shadows.
+  D.PAL = {
+    honey: [0xfff3d0, 0xf8dc98, 0xeec06a, 0xd89a42, 0xa86e2c],
+    terra: [0xeeb08a, 0xd88a60, 0xb86a44, 0x8e4c34, 0x5e3226],
+    wood: [0xc4a07a, 0x9a7a58, 0x735840, 0x4e3c30, 0x30262a],
+    green: [0xe0e6a0, 0xb8cc78, 0x8cae5a, 0x6a8e4a, 0x4e6e40, 0x345038, 0x22362c],
+    blue: [0xe4ecf2, 0xb8cce0, 0x8aa6c8, 0x6680aa, 0x4a5e88, 0x34446a, 0x222c4c, 0x141a30, 0x0a0c18],
+    stone: [0xe8dcc6, 0xc8b8a0, 0xa09080, 0x7a6c66, 0x524850],
+    sand: [0xf4e2b8, 0xe2c690, 0xc8a670],
+    cream: 0xfaf2de,
+    ink: 0x1c1418,
+  };
+
+  const PEOPLE = {
+    adam: { skin: [0xc88a64, 0xa86a4c, 0x7e4a38], hair: [0x5a3828, 0x3a2420], beard: true },
+    eve: { skin: [0xd89c78, 0xb87c5c, 0x8c5642], hair: [0x6e3a24, 0x4a2418], long: true },
+    // Genesis 4. wear and cloth are what each usually wears, so they look the same in every scene.
+    cain: { skin: [0xb87a56, 0x96603f, 0x6c4030], hair: [0x3a2a24, 0x22181a], beard: true, wear: 'tunic', cloth: [0xb4644e, 0x8e4a3a, 0x62302a] },
+    abel: { skin: [0xd49a74, 0xb47a58, 0x86543e], hair: [0x8a5a34, 0x5e3a24], beard: true, wear: 'tunic', cloth: [0xf4ecdc, 0xd8ccb4, 0xa8987e] },
+    seth: { skin: [0xcc9068, 0xac704e, 0x80503a], hair: [0x6a4430, 0x48302a], beard: true, wear: 'tunic', cloth: [0xe8d0a0, 0xc8a670, 0x9a7a50] },
+    cainwife: { skin: [0xc88e6a, 0xa66e4e, 0x7a4c38], hair: [0x3e2620, 0x26181a], long: true, wear: 'tunic', cloth: [0xd8a088, 0xb87c66, 0x8a5848] },
+    lamech: { skin: [0xb07250, 0x8e5a3e, 0x64402e], hair: [0x2e2220, 0x1c1418], beard: true, wear: 'tunic', cloth: [0xc86a4a, 0xa04e38, 0x6e3428] },
+    adah: { skin: [0xd09470, 0xb07454, 0x84523e], hair: [0x4a2c22, 0x2e1c1a], long: true, wear: 'tunic', cloth: [0x9ab0c8, 0x7088a8, 0x4e6284] },
+    zillah: { skin: [0xc08460, 0xa06446, 0x764634], hair: [0x6a3a28, 0x48261c], long: true, wear: 'tunic', cloth: [0xe8c070, 0xc89a48, 0x9a7034] },
+    jabal: { skin: [0xbc7e58, 0x9a6242, 0x704432], hair: [0x4a3226, 0x2e201c], beard: true, wear: 'tunic', cloth: [0xe0d4bc, 0xc0b098, 0x8e806c] },
+    jubal: { skin: [0xc88c66, 0xa86c4c, 0x7c4c38], hair: [0x5a3a2a, 0x3a2620], wear: 'tunic', cloth: [0xa8c08a, 0x82986a, 0x5e7050] },
+    tubalcain: { skin: [0xa8684a, 0x885236, 0x5e3a2a], hair: [0x2a1e1c, 0x18120e], beard: true, wear: 'tunic', cloth: [0x8a7a6a, 0x6a5c50, 0x4a4038] },
+    naamah: { skin: [0xd8a07c, 0xb8805e, 0x8a5a44], hair: [0x2e1e1a, 0x1c1214], long: true, wear: 'tunic', cloth: [0xe8b4b0, 0xc88e8c, 0x9a6664] },
+  };
+  // Genesis 5: the line of Seth to Noah and his sons, and generic family (sons, daughters, wives) that
+  // any scene can dress with its own cloth.
+  const SKIN = [[0xd49a74, 0xb47a58, 0x86543e], [0xc88a64, 0xa86a4c, 0x7e4a38], [0xb87a56, 0x96603f, 0x6c4030], [0xcc9068, 0xac704e, 0x80503a], [0xc08460, 0xa06446, 0x764634]];
+  const HAIR = [[0x5a3a2a, 0x3a2620], [0x3a2a24, 0x22181a], [0x6a4430, 0x48302a], [0x2e2220, 0x1c1418], [0x7a4a2c, 0x50301e]];
+  const person = (skin, hair, cloth, more) => Object.assign({ skin: SKIN[skin], hair: HAIR[hair], wear: 'tunic', cloth }, more);
+  Object.assign(PEOPLE, {
+    enos: person(1, 0, [0xd8c8a0, 0xb8a47c, 0x8a7a5a], { beard: true }),
+    cainan: person(4, 1, [0xa8b890, 0x84966e, 0x5e6e50], { beard: true }),
+    mahalaleel: person(0, 2, [0xd0a890, 0xb08470, 0x825e50], { beard: true }),
+    jared: person(2, 3, [0xb8b8c8, 0x9494a8, 0x6a6a80], { beard: true }),
+    enoch: person(3, 4, [0xf4ecdc, 0xdcd0b8, 0xa89a82], { beard: true }),
+    methuselah: person(1, 1, [0x9a8a7a, 0x7a6a5c, 0x564a40], { beard: true }),
+    lamech2: person(4, 0, [0xc8a070, 0xa8804e, 0x7a5a38], { beard: true }), // Noah's father, of Seth's line
+    noah: person(0, 4, [0xe0cca8, 0xc0a880, 0x8e7a5a], { beard: true }),
+    shem: person(1, 2, [0x9ab0c8, 0x7088a8, 0x4e6284], { beard: true }),
+    ham: person(2, 1, [0xc87a5a, 0xa45c42, 0x743e30], { beard: true }),
+    japheth: person(3, 4, [0xb0c090, 0x8ca06e, 0x667852], { beard: true }),
+    wife: person(0, 0, [0xd8a088, 0xb87c66, 0x8a5848], { long: true }),
+    son: person(3, 1, [0xc8b490, 0xa89070, 0x7a6850], { beard: true }),
+    son2: person(2, 0, [0x8aa0b8, 0x6a8098, 0x4c5e74]),
+    daughter: person(1, 4, [0xe8c070, 0xc89a48, 0x9a7034], { long: true }),
+    daughter2: person(4, 3, [0xd8b0c0, 0xb88ca0, 0x8a6478], { long: true }),
+    // Genesis 6-9: Noah's wife and his sons' wives
+    noahwife: person(1, 3, [0xb8a0c8, 0x9480a8, 0x6c5c80], { long: true }),
+    shemwife: person(0, 2, [0xe0b890, 0xc0966c, 0x92704c], { long: true }),
+    hamwife: person(2, 3, [0xd89878, 0xb4765a, 0x865440], { long: true }),
+    japhethwife: person(3, 0, [0xa8c8c0, 0x84a8a0, 0x5e807a], { long: true }),
+    // Genesis 11-: Terah's house
+    terah: person(2, 1, [0x8a7a9a, 0x6a5c7a, 0x4c4258], { beard: true }),
+    abram: person(1, 0, [0xd8c8a8, 0xb8a480, 0x8a7a5a], { beard: true }),
+    sarai: person(0, 3, [0x9a3a4a, 0x7a2c3a, 0x561e2a], { long: true }),
+    lot: person(3, 2, [0x8ab0a0, 0x6a907e, 0x4c6a5c], { beard: true }),
+    nahor: person(4, 1, [0xc0a070, 0x9a7c50, 0x6e5838], { beard: true }),
+    haran: person(2, 4, [0xb0b8c8, 0x8c94a8, 0x646c80], { beard: true }),
+    milcah: person(4, 4, [0xe8d090, 0xc8ac68, 0x9a8048], { long: true }),
+    pharaoh: person(2, 3, [0xfaf6ea, 0xe4dcc8, 0xd8a840], { beard: false }),
+    egyptian: person(4, 3, [0xf4f0e4, 0xdcd4c0, 0xaca28a]),
+    melchizedek: person(1, 2, [0xfcfaf2, 0xece6d4, 0xc8bea4], { beard: true }),
+    sodomking: person(2, 1, [0xa04a7a, 0x7e3460, 0x582444], { beard: true }),
+    eliezer: person(3, 3, [0x7a8a9a, 0x5e6e7e, 0x444f5c], { beard: true }),
+    hagar: person(2, 3, [0xf4f0e4, 0x8aa8c8, 0x5a7898], { long: true }),
+    ishmael: person(2, 3, [0xc8a878, 0xa88a5a, 0x7a6440]),
+  });
+  D.PEOPLE = PEOPLE;
+
+  // Draws a person about 26 pixels tall, feet at (x, y).
+  // opts: who, dir (1 faces right), pose ('stand' | 'walk' | 'reach' | 'raise' | 'kneel' | 'sit' | 'lie' | 'work'),
+  // look ('ahead' | 'up' | 'down'), frame (walk/work cycle), blink, wind (hair sway, -1..1),
+  // hold (draw a fruit in the front hand), hand ([dx, dy] front-hand target, overrides the pose),
+  // wear ('fig': an apron of fig leaves; 'skins': a coat of skins; 'tunic': woven, to the knee, in cloth
+  // [light, mid, dark]), defaulting to what the person usually wears; wearReveal (0..1, dissolving in);
+  // hold: true (a fruit), 'baby' (swaddled, in both arms), 'staff', 'hammer', 'sack'; old: grey hair and beard.
+  D.person = function (P, x, y, opts) {
+    if (P.as) P = P.as(opts.figure || opts.who); // figure: a name for tools/lint.js, e.g. 'crowd'
+    const p = PEOPLE[opts.who];
+    const dir = opts.dir || 1, pose = opts.pose || 'stand', fr = Math.floor(opts.frame || 0);
+    const [skinHi, skin, skinDk] = p.skin, [hairHi, hair] = opts.old ? [0xe4ddd2, 0xb8b0a6] : p.hair;
+    const at = (dx, dy, c) => P.put(x + dir * dx, y + dy, c);
+    const ln = (x0, y0, x1, y1, c) => P.line(x + dir * x0, y + y0, x + dir * x1, y + y1, c);
+
+    if (pose === 'lie') {
+      // lying on one side, head toward -x, knees drawn a little up
+      const S = [
+        '....hhh.......................',
+        '...hhsss.....................',
+        '..hhsssse.....................',
+        '..hhssssss.lllllllllll........',
+        '...hssss.sllllllllllllll......',
+        '......ddddddddddddddddddddsss.',
+        '.......ddddd.......ddddddd.ss.',
+      ];
+      const legend = { h: hair, s: skin, l: skinHi, d: skinDk, e: opts.blink ? skinDk : skin };
+      // the body (rows l and d) in whatever they wear
+      const lying = opts.wear === undefined ? p.wear : opts.wear;
+      if (lying === 'tunic') { legend.l = (opts.cloth || p.cloth)[0]; legend.d = (opts.cloth || p.cloth)[1]; }
+      else if (lying === 'skins') { legend.l = D.PAL.wood[1]; legend.d = D.PAL.wood[2]; }
+      S.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (legend[row[i]]) at(i - 14, j - 7, legend[row[i]]); });
+      if (p.long) for (let dx = -18; dx <= -11; dx++) { at(dx, -2, hair); at(dx + 1, -1, hair); }
+      return;
+    }
+
+    const kneel = pose === 'kneel' || pose === 'work', sit = pose === 'sit';
+    const drop = kneel ? 6 : sit ? 9 : 0;
+    const bob = pose === 'walk' && fr % 2 ? -1 : 0;
+    const hipY = -11 + drop + bob, chestY = hipY - 8, headY = chestY - 8;
+
+    // legs
+    if (sit) {
+      for (let dx = 0; dx <= 7; dx++) { at(dx, -2, skin); at(dx, -1, skinDk); }
+      at(8, -2, skinDk); at(8, -1, skinDk);
+    } else if (kneel) {
+      for (let dx = -1; dx <= 3; dx++) at(dx, hipY + 1, skin);
+      for (let dy = hipY + 2; dy <= -1; dy++) { at(3, dy, skin); at(4, dy, skinDk); }
+      for (let dx = -3; dx <= 3; dx++) at(dx, -1, skinDk);
+    } else {
+      const stride = pose === 'walk' ? [[-2, 2], [1, -1], [0, 0], [-1, 1]][fr % 4] : [0, 0];
+      ln(-1, hipY + 1, -1 + stride[0], -1, skinDk); ln(-2, hipY + 1, -2 + stride[0], -1, skinDk);
+      ln(1, hipY + 1, 1 + stride[1], -1, skin); ln(0, hipY + 1, 0 + stride[1], -1, skin);
+      at(-2 + stride[0], 0, skinDk); at(-1 + stride[0], 0, skinDk); at(1 + stride[1], 0, skinDk); at(2 + stride[1], 0, skinDk);
+    }
+
+    // back arm (behind the body)
+    const shoulder = chestY + 1;
+    const backHand = pose === 'raise' ? [-4, headY - 3] : pose === 'walk' ? [-2 + (fr % 2 ? 2 : -1), shoulder + 7] : [-3, shoulder + 7];
+    ln(-1, shoulder, backHand[0], backHand[1], skinDk);
+
+    // torso: hips in shadow, chest catching the light on the front edge
+    for (let dy = chestY; dy <= hipY + 1; dy++) {
+      const w = dy < chestY + 3 ? 3 : 2;
+      for (let dx = -w; dx <= 2; dx++) at(dx, dy, dx === 2 ? skinHi : dx <= -w + 0 ? skinDk : dy > hipY - 1 ? skinDk : skin);
+    }
+    // clothing, over the body and under the hair
+    const wearing = opts.wear === undefined ? p.wear : opts.wear, cloth = opts.cloth || p.cloth;
+    if (wearing && (opts.wearReveal === undefined || opts.wearReveal > 0)) {
+      const r = opts.wearReveal === undefined ? 1 : opts.wearReveal;
+      const wear = (dx, dy, c) => { if (r >= 1 || ((dx * 7 + dy * 13) & 15) / 16 < r) at(dx, dy, c); };
+      const G = D.PAL.green, Wd = D.PAL.wood;
+      if (wearing === 'tunic') {
+        const [ch, cm, cd] = cloth;
+        for (let dy = chestY + 1; dy <= hipY + (kneel || sit ? 3 : 6); dy++) {
+          const wide = dy > hipY ? 1 : 0;
+          for (let dx = -3 - wide; dx <= 3; dx++) wear(dx, dy, dx <= -2 - wide ? cd : dx === 3 ? ch : (dy === hipY && dx > -2) ? cd : cm);
+        }
+        wear(0, chestY, cm); wear(1, chestY, cm);
+      } else if (wearing === 'fig') {
+        for (let dy = hipY - 1; dy <= hipY + 3; dy++)
+          for (let dx = -3; dx <= 3; dx++) {
+            if (dy === hipY + 3 && (dx + 3) % 2) continue; // the leaves' ragged lower edge
+            wear(dx, dy, dy === hipY - 1 ? G[5] : (dx + dy) % 3 === 0 ? G[4] : G[3]);
+          }
+      } else {
+        for (let dy = chestY + 1; dy <= hipY + 5; dy++) {
+          const wide = dy > hipY ? 1 : 0;
+          for (let dx = -3 - wide; dx <= 3; dx++) wear(dx, dy, dx <= -2 - wide ? Wd[2] : dx === 3 ? Wd[0] : dy === hipY + 5 ? Wd[2] : Wd[1]);
+        }
+        wear(0, chestY, Wd[1]); wear(1, chestY, Wd[1]); wear(-1, hipY - 1, Wd[3]); wear(0, hipY - 1, Wd[3]); wear(1, hipY - 1, Wd[3]);
+      }
+    }
+    if (p.long) {
+      // long hair falling down the back, stirring in the wind
+      const sway = Math.round((opts.wind || 0) * 1.5);
+      for (let dy = headY; dy <= chestY + 7; dy++) {
+        const k = (dy - headY) / 14, off = Math.round(sway * k);
+        at(-3 - off, dy, hair); at(-4 - off, dy, dy > headY + 2 ? hair : hairHi);
+        if (dy < chestY + 4) at(-2 - off, dy, hair);
+      }
+      at(-5 - sway, chestY + 6, hair);
+    }
+
+    // head
+    for (let dy = headY; dy <= headY + 6; dy++)
+      for (let dx = -2; dx <= 2; dx++) {
+        if ((dy === headY || dy === headY + 6) && (dx === -2 || dx === 2)) continue;
+        at(dx, dy, dx === 2 ? skinHi : skin);
+      }
+    at(0, headY + 7, skinDk); at(-1, headY + 7, skinDk);
+    const lookUp = opts.look === 'up', lookDown = opts.look === 'down';
+    const eyeY = headY + (lookUp ? 2 : lookDown ? 4 : 3);
+    at(3, eyeY + 1, skin);
+    if (!opts.blink) at(1, eyeY, 0x24161a);
+    if (opts.smile) at(2, headY + 5, skinDk);
+    // hair over the crown and the back of the head
+    for (let dx = -3; dx <= 2; dx++) at(dx, headY - 1, dx > 0 ? hairHi : hair);
+    for (let dx = -3; dx <= 0; dx++) at(dx, headY, hair);
+    for (let dy = headY + 1; dy <= headY + 4; dy++) { at(-3, dy, hair); at(-2, dy, dy < headY + 3 ? hair : skin); }
+    if (p.beard) { at(1, headY + 6, hair); at(2, headY + 6, hair); at(2, headY + 5, hair); at(0, headY + 6, hair); }
+
+    // front arm
+    let hand;
+    if (opts.hand) hand = opts.hand;
+    else if (pose === 'raise') hand = [3, headY - 4];
+    else if (pose === 'reach') hand = [7, chestY - 2];
+    else if (pose === 'work') hand = [5, fr % 2 ? -2 : -4];
+    else if (pose === 'kneel') hand = [4, shoulder + 5];
+    else if (sit) hand = [4, shoulder + 6];
+    else if (pose === 'walk') hand = [1 + (fr % 2 ? -1 : 2), shoulder + 7];
+    else hand = [1, shoulder + 8];
+    ln(0, shoulder, hand[0], hand[1], skin);
+    ln(1, shoulder, hand[0] + (hand[0] > 1 ? 0 : 1), hand[1], skin);
+    at(hand[0], hand[1], skinHi);
+    if (opts.hold === 'baby') {
+      // swaddled, cradled against the chest
+      for (let dx = 0; dx <= 4; dx++) for (let dy = -2; dy <= 1; dy++) if (!(dx === 4 && dy === 1)) at(hand[0] - 2 + dx, hand[1] + dy, dy === -2 || dx === 0 ? D.PAL.cream : D.PAL.sand[0]);
+      at(hand[0] + 2, hand[1] - 3, skinHi); at(hand[0] + 3, hand[1] - 3, skin); at(hand[0] + 2, hand[1] - 2, skin);
+    } else if (opts.hold === 'staff') {
+      for (let dy = hand[1] - 6; dy <= 0; dy++) at(hand[0] + 1, dy, D.PAL.wood[2]);
+      at(hand[0] + 2, hand[1] - 7, D.PAL.wood[2]); at(hand[0] + 3, hand[1] - 6, D.PAL.wood[2]);
+    } else if (opts.hold === 'sack') {
+      for (let dx = -1; dx <= 2; dx++) for (let dy = -2; dy <= 1; dy++) at(hand[0] + dx, hand[1] + dy, dy === -2 ? D.PAL.sand[2] : dx === 2 ? D.PAL.wood[1] : D.PAL.sand[1]);
+    } else if (opts.hold === 'hammer') {
+      at(hand[0] + 1, hand[1] - 1, D.PAL.wood[1]); at(hand[0] + 2, hand[1] - 2, D.PAL.wood[1]);
+      at(hand[0] + 2, hand[1] - 3, D.PAL.stone[3]); at(hand[0] + 3, hand[1] - 3, D.PAL.stone[4]); at(hand[0] + 3, hand[1] - 2, D.PAL.stone[3]);
+    } else if (opts.hold) { at(hand[0] + 1, hand[1] - 1, 0xd8502e); at(hand[0] + 1, hand[1], 0xb83a24); at(hand[0] + 2, hand[1] - 1, 0xd8502e); }
+    if (pose === 'raise') { ln(0, shoulder, -1, headY - 4, skin); at(-1, headY - 5, skinHi); }
+  };
+
+  // Animals as hand-placed pixel sprites (facing right). Two frames each where they walk.
+  const SPRITES = {
+    sheep: {
+      pal: { c: 0xf4ecdc, b: 0xd8ccb4, d: 0x5a4438, e: 0x1c1418 },
+      frames: [
+        ['..cccccc....', '.cccccccc.dd', 'cccccccccded', 'cbccccccbddd', '.bbbbbbbbb..', '..d.d..d.d..', '..d.d..d.d..'],
+        ['..cccccc....', '.cccccccc.dd', 'cccccccccded', 'cbccccccbddd', '.bbbbbbbbb..', '.d..d..d..d.', '.d..d...d.d.'],
+      ],
+      graze: ['..cccccc....', '.cccccccc...', 'ccccccccccdd', 'cbccccccbded', '.bbbbbbbbbdd', '..d.d..d.d..', '..d.d..d.d..'],
+    },
+    ox: {
+      pal: { c: 0xc89a6a, b: 0xa0704a, a: 0x5e3e2e, h: 0xf0e2c4, e: 0x1c1418 },
+      frames: [
+        ['...........h..h.', '...........aaaa.', '.ccccccccccaaaaa', 'cbbbbbbbbbbbbaea', 'abbbbbbbbbbbb.aa', '.bbbbbbbbbbbb...', '.bbbbbbbbbbb....', '.a.a.....a.a....', '.a.a.....a.a....', '.a.a.....a.a....'],
+        ['...........h..h.', '...........aaaa.', '.ccccccccccaaaaa', 'cbbbbbbbbbbbbaea', 'abbbbbbbbbbbb.aa', '.bbbbbbbbbbbb...', '.bbbbbbbbbbb....', '..a.a...a..a....', '..a.a...a...a...', '..a..a..a...a...'],
+      ],
+      graze: ['................', '................', '.cccccccccc.....', 'cbbbbbbbbbbbh..h', 'abbbbbbbbbbbaaaa', '.bbbbbbbbbbbaaaa', '.bbbbbbbbbbbbaea', '.a.a.....a.a.aa.', '.a.a.....a.a....', '.a.a.....a.a....'],
+    },
+    deer: {
+      pal: { c: 0xd8a870, b: 0xb07e4e, a: 0x6a4a34, h: 0x8a6a50, w: 0xf4ecdc, e: 0x1c1418 },
+      frames: [
+        ['..........h.h.', '...........hh.', '...........bb.', '..........bbbe', '..........bb..', '.cccccccccbb..', 'wbbbbbbbbbb...', '.bbbbbbbbbb...', '.a.a....a.a...', '.a.a....a.a...', '.a.a....a.a...'],
+        ['..........h.h.', '...........hh.', '...........bb.', '..........bbbe', '..........bb..', '.cccccccccbb..', 'wbbbbbbbbbb...', '.bbbbbbbbbb...', '..a.a..a..a...', '..a..a.a...a..', '.a...a.a...a..'],
+      ],
+      graze: ['..............', '..............', '..............', '..............', '..............', '.cccccccccc...', 'wbbbbbbbbbbb..', '.bbbbbbbbbbbbh', '.a.a....a.a.bh', '.a.a....a.a.be', '.a.a....a.a...'],
+    },
+    lion: {
+      pal: { c: 0xe8b86a, b: 0xc8904a, m: 0x8a5628, a: 0x6a4428, e: 0x1c1418 },
+      frames: [
+        ['m.........mmm.', '.a.......mmbmm', '..cccccccmbbbe', '.bbbbbbbmmbbbb', '.bbbbbbbbmmm..', '.bbbbbbbbbb...', '.a.a.....a.a..', '.a.a.....a.a..'],
+        ['m.........mmm.', '.a.......mmbmm', '..cccccccmbbbe', '.bbbbbbbmmbbbb', '.bbbbbbbbmmm..', '.bbbbbbbbbb...', '..a.a...a..a..', '.a..a...a...a.'],
+      ],
+      rest: ['..............', '..............', '..........mmm.', '.........mmbmm', 'm.cccccccmbbbe', '.abbbbbbbmbbbb', '.bbbbbbbbbbbb.', 'aaabbbbbbbbaaa'],
+    },
+    rabbit: {
+      pal: { c: 0xe4d4bc, b: 0xb8a088, a: 0x7a6454, h: 0xd8b8a8, e: 0x1c1418 },
+      frames: [['....hh.', '....bh.', '.cbbbbe', 'cbbbbbb', '.bbbbb.', '.a..a..'], ['....hh.', '....bh.', '.cbbbbe', 'cbbbbbb', '.bbbbb.', 'a....a.']],
+    },
+    camel: {
+      pal: { c: 0xe0c48e, b: 0xc4a06a, a: 0x8a6a44, e: 0x1c1418 },
+      frames: [
+        ['..........aa....', '..........abe...', '...........bb...', '..cccc.....bb...', '.cccccc...bb....', 'bbbbbbbbbbbb....', 'bbbbbbbbbbb.....', '.bbbbbbbbb......', '.a..a...a..a....', '.a..a...a..a....', '.a..a...a..a....', '.a..a...a..a....'],
+        ['..........aa....', '..........abe...', '...........bb...', '..cccc.....bb...', '.cccccc...bb....', 'bbbbbbbbbbbb....', 'bbbbbbbbbbb.....', '.bbbbbbbbb......', '..a.a...a...a...', '..a.a...a...a...', '..a..a..a....a..', '..a..a..a....a..'],
+      ],
+    },
+    donkey: {
+      pal: { c: 0xb8aa9a, b: 0x8a7e72, a: 0x5a5048, e: 0x1c1418, w: 0xe8e0d4 },
+      frames: [
+        ['..........a.a.', '..........bbb.', '..........bbeb', '.........bbbww', 'bbbbbbbbbbbb..', 'cbbbbbbbbbb...', '.cbbbbbbbb....', '.a..a...a.a...', '.a..a...a.a...', '.a..a...a.a...'],
+        ['..........a.a.', '..........bbb.', '..........bbeb', '.........bbbww', 'bbbbbbbbbbbb..', 'cbbbbbbbbbb...', '.cbbbbbbbb....', '..a.a...a..a..', '..a..a..a...a.', '..a..a..a...a.'],
+      ],
+      graze: ['..............', '..............', '..............', '..............', 'bbbbbbbbbbbb..', 'cbbbbbbbbbbba.', '.cbbbbbbbbbbba', '.a..a...a.a.bb', '.a..a...a.a.ew', '.a..a...a.a...'],
+    },
+    lizard: {
+      pal: { b: 0xc8904a, a: 0x8a5a30, e: 0x1c1418 },
+      frames: [['......bb.', 'aabbbbbbe', '..a..a...'], ['......bb.', 'aabbbbbbe', '.a..a....']],
+    },
+  };
+  D.SPRITES = SPRITES;
+
+  // opts: dir, frame, pose ('walk' | 'graze' | 'rest'), scale (whole numbers only, for keeping pixels even).
+  D.creature = function (P, kind, x, y, opts) {
+    if (P.as) P = P.as(kind);
+    opts = opts || {};
+    const s = SPRITES[kind];
+    const rows = (opts.pose && s[opts.pose]) || s.frames[Math.floor(opts.frame || 0) % s.frames.length];
+    const w = rows[0].length, h = rows.length, dir = opts.dir || 1;
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const ch = rows[j][i];
+        if (ch === '.') continue;
+        P.put(x + (dir > 0 ? i - w / 2 : w / 2 - 1 - i), y - h + j, s.pal[ch]);
+      }
+  };
+
+  // A small bird: flapping in flight, or perched with folded wings.
+  D.bird = function (P, x, y, opts) {
+    if (P.as) P = P.as('bird');
+    opts = opts || {};
+    const c = opts.color || 0x4e3c30, up = Math.floor(opts.frame || 0) % 2 === 0;
+    if (opts.perched) { P.put(x, y, c); P.put(x + 1, y, c); P.put(x, y - 1, c); P.put(x + (opts.dir || 1) * 2, y - 1, c); return; }
+    P.put(x, y, c);
+    if (up) { P.put(x - 1, y - 1, c); P.put(x + 1, y - 1, c); P.put(x - 2, y - 2, c); P.put(x + 2, y - 2, c); }
+    else { P.put(x - 1, y, c); P.put(x + 1, y, c); P.put(x - 2, y + 1, c); P.put(x + 2, y + 1, c); }
+  };
+
+  // Eases a value toward 1 over a window of seconds: handy for staggered entrances.
+  D.window = (t, start, dur) => clamp((t - start) / dur, 0, 1);
+})(globalThis.Diorama);
