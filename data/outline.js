@@ -269,7 +269,7 @@ Bible.outline = {
     ['15:1', 'Lost and Found', 'The lost sheep, the lost coin, and the prodigal son.'],
     ['19:1', 'Zacchaeus', 'A tax collector meets Jesus, and the journey to Jerusalem ends.'],
     ['22:1', 'The Passion', 'The Last Supper, the cross, and the thief in paradise.'],
-    ['24:1', 'The Road to Emmaus', 'The tomb is empty; the risen Jesus walks with two disciples, appears to the eleven, and ascends.'],
+    ['24:1', 'The Road to Emmaus', 'The tomb is empty; the risen Jesus walks with two disciples, appears to the eleven, and ascends.', 'emmaus'],
   ],
   JOH: [
     ['1:1', 'The Word Was Made Flesh', 'In the beginning was the Word; John the Baptist; the first disciples.'],

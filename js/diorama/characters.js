@@ -101,6 +101,14 @@
     zipporah: person(3, 3, [0xb07ac0, 0x8c5c9e, 0x664476], { long: true }),
     aaron: person(2, 1, [0xe8d8a8, 0x6a7ac0, 0x4a5490], { beard: true }),
     egyptwoman: person(4, 3, [0xf8f4ea, 0xe0d8c4, 0x4a8a9a], { long: true }),
+    // Luke 24
+    jesus: person(1, 0, [0xfaf6ec, 0xe4dccb, 0xb8aa94], { beard: true }),
+    magdalene: person(0, 1, [0xc85a6a, 0xa4444e, 0x763038], { long: true }),
+    joanna: person(3, 4, [0x8ab4c8, 0x6a92a8, 0x4c6c80], { long: true }),
+    marymother: person(2, 0, [0x7a8ab8, 0x5e6c98, 0x444e70], { long: true }), // Mary the mother of James
+    peter: person(4, 0, [0x7aa070, 0x5e8056, 0x445c3e], { beard: true }),
+    cleopas: person(1, 4, [0xd8a860, 0xb88a44, 0x8a6430], { beard: true }),
+    disciple: person(3, 2, [0xa890c0, 0x8670a0, 0x605078], { beard: true }),
   });
   D.PEOPLE = PEOPLE;
 
