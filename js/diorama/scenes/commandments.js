@@ -77,6 +77,7 @@
     if (n === 14) { who('son', cx - 10, { hand: [7, -12], smile: true }); who('daughter', cx + 6, { dir: -1, hand: [7, -12], smile: true }); V.ellipse(cx - 2, gy - 34, 3, 3, PAL.honey[1]); }
     if (n === 15) { V.ellipse(cx + 30, gy - 3, 4, 3, PAL.terra[2]); who('japheth', cx - 20, { dir: -1, look: 'ahead' }); }
     if (n === 16) { who('enoch', cx, { old: true, dir: -1, pose: 'sit' }); who('son', cx - 30, { hand: [7, -16] }); who('son2', cx - 54, { look: 'down' }); }
+    if (n === 23) { for (const [x, c] of [[cx - 20, 0xd8dce4], [cx + 20, PAL.honey[2]]]) { for (let dy = 0; dy < 16; dy++) V.rect(x - 3, gy - 6 - dy, 6, 1, c); V.rect(x - 5, gy - 6, 10, 6, PAL.stone[2]); } V.line(cx - 34, gy - 30, cx + 34, gy, 0x8a2a22); V.line(cx - 34, gy, cx + 34, gy - 30, 0x8a2a22); }
     if (n === 17) { V.rect(cx + 20, gy - 18, 30, 18, PAL.terra[1]); V.rect(cx + 30, gy - 10, 6, 10, PAL.ink); D.creature(V, 'ox', cx - 10, gy); D.creature(V, 'donkey', cx - 50, gy); }
   }
 
@@ -148,7 +149,7 @@
       }
 
       // the vision of each word
-      for (let k = 2; k <= 17; k++) { const a = s.track(`v${k}`, n === k ? 1 : 0, 1); if (a > 0.01) vision(f, k, a * 0.55, t); }
+      for (const k of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 23]) { const a = s.track(`v${k}`, n === k ? 1 : 0, 1); if (a > 0.01) vision(f, k, a * 0.55, t); }
 
       // the altar of earth, then of unhewn stone (20:24-26)
       if (n >= 24) {
