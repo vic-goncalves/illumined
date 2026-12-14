@@ -43,7 +43,7 @@ Bible.outline = {
   ],
   EXO: [
     ['1:1', 'Slavery in Egypt', 'Israel multiplies in Egypt, and a fearful Pharaoh enslaves them.', 'bondage'],
-    ['2:1', 'The Birth of Moses', 'Moses is saved from the Nile, raised in Pharaoh’s house, and flees to Midian.'],
+    ['2:1', 'The Birth of Moses', 'Moses is saved from the Nile, raised in Pharaoh’s house, and flees to Midian.', 'nile'],
     ['3:1', 'The Burning Bush', 'God speaks to Moses from a bush that burns without burning up and sends him to free Israel.'],
     ['4:1', 'Moses Returns to Egypt', 'God gives Moses signs and Aaron to speak for him; Moses goes back to Egypt.'],
     ['5:1', 'Let My People Go', 'Moses confronts Pharaoh, who hardens his heart and makes the work harder.'],

@@ -92,6 +92,13 @@
     shiphrah: person(1, 0, [0xa8d0c0, 0x80aa98, 0x5a8070], { long: true }),
     puah: person(3, 2, [0xe8c47c, 0xc8a05a, 0x9a7640], { long: true }),
     taskmaster: person(4, 3, [0xf0e8d4, 0xb84a3a, 0x7a2e26]),
+    amram: person(3, 1, [0x9a8ab0, 0x7a6a92, 0x564a6a], { beard: true }),
+    jochebed: person(1, 0, [0x7aa8a0, 0x5a8880, 0x3e6460], { long: true }),
+    miriam: person(0, 4, [0xe8d088, 0xc8ac60, 0x9a8040], { long: true }),
+    princess: person(0, 3, [0xfcfaf0, 0x7ac0c0, 0xd8a840], { long: true }), // Pharaoh's daughter
+    moses: person(1, 2, [0xd85a4a, 0xb04436, 0x7e3028], { beard: true }),
+    reuel: person(2, 0, [0xd8c49c, 0xb8a078, 0x8a7656], { beard: true }), // the priest of Midian (Jethro)
+    zipporah: person(3, 3, [0xb07ac0, 0x8c5c9e, 0x664476], { long: true }),
   });
   D.PEOPLE = PEOPLE;
 
