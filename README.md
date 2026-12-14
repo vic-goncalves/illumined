@@ -21,7 +21,8 @@ A scene is one continuous world for a story (an outline segment), choreographed 
    - `textArea: 'top'` keeps the top of the frame calm: the current verse is set there.
 2. Add its `<script>` tag to `index.html`, and put the scene id on its story in `data/outline.js`.
 3. `node tools/lint.js <id>` flags verses that don't change, figures that are hard to see or cut off, and
-   scenes that look like another in the same book. Then `node tools/preview.js /tmp/preview <id>` renders
+   scenes that look like another in the same book (other scenes' renders are cached in `.cache/lint`;
+   `--fresh` redraws them all). Then `node tools/preview.js /tmp/preview <id>` renders
    every verse to PNG for review.
 4. `node tools/checklist.js` to update `SCENES.md`, then `node test/check.js`.
 

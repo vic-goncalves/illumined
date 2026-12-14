@@ -146,7 +146,7 @@ row of a frame the same width.
 Images are the most expensive thing to check, so let the lint find problems first:
 
 ```bash
-node tools/lint.js <id>          # exits 1 with a list of warnings; renders every scene, about a minute
+node tools/lint.js <id>          # exits 1 with a list of warnings; seconds once other scenes are cached
 ```
 
 | Warning | What it means | Usual fix |

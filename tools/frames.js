@@ -2,12 +2,14 @@
 // settled frame to a callback. Shared by the preview, fingerprint and lint tools.
 const { loadScenes, loadOutline } = require('./load');
 
+// only: a scene id, a list of scene ids, or null for every scene.
 function eachVerseFrame(only, secs, onFrame) {
   const B = loadOutline();
   const D = loadScenes();
   const rgba = new Uint8ClampedArray(D.W * D.H * 4);
-  const segs = B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.scene && (!only || s.scene === only));
-  if (only && !segs.length) throw new Error(`no story in data/outline.js uses scene "${only}"`);
+  const ids = only == null ? null : new Set([].concat(only));
+  const segs = B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.scene && (!ids || ids.has(s.scene)));
+  if (typeof only === 'string' && !segs.length) throw new Error(`no story in data/outline.js uses scene "${only}"`);
   for (const seg of segs) {
     const def = D.scenes.find((d) => d.id === seg.scene), refs = B.refs(seg);
     const stage = new D.Stage();
