@@ -55,7 +55,7 @@ Bible.outline = {
     ['15:1', 'The Song of the Sea', 'Moses and Miriam sing of God’s victory.'],
     ['15:22', 'Into the Wilderness', 'God provides sweet water, manna, quail, and water from the rock.'],
     ['18:1', 'Jethro’s Advice', 'Moses’ father-in-law helps him share the burden of leading.'],
-    ['19:1', 'Mount Sinai', 'Israel camps before the mountain, and God descends on it in fire, smoke and thunder.'],
+    ['19:1', 'Mount Sinai', 'Israel camps before the mountain, and God descends on it in fire, smoke and thunder.', 'sinai'],
     ['20:1', 'The Ten Commandments', 'God speaks the Ten Commandments; the people tremble and stand far off.'],
     ['21:1', 'The Laws of the Covenant', 'Laws for justice and daily life, and the covenant is confirmed.'],
     ['25:1', 'Plans for the Tabernacle', 'God gives the designs for the tabernacle, the ark and the priesthood.'],
