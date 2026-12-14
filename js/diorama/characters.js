@@ -82,6 +82,9 @@
     lotwife: person(1, 1, [0xe8b0bc, 0xc88a98, 0x9a6070], { long: true }),
     abimelech: person(2, 2, [0x5a7ab0, 0x3e5a8e, 0x2a3e66], { beard: true }), // king of Gerar (Genesis 20, 21, 26)
     phichol: person(4, 1, [0xb8704a, 0x925438, 0x683c2a], { beard: true }), // captain of Abimelech's host
+    // Genesis 22-: Isaac grown to a youth, and Rebekah
+    isaac: person(0, 0, [0x9ab8d8, 0x7090b8, 0x4e6a92]),
+    rebekah: person(0, 4, [0xe8a070, 0xc8804e, 0x9a5c38], { long: true }),
   });
   D.PEOPLE = PEOPLE;
 
@@ -229,6 +232,18 @@
       at(hand[0] + 2, hand[1] - 7, D.PAL.wood[2]); at(hand[0] + 3, hand[1] - 6, D.PAL.wood[2]);
     } else if (opts.hold === 'sack') {
       for (let dx = -1; dx <= 2; dx++) for (let dy = -2; dy <= 1; dy++) at(hand[0] + dx, hand[1] + dy, dy === -2 ? D.PAL.sand[2] : dx === 2 ? D.PAL.wood[1] : D.PAL.sand[1]);
+    } else if (opts.hold === 'wood') {
+      // a bundle of split wood on the shoulder
+      for (let dx = -5; dx <= 4; dx++) for (let dy = -3; dy <= -1; dy++) at(hand[0] + dx - 1, hand[1] + dy, dy === -3 ? D.PAL.wood[0] : (dx + dy) % 3 ? D.PAL.wood[1] : D.PAL.wood[2]);
+    } else if (opts.hold === 'fire') {
+      // a clay pot of coals, glowing
+      at(hand[0], hand[1], D.PAL.terra[3]); at(hand[0] + 1, hand[1], D.PAL.terra[3]); at(hand[0], hand[1] - 1, D.PAL.terra[2]); at(hand[0] + 1, hand[1] - 1, D.PAL.terra[2]);
+      if (P.glow) { P.glow(x + dir * hand[0], y + hand[1] - 2, [1, 0.55, 0.2], 0.9); P.glow(x + dir * (hand[0] + 1), y + hand[1] - 2, [1, 0.75, 0.35], 0.8); }
+    } else if (opts.hold === 'knife') {
+      at(hand[0], hand[1] - 1, D.PAL.wood[3]); at(hand[0], hand[1] - 2, D.PAL.stone[1]); at(hand[0], hand[1] - 3, D.PAL.stone[0]); at(hand[0], hand[1] - 4, D.PAL.cream);
+    } else if (opts.hold === 'jar') {
+      // a water jar on the shoulder
+      for (let dx = -2; dx <= 2; dx++) for (let dy = -4; dy <= 0; dy++) if (Math.abs(dx) + Math.abs(dy + 2) < 4) at(hand[0] + dx - 1, hand[1] + dy, dx === 2 ? D.PAL.terra[3] : dy === -4 ? D.PAL.terra[0] : D.PAL.terra[2]);
     } else if (opts.hold === 'hammer') {
       at(hand[0] + 1, hand[1] - 1, D.PAL.wood[1]); at(hand[0] + 2, hand[1] - 2, D.PAL.wood[1]);
       at(hand[0] + 2, hand[1] - 3, D.PAL.stone[3]); at(hand[0] + 3, hand[1] - 3, D.PAL.stone[4]); at(hand[0] + 3, hand[1] - 2, D.PAL.stone[3]);
