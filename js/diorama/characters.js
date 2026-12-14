@@ -162,7 +162,7 @@
       for (let dy = hipY + 2; dy <= -1; dy++) { at(3, dy, skin); at(4, dy, skinDk); }
       for (let dx = -3; dx <= 3; dx++) at(dx, -1, skinDk);
     } else {
-      const stride = pose === 'walk' ? [[-2, 2], [1, -1], [0, 0], [-1, 1]][fr % 4] : [0, 0];
+      const stride = pose === 'walk' ? [[-2, 2], [1, -1], [0, 0], [-1, 1]][((fr % 4) + 4) % 4] : [0, 0];
       ln(-1, hipY + 1, -1 + stride[0], -1, skinDk); ln(-2, hipY + 1, -2 + stride[0], -1, skinDk);
       ln(1, hipY + 1, 1 + stride[1], -1, skin); ln(0, hipY + 1, 0 + stride[1], -1, skin);
       at(-2 + stride[0], 0, skinDk); at(-1 + stride[0], 0, skinDk); at(1 + stride[1], 0, skinDk); at(2 + stride[1], 0, skinDk);

@@ -197,7 +197,7 @@
       const feast = s.track('feast', n >= 8 && n <= 10 ? 1 : 0, 1.5);
       if (feast > 0.01) { const M = f.at(1, { reveal: feast }); M.rect(FEAST + 20, FEET - 1, 90, 2, (x, y) => (y === FEET - 1 ? PAL.cream : PAL.sand[0])); for (let i = 0; i < 9; i++) { const c = [PAL.honey[2], PAL.terra[2], PAL.cream][i % 3]; M.put(FEAST + 26 + i * 10, FEET - 2, c); M.put(FEAST + 27 + i * 10, FEET - 2, c); } }
       // the little boy at the feast (21:8-10), and at his father's side (21:34)
-      if (n >= 8 && n <= 10) child(P, Math.round(FEAST + 20 + Math.sin(t * 0.6) * 14), FEET, Math.cos(t * 0.6) > 0 ? 1 : -1, t, true);
+      if (n >= 8 && n <= 10) child(P, Math.round(FEAST + 20 + Math.sin(s.vt * 0.6) * 14), FEET, Math.cos(s.vt * 0.6) > 0 ? 1 : -1, t, true);
       if (n === 34) child(P, TENT_S + 56, FEET, -1, t, false);
       // the well that Hagar's eyes are opened to (21:19)
       const spring = s.track('spring', n >= 19 && n <= 21 ? 1 : 0, 2);

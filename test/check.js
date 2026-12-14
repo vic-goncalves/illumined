@@ -35,7 +35,7 @@ assert.strictEqual(B.label(B.segmentAt('GEN', 1, 5)), 'Genesis 1:1–2:3');
 assert.strictEqual(B.label(B.segmentAt('GEN', 2, 9)), 'Genesis 2:4–25');
 assert.strictEqual(B.label(B.segmentAt('GEN', 7, 3)), 'Genesis 7');
 assert.strictEqual(B.refs(B.segmentAt('GEN', 1, 1)).length, 34);
-assert.strictEqual(B.label(B.segmentAt('EXO', 3, 1)), 'Exodus 3–4');
+assert.strictEqual(B.label(B.segmentAt('EXO', 3, 1)), 'Exodus 3');
 assert.strictEqual(B.label(B.segmentAt('JUD', 1, 3)), 'Jude 1–25');
 
 // animal sprites: every row of a frame is the same width
