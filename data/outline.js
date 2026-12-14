@@ -24,7 +24,7 @@ Bible.outline = {
     ['18:1', 'Three Visitors', 'Abraham welcomes three strangers at Mamre, Sarah laughs at the promise of a son, and Abraham pleads for Sodom.', 'mamre'],
     ['19:1', 'Sodom and Gomorrah', 'Two angels lead Lot out of Sodom; fire falls on the cities, and Lot’s wife looks back.', 'sodom'],
     ['20:1', 'Abraham and Abimelech', 'In Gerar Abraham calls Sarah his sister; God warns King Abimelech in a dream, and he gives her back.', 'gerar'],
-    ['21:1', 'Isaac Is Born', 'Sarah gives birth to Isaac in her old age; Hagar and Ishmael are sent away; a covenant at Beersheba.'],
+    ['21:1', 'Isaac Is Born', 'Sarah gives birth to Isaac in her old age; Hagar and Ishmael are sent away; a covenant at Beersheba.', 'isaac'],
     ['22:1', 'The Binding of Isaac', 'God tests Abraham by asking him to sacrifice Isaac, then provides a ram instead.'],
     ['23:1', 'A Wife for Isaac', 'Abraham buries Sarah, and his servant finds Rebekah to marry Isaac.'],
     ['25:1', 'Jacob and Esau', 'Rebekah’s twins struggle from birth; Esau sells his birthright for a bowl of stew.'],
