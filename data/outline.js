@@ -42,7 +42,7 @@ Bible.outline = {
     ['47:1', 'Jacob’s Last Days', 'Jacob blesses his sons and dies; Joseph assures his brothers of his forgiveness.'],
   ],
   EXO: [
-    ['1:1', 'Slavery in Egypt', 'Israel multiplies in Egypt, and a fearful Pharaoh enslaves them.'],
+    ['1:1', 'Slavery in Egypt', 'Israel multiplies in Egypt, and a fearful Pharaoh enslaves them.', 'bondage'],
     ['2:1', 'The Birth of Moses', 'Moses is saved from the Nile, raised in Pharaoh’s house, and flees to Midian.'],
     ['3:1', 'The Burning Bush', 'God speaks to Moses from a bush that burns without burning up and sends him to free Israel.'],
     ['4:1', 'Moses Returns to Egypt', 'God gives Moses signs and Aaron to speak for him; Moses goes back to Egypt.'],

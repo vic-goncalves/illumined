@@ -85,6 +85,13 @@
     // Genesis 22-: Isaac grown to a youth, and Rebekah
     isaac: person(0, 0, [0x9ab8d8, 0x7090b8, 0x4e6a92]),
     rebekah: person(0, 4, [0xe8a070, 0xc8804e, 0x9a5c38], { long: true }),
+    // Exodus
+    jacob: person(2, 0, [0x8a6a9a, 0x6a4e7a, 0x4a3658], { beard: true }),
+    joseph: person(0, 1, [0xfaf6ea, 0xe4dcc8, 0xc8a040]), // dressed as an Egyptian lord
+    newking: person(1, 3, [0xfaf6ea, 0xd8b048, 0x3a4a8a]), // the king who knew not Joseph
+    shiphrah: person(1, 0, [0xa8d0c0, 0x80aa98, 0x5a8070], { long: true }),
+    puah: person(3, 2, [0xe8c47c, 0xc8a05a, 0x9a7640], { long: true }),
+    taskmaster: person(4, 3, [0xf0e8d4, 0xb84a3a, 0x7a2e26]),
   });
   D.PEOPLE = PEOPLE;
 
