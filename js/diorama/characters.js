@@ -75,6 +75,10 @@
     eliezer: person(3, 3, [0x7a8a9a, 0x5e6e7e, 0x444f5c], { beard: true }),
     hagar: person(2, 3, [0xf4f0e4, 0x8aa8c8, 0x5a7898], { long: true }),
     ishmael: person(2, 3, [0xc8a878, 0xa88a5a, 0x7a6440]),
+    // Genesis 18-19: the three who come to Mamre (the LORD and two angels), dressed as travellers
+    visitor: person(1, 2, [0xfaf2dc, 0xe8d8b0, 0xb8a47a], { beard: true }),
+    angel: person(3, 1, [0xe8eef2, 0xc4d0dc, 0x94a2b4], { beard: true }),
+    angel2: person(0, 4, [0xf2e6cc, 0xd6c4a2, 0xa69472], { beard: true }),
   });
   D.PEOPLE = PEOPLE;
 
@@ -281,6 +285,13 @@
         ['..........a.a.', '..........bbb.', '..........bbeb', '.........bbbww', 'bbbbbbbbbbbb..', 'cbbbbbbbbbb...', '.cbbbbbbbb....', '..a.a...a..a..', '..a..a..a...a.', '..a..a..a...a.'],
       ],
       graze: ['..............', '..............', '..............', '..............', 'bbbbbbbbbbbb..', 'cbbbbbbbbbbba.', '.cbbbbbbbbbbba', '.a..a...a.a.bb', '.a..a...a.a.ew', '.a..a...a.a...'],
+    },
+    calf: {
+      pal: { c: 0xe0b88a, b: 0xb88a5e, a: 0x6a4a34, w: 0xf4ecdc, e: 0x1c1418 },
+      frames: [
+        ['........b.b.', '........bbbb', '.cccccc.bbeb', 'cbbbbbbbbbw.', '.bbwbbbbb...', '.a.a...a.a..', '.a.a...a.a..'],
+        ['........b.b.', '........bbbb', '.cccccc.bbeb', 'cbbbbbbbbbw.', '.bbwbbbbb...', '..a.a..a..a.', '.a...a.a...a'],
+      ],
     },
     lizard: {
       pal: { b: 0xc8904a, a: 0x8a5a30, e: 0x1c1418 },
