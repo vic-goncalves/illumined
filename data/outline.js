@@ -51,7 +51,7 @@ Bible.outline = {
     ['11:1', 'The Last Plague Foretold', 'Moses warns Pharaoh that every firstborn in Egypt will die at midnight.', 'warning'],
     ['12:1', 'The Passover', 'Israel marks its doors with lamb’s blood, is spared, and leaves Egypt.', 'passover'],
     ['13:1', 'The Pillar of Cloud and Fire', 'The firstborn are set apart; Israel goes out with Joseph’s bones, led by a pillar of cloud and fire.', 'pillar'],
-    ['14:1', 'Crossing the Red Sea', 'God parts the sea for Israel and closes it over Pharaoh’s army.'],
+    ['14:1', 'Crossing the Red Sea', 'God parts the sea for Israel and closes it over Pharaoh’s army.', 'red-sea'],
     ['15:1', 'The Song of the Sea', 'Moses and Miriam sing of God’s victory.'],
     ['15:22', 'Into the Wilderness', 'God provides sweet water, manna, quail, and water from the rock.'],
     ['18:1', 'Jethro’s Advice', 'Moses’ father-in-law helps him share the burden of leading.'],
