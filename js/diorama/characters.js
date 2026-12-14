@@ -99,6 +99,8 @@
     moses: person(1, 2, [0xd85a4a, 0xb04436, 0x7e3028], { beard: true }),
     reuel: person(2, 0, [0xd8c49c, 0xb8a078, 0x8a7656], { beard: true }), // the priest of Midian (Jethro)
     zipporah: person(3, 3, [0xb07ac0, 0x8c5c9e, 0x664476], { long: true }),
+    aaron: person(2, 1, [0xe8d8a8, 0x6a7ac0, 0x4a5490], { beard: true }),
+    egyptwoman: person(4, 3, [0xf8f4ea, 0xe0d8c4, 0x4a8a9a], { long: true }),
   });
   D.PEOPLE = PEOPLE;
 
