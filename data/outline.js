@@ -22,7 +22,7 @@ Bible.outline = {
     ['16:1', 'Hagar and Ishmael', 'Sarai gives her servant Hagar to Abram; Hagar bears Ishmael and meets God in the wilderness.', 'hagar'],
     ['17:1', 'Abraham and Sarah', 'God renames them Abraham and Sarah, gives circumcision as a sign, and promises a son.', 'abraham'],
     ['18:1', 'Three Visitors', 'Abraham welcomes three strangers at Mamre, Sarah laughs at the promise of a son, and Abraham pleads for Sodom.', 'mamre'],
-    ['19:1', 'Sodom and Gomorrah', 'Two angels lead Lot out of Sodom; fire falls on the cities, and Lot’s wife looks back.'],
+    ['19:1', 'Sodom and Gomorrah', 'Two angels lead Lot out of Sodom; fire falls on the cities, and Lot’s wife looks back.', 'sodom'],
     ['20:1', 'Abraham and Abimelech', 'In Gerar Abraham calls Sarah his sister; God warns King Abimelech in a dream, and he gives her back.'],
     ['21:1', 'Isaac Is Born', 'Sarah gives birth to Isaac in her old age; Hagar and Ishmael are sent away; a covenant at Beersheba.'],
     ['22:1', 'The Binding of Isaac', 'God tests Abraham by asking him to sacrifice Isaac, then provides a ram instead.'],

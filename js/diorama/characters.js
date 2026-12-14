@@ -79,6 +79,7 @@
     visitor: person(1, 2, [0xfaf2dc, 0xe8d8b0, 0xb8a47a], { beard: true }),
     angel: person(3, 1, [0xe8eef2, 0xc4d0dc, 0x94a2b4], { beard: true }),
     angel2: person(0, 4, [0xf2e6cc, 0xd6c4a2, 0xa69472], { beard: true }),
+    lotwife: person(1, 1, [0xe8b0bc, 0xc88a98, 0x9a6070], { long: true }),
   });
   D.PEOPLE = PEOPLE;
 
