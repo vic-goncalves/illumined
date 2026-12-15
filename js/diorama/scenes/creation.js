@@ -51,7 +51,9 @@
 
   // Swell behind swell, the nearest the highest. Each is a ridge of water lit along its back.
   const SWELLS = Array.from({ length: 8 }, (_, i) => { const u = i / 7; return { y: 106 + u ** 1.6 * 160, amp: 4 + u * 40, len: 26 + u * 84, speed: 0.1 + h2(i, 5) * 0.08, seed: 200 + i }; });
+  let streaks; // a tile of noise the swells' streaks are read from, so no noise is worked out per pixel
   function drawDeep(f, t, cols) {
+    if (!streaks) { streaks = new Float32Array(256 * 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 256; x++) streaks[y * 256 + x] = vnoise(x / 8, y / 2, 300) - 0.5; }
     const P = f.at(0), C = cols.map(rgb);
     for (const [i, w] of SWELLS.entries()) {
       const next = SWELLS[i + 1] ? SWELLS[i + 1].y + 2 : 272;
@@ -63,7 +65,7 @@
       for (let x = 0; x < f.W; x++) {
         const top = crest(x), rise = (top - before) * (w.len / w.amp) * 0.9; before = top;
         for (let y = Math.max(0, Math.round(top)); y < next; y++) {
-          const d = y - top, streak = vnoise((x + t * 9) / (10 + i * 6), (y + top * 0.3) / (1.6 + i * 0.2), w.seed) - 0.5;
+          const d = y - top, streak = streaks[(Math.floor(((y + top * 0.3) * 2) / (1.6 + i * 0.2) + i * 37) & 127) * 256 + (Math.floor(((x + t * 9) * 8) / (10 + i * 6) + i * 91) & 255)];
           const tone = d < 1 ? 0 : 1.25 + clamp(rise, -1, 1) * 0.6 + d / (w.amp + 6) * 2 + streak * 2.2;
           P.put(x, y, C[clamp(Math.floor(tone + bayer(x, y) * 0.7), 0, C.length - 1)]);
         }
@@ -247,15 +249,22 @@
           f.add(x, y, 0.9 * k, 0.78 * k, 0.5 * k); f.add(x + 1, y, 0.5 * k, 0.42 * k, 0.26 * k); if (i < 14) f.add(x, y - 1, 0.5 * k, 0.42 * k, 0.26 * k);
         }
         const rays = A.rays;
-        if (rays > 0.01) for (let y = 0; y < 150; y++) for (let x = 0; x < 480; x++) {
-          const dx = x - 300, dy = y - 106, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
-          const k = (Math.pow(Math.max(0, Math.sin(a * 9 + t * 0.1) * 0.6 + Math.sin(a * 23 - t * 0.07) * 0.4), 3) * Math.max(0, 1 - r / 330) + Math.max(0, 1 - r / 70) ** 2) * rays;
-          if (k > 0.04 && k * 1.1 > bayer(x, y)) f.blend(x, y, 0xfffbe8, 0.34);
+        if (rays > 0.01 && !A.rayAt) { // which ray each pixel is in, and how far the light reaches it
+          A.rayAt = new Uint16Array(150 * 480); A.rayFall = new Float32Array(150 * 480);
+          for (let y = 0; y < 150; y++) for (let x = 0; x < 480; x++) { const r = Math.hypot(x - 300, y - 106); A.rayAt[y * 480 + x] = Math.round(((Math.atan2(y - 106, x - 300) + Math.PI) / TAU) * 2047); A.rayFall[y * 480 + x] = r < 330 ? 1 - r / 330 : 0; A.rayCore = A.rayCore || new Float32Array(150 * 480); A.rayCore[y * 480 + x] = Math.max(0, 1 - r / 70) ** 2; }
+        }
+        if (rays > 0.01) {
+          const ray = new Float32Array(2048);
+          for (let i = 0; i < 2048; i++) { const a = (i / 2047) * TAU - Math.PI; ray[i] = Math.pow(Math.max(0, Math.sin(a * 9 + t * 0.1) * 0.6 + Math.sin(a * 23 - t * 0.07) * 0.4), 3); }
+          for (let p = 0; p < 150 * 480; p++) {
+            const k = (ray[A.rayAt[p]] * A.rayFall[p] + A.rayCore[p]) * rays, x = p % 480, y = (p / 480) | 0;
+            if (k > 0.04 && k * 1.1 > bayer(x, y)) f.blend(x, y, 0xfffbe8, 0.34);
+          }
         }
         // the darkness divided from the light (1:4) and passing over (1:5)
         if (A.edge > -60) for (let y = 0; y < 270; y++) {
           const e = A.edge + (y - 135) * 0.34 + Math.sin(y / 17 + t * 0.3) * 5;
-          for (let x = 0; x < 480; x++) { const k = (e - x) / 70; if (k > bayer(x, y)) f.blend(x, y, 0x05060f, 0.9); else if (k + 0.5 > bayer(x, y)) f.blend(x, y, 0x201a38, 0.3); }
+          for (let x = 0, end = Math.min(480, e + 36); x < end; x++) { const k = (e - x) / 70; if (k > bayer(x, y)) f.blend(x, y, 0x05060f, 0.9); else if (k + 0.5 > bayer(x, y)) f.blend(x, y, 0x201a38, 0.3); }
         }
       } else if (A.day === 2) {
         // mist and drops between the two waters
@@ -347,7 +356,11 @@
       D.drawStars(f, t, A.stars, vis * 1.2);
       const many = s.track('many', n === 17 ? 1 : 0, 4);
       if (many > 0.01) {
-        for (let y = 0; y < 230; y++) for (let x = 0; x < 480; x++) { const off = Math.abs(y - 168 + x * 0.28 - (vnoise(x / 40, 1, 65) - 0.5) * 30); if (off < 44) { const d = (1 - off / 44) * (0.35 + vnoise(x / 22, y / 13, 67) * 0.9 - (vnoise(x / 30, (y + x * 0.28) / 7, 68) > 0.6 ? 0.4 : 0)) * many; if (d * 0.8 > bayer(x, y)) f.blendSky(x, y, vnoise(x / 50, y / 40, 69) > 0.5 ? 0x8c90d0 : 0xc09cb8, 0.2); } }
+        if (!A.band) { // the glow of the river of stars, worked out once
+          A.band = new Float32Array(230 * 480);
+          for (let y = 0; y < 230; y++) for (let x = 0; x < 480; x++) { const off = Math.abs(y - 168 + x * 0.28 - (vnoise(x / 40, 1, 65) - 0.5) * 30); if (off < 44) A.band[y * 480 + x] = (1 - off / 44) * (0.35 + vnoise(x / 22, y / 13, 67) * 0.9 - (vnoise(x / 30, (y + x * 0.28) / 7, 68) > 0.6 ? 0.4 : 0)) * (vnoise(x / 50, y / 40, 69) > 0.5 ? 1 : -1); }
+        }
+        for (let p = 0; p < 230 * 480; p++) { const d = A.band[p]; if (d !== 0 && Math.abs(d) * many * 0.8 > bayer(p % 480, (p / 480) | 0)) f.blendSky(p % 480, (p / 480) | 0, d > 0 ? 0x8c90d0 : 0xc09cb8, 0.2); }
         for (const [i, st] of A.river.entries()) if (i / A.river.length < many) f.blendSky(st.x, st.y, st.c, st.b * (0.6 + 0.4 * Math.sin(t * (0.6 + st.b) + i)));
       }
     }
@@ -398,8 +411,10 @@
   function underwater(f, s, A, t, n) {
     // light coming down through the surface, rippling, and bubbles going up
     const k = (1 - A.night * 1.3) * 0.9;
+    const along = new Float32Array(560);
+    for (let u = 0; u < 560; u++) along[u] = Math.sin(u / 23 + t * 0.21) * 0.5 + Math.sin(u / 9.7 - t * 0.33) * 0.3 + Math.sin(u / 51 + t * 0.1) * 0.4;
     if (k > 0) for (let y = LINE; y < 262; y++) for (let x = 0; x < 480; x++) {
-      const u = x + (y - LINE) * 0.42, beam = Math.sin(u / 23 + t * 0.21) * 0.5 + Math.sin(u / 9.7 - t * 0.33) * 0.3 + Math.sin(u / 51 + t * 0.1) * 0.4;
+      const beam = along[Math.floor(x + (y - LINE) * 0.42)];
       if (beam > 0.35 && (beam - 0.35) * k * (1 - (y - LINE) / 190) * 1.5 > bayer(x, y)) f.blend(x, y, 0xe4fcf0, 0.26);
     }
     D.particles(t, 0.25, 5, (i, age) => { const x = h2(i, 1) * 480, y = 250 - age * 34; if (y > A.bob(x) + 3) { f.blend(x + Math.sin(age * 3 + i) * 3, y, 0xe8fcfc, 0.7); f.blend(x + Math.sin(age * 3 + i) * 3 + 1, y, 0xa0dce4, 0.5); } });

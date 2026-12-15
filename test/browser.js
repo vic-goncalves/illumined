@@ -36,7 +36,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert.strictEqual(await page.textContent('#vo-ref'), 'Genesis 1:21');
   assert.match(await page.textContent('#vo-text'), /great whales/);
   assert(await page.$eval('[data-v="21"]', (el) => el.classList.contains('reading')));
-  assert.match(await page.textContent('#moment'), /whale breaches/);
+  assert.match(await page.textContent('#moment'), /whale goes by/);
   assert.match(await page.textContent('#seg-ref'), /21 of 34/);
   // clicking a verse goes to it
   await page.click('[data-v="23"]');

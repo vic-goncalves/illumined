@@ -43,11 +43,13 @@ for (const [kind, s] of Object.entries(D.SPRITES))
   for (const rows of [...s.frames, s.graze, s.rest].filter(Boolean))
     assert(rows.every((r) => r.length === rows[0].length), `${kind} sprite rows differ in width`);
 
-// every verse of every painted scene renders, read in order and jumped to directly, and isn't blank
-const rgba = new Uint8ClampedArray(D.W * D.H * 4);
-let verses = 0;
-const lum = () => { let l = 0; for (let p = 0; p < rgba.length; p += 4) l += rgba[p] + rgba[p + 1] + rgba[p + 2]; return l / (rgba.length / 4); };
-for (const seg of B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.scene)) {
+// every verse of every painted scene renders, read in order and jumped to directly, and isn't blank; each
+// scene is checked on a worker thread of its own, since every jump builds the scene again from its setup
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
+function checkScene(seg) {
+  const rgba = new Uint8ClampedArray(D.W * D.H * 4);
+  let verses = 0;
+  const lum = () => { let l = 0; for (let p = 0; p < rgba.length; p += 4) l += rgba[p] + rgba[p + 1] + rgba[p + 2]; return l / (rgba.length / 4); };
   const def = D.scenes.find((d) => d.id === seg.scene), refs = B.refs(seg), stage = new D.Stage();
   refs.forEach((ref, i) => {
     stage.show(def, refs, i, i * 20);
@@ -58,7 +60,6 @@ for (const seg of B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.sce
     direct.render(1, rgba);
     verses++;
   });
-
   // Skipping a verse settles everyone where they belong at once: arriving by a skip looks the same as
   // arriving at that verse directly, so nobody slides across the screen replaying the verse the reader
   // skipped. (Anyone busy walking back and forth in the verse itself does so either way.) Positions are
@@ -77,6 +78,21 @@ for (const seg of B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.sce
     for (const [who, x] of Object.entries(where(skipped)))
       if (who in want) assert(Math.abs(x - want[who]) <= 3, `${def.id} ${refs[i]} -> ${refs[i + 2]}: ${who} is ${x - want[who]}px from where arriving directly puts them`);
   }
+  return verses;
 }
 
-console.log(`ok: ${B.books.length} books, ${B.books.reduce((n, b) => n + B.segments(b.code).length, 0)} segments, ${D.scenes.length} scenes, ${verses} verses rendered`);
+if (!isMainThread) {
+  parentPort.on('message', (seg) => { try { parentPort.postMessage({ verses: checkScene(seg) }); } catch (e) { parentPort.postMessage({ error: e.message }); } });
+} else {
+  const queue = B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.scene);
+  let verses = 0, running = 0;
+  const done = () => console.log(`ok: ${B.books.length} books, ${B.books.reduce((n, b) => n + B.segments(b.code).length, 0)} segments, ${D.scenes.length} scenes, ${verses} verses rendered`);
+  for (let w = 0; w < Math.min(require('os').cpus().length, queue.length); w++) {
+    const worker = new Worker(__filename);
+    running++;
+    const next = () => (queue.length ? worker.postMessage(queue.shift()) : (worker.terminate(), --running || done()));
+    worker.on('message', (m) => { if (m.error) { console.error(m.error); process.exit(1); } verses += m.verses; next(); });
+    worker.on('error', (e) => { console.error(e); process.exit(1); });
+    next();
+  }
+}

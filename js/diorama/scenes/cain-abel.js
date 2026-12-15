@@ -49,9 +49,9 @@
   }
   // A column of smoke: rising straight (flat 0) or dragged along the ground (flat 1). In post.
   function smoke(f, t, x, y, k, flat, col) {
-    D.particles(t, 0.07, 6.5, (i, age, u) => {
+    D.particles(t, 0.16, 6.5, (i, age, u) => {
       const up = lerp(age * 30, 4 + Math.sin(age + i) * 3 - age * age * 0.5, flat), over = lerp(Math.sin(i * 1.3 + age) * (2 + age * 1.6), -age * 26 + Math.sin(i + age) * 4, flat);
-      f.puff(x + over, y - up, 5 + u * (flat ? 12 : 22), (1 - u) * 0.85 * k, col);
+      f.puff(x + over, y - up, 5 + u * (flat ? 11 : 16), (1 - u) * 0.9 * k, col);
     });
   }
 

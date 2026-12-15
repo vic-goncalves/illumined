@@ -271,3 +271,7 @@ Tell the user which story you painted and what makes its scene its own (light, f
 two or three representative frames, list anything you chose to leave out or simplify, any `quiet` verses,
 and any new shared characters, animals or materials you added. A new material belongs in `materials.js`
 only once a second scene needs it.
+
+End the reply by telling the user the chapter is done and that this is the moment to clear the context: type
+`/clear` (or start a new session), then `/paint-scene` with the next story. Everything the next scene needs is in
+this skill, so a fresh start costs less than carrying this conversation into it.

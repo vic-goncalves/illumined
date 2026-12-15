@@ -113,14 +113,30 @@
 
   // The sun: a disc with light around it, dimmed by o.veil (0 clear .. 1 behind thick cloud). Also tells
   // the painters where shadows fall. Give it screen coordinates, in every frame, before the land.
+  // The halo's strength at each offset, worked out once per size: a big sun is too many pixels to redo each frame.
+  const halos = new Map();
+  function haloTable(r, halo, veil) {
+    const key = `${r}|${halo}|${veil.toFixed(2)}`;
+    if (halos.has(key)) return halos.get(key);
+    const side = halo * 2 + 1, a = new Float32Array(side * side);
+    for (let dy = -halo; dy <= halo; dy++) for (let dx = -halo; dx <= halo; dx++) {
+      const d = Math.hypot(dx, dy), i = (dy + halo) * side + dx + halo;
+      a[i] = d <= r ? -1 : d < halo ? Math.pow(1 - (d - r) / (halo - r), 2.4) * 0.6 * (1 - veil * 0.7) : 0;
+    }
+    if (halos.size > 40) halos.clear();
+    halos.set(key, a);
+    return a;
+  }
   D.shine = function (f, x, y, o) {
     o = o || {};
-    const veil = o.veil || 0, r = o.r || 8, cols = o.cols || [PAL.honey[0], PAL.honey[1]], halo = (o.halo || 46) * (1 - veil * 0.5);
+    const veil = o.veil || 0, r = o.r || 8, cols = o.cols || [PAL.honey[0], PAL.honey[1]], halo = Math.round((o.halo || 46) * (1 - veil * 0.5));
     f.sunAt = [x, y, 1 - veil];
-    for (let dy = -halo; dy <= halo; dy++) for (let dx = -halo; dx <= halo; dx++) {
-      const d = Math.hypot(dx, dy);
-      if (d <= r) f.blendSky(x + dx, y + dy, d < r - 2 ? cols[0] : cols[1], 1 - veil * 0.85);
-      else if (d < halo) { const a = Math.pow(1 - (d - r) / (halo - r), 2.4) * 0.6 * (1 - veil * 0.7) + (bayer(Math.round(x + dx), Math.round(y + dy)) - 0.5) * 0.07; if (a > 0.02) f.blendSky(x + dx, y + dy, cols[1], a); }
+    x = Math.round(x); y = Math.round(y);
+    const table = haloTable(r, halo, veil), side = halo * 2 + 1;
+    for (let dy = Math.max(-halo, -y); dy <= halo && y + dy < f.H; dy++) for (let dx = Math.max(-halo, -x); dx <= halo && x + dx < f.W; dx++) {
+      const a = table[(dy + halo) * side + dx + halo];
+      if (a < 0) f.blendSky(x + dx, y + dy, Math.hypot(dx, dy) < r - 2 ? cols[0] : cols[1], 1 - veil * 0.85);
+      else if (a > 0) { const k = a + (bayer(x + dx, y + dy) - 0.5) * 0.07; if (k > 0.02) f.blendSky(x + dx, y + dy, cols[1], k); }
     }
   };
 
