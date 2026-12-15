@@ -1,9 +1,9 @@
 // Catches what used to need a careful look at every frame, so only flagged frames need looking at.
 //   node tools/lint.js [sceneId] [--verbose] [--fresh]
 // Per verse: figures cut off at the screen edge or lost against what is behind them, and verses
-// that look the same as the verse before (the choreography forgot one). Per scene: whether it looks
-// too much like another scene in the same book.
-// Comparing scenes needs every scene's average frame; those are kept in .cache/lint and only
+// that look the same as the verse before (the choreography forgot one). Per scene: how many of its
+// verses could pass for a verse of another scene in the same book.
+// Comparing scenes needs a thumbnail of every verse; those are kept in .cache/lint and only
 // rendered again when the scene or the code it is drawn with changes (--fresh renders them all).
 // Scenes still to render are shared out between worker threads, one per core.
 const crypto = require('crypto');
@@ -17,19 +17,21 @@ const { ROOT, loadScenes, loadOutline } = require('./load');
 // Thresholds, set from the painted scenes: see the paint-scene skill for what each one means.
 const MIN_CONTRAST = 15; // median distance from a figure's colours to the closest colour around it, 0-441
 const MIN_VERSE_CHANGE = 60; // art pixels that change from the verse before, beyond what moves on its own
-const MIN_SCENE_DISTANCE = 35; // how different two scenes in one book must look on average, 0-765
+const TWIN = 45; // two verses are twins when the land in them differs by less than this on average, 0-765
+const MAX_TWINS = 0.3; // the share of a scene's verses that may have a twin in one other scene
 const STRONG = 60; // a pixel counts as changed past this much colour difference, 0-765
 const SECS = 4; // seconds each verse plays before it is checked
-const TW = 48, TH = 27; // thumbnail size, for comparing scenes
+const TW = 24, TH = 15; // thumbnail size, for comparing scenes
+const SKY = 6 * TW * 3; // the thumbnail's top six rows are left out: one clear sky is like another
 
 // Renders the scenes in `ids`, in outline order, running the per-verse checks on those in `checks`.
-// Returns id -> { book, thumb: summed thumbnail, frames, logs, warnings }.
+// Returns id -> { book, thumbs: one thumbnail per verse, logs, warnings }.
 function renderScenes(ids, checks, verbose) {
   checks = new Set(checks);
   const scenes = new Map();
   let prev = null;
   eachVerseFrame(ids, SECS, ({ D, seg, def, ref, rgba, stage, t }) => {
-    if (!scenes.has(def.id)) scenes.set(def.id, { book: seg.code, thumb: new Float32Array(TW * TH * 3), frames: 0, logs: [], warnings: [] });
+    if (!scenes.has(def.id)) scenes.set(def.id, { book: seg.code, thumbs: [], logs: [], warnings: [] });
     const sc = scenes.get(def.id), warnings = sc.warnings, log = (line) => { if (verbose) sc.logs.push(line); };
     const { W, H } = D;
     const where = `${def.id} ${ref}`;
@@ -88,7 +90,6 @@ function renderScenes(ids, checks, verbose) {
     }
     const cell = (W / TW) * (H / TH);
     for (let i = 0; i < thumb.length; i++) thumb[i] /= cell;
-    const diff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / (a.length / 3); };
 
     if (checking && prev && prev.id === def.id) {
       // what changed and holds still, plus how much more (or less) is moving than before: more
@@ -112,8 +113,7 @@ function renderScenes(ids, checks, verbose) {
       prev = { id: def.id, frame, moving: mv };
     } else prev = null;
 
-    for (let i = 0; i < thumb.length; i++) sc.thumb[i] += thumb[i];
-    sc.frames++;
+    sc.thumbs.push(Array.from(thumb, Math.round));
   });
 
   return Object.fromEntries(scenes);
@@ -137,10 +137,10 @@ async function main() {
   if (only && !order.includes(only)) throw new Error(`no story in data/outline.js uses scene "${only}"`);
   const checks = only ? [only] : order;
 
-  // A scene's average frame depends on its own file, its verses, and the shared drawing code.
+  // A scene's thumbnails depend on its own file, its verses, and the shared drawing code.
   const read = (f) => fs.readFileSync(path.join(ROOT, f));
   const shared = crypto.createHash('sha256');
-  for (const f of ['js/diorama/engine.js', 'js/diorama/characters.js', 'js/diorama/nature.js', 'js/diorama/materials.js', 'tools/frames.js', 'tools/load.js', 'tools/lint.js']) shared.update(read(f));
+  for (const f of ['js/diorama/engine.js', 'js/diorama/characters.js', 'js/diorama/nature.js', 'js/diorama/materials.js', 'js/diorama/land.js', 'tools/frames.js', 'tools/load.js', 'tools/lint.js']) shared.update(read(f));
   const sharedKey = shared.digest('hex');
   const keyOf = (id) => {
     const def = D.scenes.find((d) => d.id === id);
@@ -157,7 +157,7 @@ async function main() {
     try {
       const c = JSON.parse(fs.readFileSync(cacheFile(id), 'utf8'));
       if (c.key !== keyOf(id)) throw new Error('stale');
-      results.set(id, { book: c.book, thumb: Float32Array.from(c.thumb), frames: c.frames, logs: [], warnings: [] });
+      results.set(id, { book: c.book, thumbs: c.thumbs, logs: [], warnings: [] });
     } catch { toRender.push(id); }
   }
 
@@ -178,7 +178,7 @@ async function main() {
   fs.mkdirSync(cacheDir, { recursive: true });
   for (const part of done) for (const [id, sc] of Object.entries(part)) {
     results.set(id, sc);
-    fs.writeFileSync(cacheFile(id), JSON.stringify({ key: keyOf(id), book: sc.book, frames: sc.frames, thumb: Array.from(sc.thumb) }));
+    fs.writeFileSync(cacheFile(id), JSON.stringify({ key: keyOf(id), book: sc.book, thumbs: sc.thumbs }));
   }
 
   // per-verse findings, in outline order
@@ -189,16 +189,15 @@ async function main() {
     warnings.push(...sc.warnings);
   }
 
-  // Scenes are compared by their average frame, so two scenes with the same setting, light and
-  // framing come out close even when the figures differ.
-  const list = order.map((id) => { const sc = results.get(id); return { id, book: sc.book, thumb: sc.thumb.map((v) => v / sc.frames) }; });
-  for (const a of list) for (const b of list) {
-    if (a.id >= b.id || a.book !== b.book || (only && a.id !== only && b.id !== only)) continue;
-    let d = 0;
-    for (let i = 0; i < a.thumb.length; i++) d += Math.abs(a.thumb[i] - b.thumb[i]);
-    d /= a.thumb.length / 3;
-    if (verbose) console.log(`${a.id} vs ${b.id}: scene distance ${d.toFixed(1)}`);
-    if (d < MIN_SCENE_DISTANCE) warnings.push(`${a.id} and ${b.id} look alike (scene distance ${d.toFixed(1)} < ${MIN_SCENE_DISTANCE}): change the light, palette or framing of the newer one`);
+  // Scenes are compared verse by verse, not by their average frame: averaging a story's days and nights
+  // together hides that half of it is the same picture as the story before.
+  const apart = (a, b) => { let d = 0; for (let i = SKY; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / ((a.length - SKY) / 3); };
+  for (const [i, later] of order.entries()) for (const earlier of order.slice(0, i)) {
+    const a = results.get(later), b = results.get(earlier);
+    if (a.book !== b.book || (only && later !== only && earlier !== only)) continue;
+    const twins = a.thumbs.filter((x) => b.thumbs.some((y) => apart(x, y) < TWIN)).length / a.thumbs.length;
+    if (verbose) console.log(`${later} in ${earlier}: ${Math.round(twins * 100)}% twins`);
+    if (twins > MAX_TWINS) warnings.push(`${later} looks like ${earlier} (${Math.round(twins * 100)}% of its verses could be verses of it): change its framing first, then its light and palette`);
   }
 
   for (const w of warnings) console.log(`warn  ${w}`);

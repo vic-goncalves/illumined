@@ -1,6 +1,6 @@
 ---
 name: paint-scene
-description: Paints a new animated pixel-art diorama for a story in the Illumined Bible site (this repo), choreographed verse by verse like js/diorama/scenes/creation.js and garden.js, then registers it, previews every verse, and updates SCENES.md. Use this whenever the user asks to paint, add, write, animate or "do" a chapter, story, passage or scene (e.g. "paint Genesis 3", "do the Flood next", "add a scene for Cain and Abel", "make the next unpainted story"), or to redo or improve an existing scene's art or choreography.
+description: Paints a new animated pixel-art diorama for a story in the Illumined Bible site (this repo), choreographed verse by verse, then registers it, previews every verse, and updates SCENES.md. Use this whenever the user asks to paint, add, write, animate or "do" a chapter, story, passage or scene (e.g. "paint Genesis 3", "do the Flood next", "add a scene for Cain and Abel", "make the next unpainted story"), or to redo or improve an existing scene's art or choreography.
 ---
 
 # Paint a story scene
@@ -9,12 +9,36 @@ A scene is one continuous pixel-art world for one story in `data/outline.js`. As
 the passage, the world unfolds verse by verse: every verse has its own moment, and nothing pops in or out.
 The site shows the current verse inside the scene and a one-line description of the moment beneath it.
 
-Read `references/engine.md` first: it documents the API, including the shared materials. Then read
-`js/diorama/scenes/fall.js`, the most compact reference that uses them. Open `creation.js` or `garden.js`
-only for a technique you need from them (water and reflections, things growing), not end to end.
+Read `references/engine.md` first: it documents the API, the materials and the land kit.
 
-Spend the effort on what makes this story's scene its own; the plumbing (sky, stars, ground, hills,
-walking) is already written and shared.
+Paint one story per session. Everything learned so far is written down here and in the reference, so
+nothing needs carrying over, and a long conversation makes every step of the next scene cost more.
+
+There is no template scene, on purpose. Scenes that started from one all came out as it: a flat horizon at the
+same height, speckled ground, a row of tiny people, a black tent, two bands of blue hills. Read the `// Its own:`
+paragraph at the top of the scenes before and after yours (`grep -A4 "Its own:" js/diorama/scenes/*.js`) to learn
+what is already taken. Don't read whole scenes to learn how; read the one function that does what you need:
+
+| To paint | Read |
+|---|---|
+| several places in one story, crossfaded | `placeOf` and `frame` in `garden.js`, `cain-abel.js`, `generations.js` |
+| a heaving sea of swells | `drawDeep` in `creation.js` |
+| under water, in section | `day5` and `underwater` in `creation.js` |
+| land rising out of water, greening in patches | `day3` in `creation.js` (and the `greens` layers in its `setup`) |
+| standing inside a wood | `drawWood` in `garden.js`, `D.paintGrove` |
+| a country seen from the air, rivers on it | `paintCountry` and `above` in `garden.js` |
+| looking out through leaves or a doorway | `thicket` in `fall.js`, `paintRoom` and `drawDoor` in `generations.js` |
+| a cave mouth framing the view | `cave` in the `setup` of `cain-abel.js` |
+| standing grain people wade into | `paintBarley` and `grain` in `cain-abel.js` |
+| a figure made of the ground, or recoloured | `ofClay` in `garden.js` |
+| a beast or vision bigger than life | `drawWhale` in `creation.js`, `drawCherub` in `fall.js`, `D.scaled` |
+| walls of standing water | `waterFace` in `red-sea.js` |
+| a stage with a near crowd | `nearCrowd` in `commandments.js` |
+| a room | `paintHall` in `gerar.js` |
+| a climbing camera | `CAMX`, `CAMY` in `moriah.js` |
+| someone climbing away into weather | `drawMoses` and `heap` in `sinai.js` |
+| a close-up at a table | `paintRoom` in `emmaus.js` |
+| a story told three times over | `drawHill`, `drawDoor`, `drawValley` in `generations.js` |
 
 ## The art brief
 
@@ -66,36 +90,63 @@ well enough to paint it truthfully.
 
 ### 2. Plan before painting
 
-Write the plan down (in your reply or a scratch file), and settle these before any code:
+Write the plan to a scratch file before any code, and settle everything below in it. This is the cheapest place
+to get the scene right: a composition that is wrong costs a render, a look and a rewrite to find out, and the
+same mistake in the plan costs a sentence. Check the plan against the neighbours' `// Its own:` paragraphs
+before painting.
 
-- **The world.** One place seen from one side, wider than the frame (`WORLD_W` 560 to 680) so the camera can
-  pan. Where is the horizon (around y 170 to 200)? What is far (blue hills, depth 0.3), middle (0.6),
-  the stage (1.0) and foreground (1.25)?
+- **The picture.** Before anything else, the one image a reader would remember this story by, in a sentence
+  ("the sea standing up to the top of the frame, with people walking along its foot"). If that sentence would
+  do for another story, it isn't found yet. Compose the frame around it:
+  - *Where are we looking from?* Choose one and say why the story asks for it: out of a tent door, up from the
+    foot of a cliff, down over a plain, across water from the far bank, inside a room that fills the frame,
+    along a street, from behind a crowd, close to at a table. A side view of people on open ground is the last
+    resort, and never right for two neighbouring scenes.
+  - *Where is the ground line, and what shape is it?* A crest, a shore, a ravine, steps, a floor. Anywhere
+    from y 60 (looking down) to y 230 (looking up), or none. Not a ruler line across the frame.
+  - *What is the biggest thing in the frame?* Something should fill a third of it or more: a mountain, a tree, a
+    wall, a ship, the sea, the night sky. People look small against it; the frame should not look empty.
+  - *What is the land made of here?* Name the real place and its rock, soil, plants, buildings and light (chalk,
+    red granite, black basalt, river silt, loess; papyrus, tamarisk, broom). Two deserts are not the same desert.
 - **Light across time.** A small set of named skies (each: five gradient colours top to horizon, plus an
   ambient light colour) and which verse uses which. Design them for this story; don't copy another scene's
   skies. `D.PAL` is what keeps every scene one book, not identical skies.
-- **What makes it its own.** Before any code, write down three things and check them against the scenes
-  already painted in the same book:
-  - its **light and colour**: the time of day, weather and dominant colours across the story;
-  - its **framing**: where the horizon sits, how wide the world is, what is near and far, how the camera moves;
-  - its **signature**: one element written only for this story, which is where the custom code goes (the
-    serpent and the turning flaming sword in `fall.js`, the river's four heads in `garden.js`).
+- **What makes it its own.** Set these beside the two scenes before and the two after. At least three of the
+  four must differ from every one of them:
+  - its **viewpoint** and ground line (from "The picture");
+  - its **dominant colour** across the story, and its weather;
+  - its **biggest thing**;
+  - its **signature**: something written only for this story, which is where the custom code goes.
 
-  A place that returns (Eden, Jerusalem) comes back from a new angle or at a new time, not as the same picture.
+  Write the answer as an `// Its own: ...` paragraph at the end of the scene file's header comment, two to four
+  lines, so the next painter can see what is taken. A place that returns (Eden, Egypt, Jerusalem) comes back from
+  a new angle or at a new time: Pharaoh's hall is painted gold by day in `bondage.js`, black stone by night in
+  `warning.js`.
+- **Change inside the story.** A chapter with several places gets several framings. Places far apart, or a
+  change of viewpoint (from outside to inside a thicket, from the ground to the air), are each painted with their
+  own horizon, and `f.place(name)` crossfades between them: `creation.js` gives each of the six days its own
+  picture this way, and `generations.js` returns to the same three places nine times. Places side by side can
+  share one world and a moving camera. If the story stays in one place, change the light, the weather or the distance
+  at its turning point. Twenty verses in front of one unchanged background is the commonest way a scene goes dull.
 - **The verse map.** One line per verse in plain present tense, describing what the reader sees happen.
   These become the `verses` object, the caption under the scene, and the checklist in `SCENES.md`, so they
   should read well on their own. Give every verse a visible change, but let some be small (a turn of the
   head, a breath of wind, the light warming). Stillness is a valid moment.
-- **The camera path.** A target x per verse (or group of verses), eased with `s.track('cam', x, 7)`. Move it
-  only to reveal something; a story of 25 verses usually needs 4 to 7 positions.
-- **Where the text goes.** `textArea: 'top'`: keep roughly the top third of the frame calm sky so the verse
-  set there is readable. Put the important action in the middle and lower thirds.
-- **People and animals.** Who appears, in which verses, where they stand and how they move between places.
+- **The camera path.** A target per verse (or group of verses), eased with `s.track('cam', x, 4)`; `f.camera(x, y)`
+  also climbs. Move it only to reveal something; a story of 25 verses usually needs 4 to 7 positions. Crossing
+  between far-apart places or into a room, go faster (1.5s), so the reader doesn't watch walls slide by.
+- **Where the text goes.** `textArea: 'top'`: the verse is set over the top third, so keep that part calm: low
+  contrast and no action. Calm doesn't mean empty sky: a cliff face, a ceiling, a tree's crown, cloud or dark work.
+- **People and animals.** Who appears, in which verses, where they stand and how they move between places. Put
+  them at different depths (`y` from the ground line down to about 260) and in groups that mean something: a
+  ring, a file, a crowd with a gap round one person. Never spaced along one line.
+- **Visions and things spoken of.** They need a place to be: light on a rock face, figures standing up behind a
+  hill, smoke, a lit gap between two stones. Never people on a ledge floating in the sky. Draw them twice life
+  size (`D.scaled`) so they can be read, and differently from the last scene that had them.
 
 ### 3. Paint
 
-Create `js/diorama/scenes/<id>.js` (the id is short, lowercase, hyphenated, e.g. `cain-abel`). Follow the
-shape of `garden.js`:
+Create `js/diorama/scenes/<id>.js` (the id is short, lowercase, hyphenated, e.g. `cain-abel`):
 
 - `setup(k)`: paint static layers once (ground, hills, trees as separate layers so they can grow, a
   foreground band). Return them as assets.
@@ -110,23 +161,41 @@ What makes the reference scenes work:
   for anything that changes between verses (sky, camera, a person's position), and `s.vt` (seconds into the
   current verse) for small staged actions within one verse. Never make something appear or vanish in a single
   frame.
-- **Choose by `s.cur` and `s.reached(ref)`**, the way `adamFor()` in `garden.js` chooses a person's place and
+- **Choose by `s.cur` and `s.reached(ref)`**, the way `castFor()` in `mamre.js` chooses each person's place and
   pose for each verse; `s.track` then walks them there, and the walk animation plays by itself.
 - **Lighting does the mood.** Set `f.ambient` from the tracked sky; add warm point lights (`f.light`) for
   fire, lamps, divine light and glows; set `f.haze` for how much light hangs in the air. Emissive things
   (fire, glowing fruit, stars) use `glow()`.
-- **Use the materials for the plumbing**: `D.daylight` (sky and ambient light), `D.makeStars` and
-  `D.drawStars`, `D.drawSun`, `D.paintTerrain` (grass, dry or damp ground; its `color` hook adds a
-  story's own ground, as `fall.js` does for the garden's bare east edge), `D.paintHills`, and `D.walk` (moves
-  someone between places with a walking pace). Give them this story's seeds, phases and colours.
+- **Use the kit for the plumbing, not for the look**: `D.daylight`, `D.shine` (the sun, which also sets where
+  shadows fall), `D.paintLand` (ground), `D.paintRange` (mountains), `D.paintPlant`, `D.paintTent`,
+  `D.paintHouse`, `D.paintGrove` (a wood you stand inside), `D.place`, `D.drawCast`. They have no default look: the skyline, palette and texture are
+  arguments, and copying those from another scene copies the scene. Don't use `D.paintTree`
+  in new scenes; it gives the old flat, speckled look.
+- **Everything stands on something.** Give things a shadow (`D.place`, and people get one by themselves), end
+  land in a shore, a slope or a drop, and let no layer stop in a straight vertical edge inside the frame.
+  Check both ends of every layer at every camera position.
 - **Name the figures that matter.** People and animals are named automatically. For any other figure the
   story depends on (a serpent, an angel, the ark), draw it with `P.as('serpent')` so `tools/lint.js` can
   check it is visible. A crowd (an army, passers-by) is drawn with `figure: 'crowd'` in its `D.person`
   options: the lint still checks it can be seen, but lets it run off the frame's edges. A vision drawn faint on purpose uses
   `figure: 'vision'`, which the lint lets be faint.
-- **Texture at the right scale.** Ground needs fine noise and vertical grass strokes; large-scale noise
-  reads as camouflage blotches. `D.paintTerrain` already does this.
-- **People are about 26 pixels tall** (`D.person`). Keep them small enough to belong to the world, give them
+- **Texture at the right scale.** Marks on the ground grow toward the viewer (`D.paintLand`'s `marks`), which is
+  what makes it lie flat. Blotches of noise read as camouflage, a constant dither as halftone, warped lines as
+  scales: shade by form first (lit side, shaded side) and add texture last, sparingly.
+- **Known traps.** Each of these has cost a render round to find:
+  - The `raise` pose at `scale` 2 or 3 reads as antlers. For praise or joy, hold a hand out (`hand: [8, -20]`);
+    keep `raise` for a blow or a boast.
+  - Anything drawn in front of people (grain, leaves, reeds) stops below their waist, or the person is just a head.
+    Draw the far rows before the cast and only the nearest after.
+  - `glow` below about 1 is darker than the leaves behind it: lit fruit and stars need full strength.
+  - A layer narrower than the frame plus the camera's travel shows its end as a hard edge or a strip of sky.
+    Paint layers 40 to 80 pixels wider than they need to be and draw them at a negative `x`.
+  - At night a figure needs a light of its own (`f.light` near it), or the lint finds it blends in.
+  - Raised arms, grain, bodies and walls all look fine in code and wrong on screen: look before you polish.
+  - Two scenes with the same framing (a low hill under a big sky) are twins whatever the colours: the lint will
+    say so, and the fix is a new viewpoint.
+- **People are about 26 pixels tall** (`D.person`). That suits a wide view. When the moment is between two or
+  three people (bread broken, a blessing, a sentence), come close: `scale: 2` or `3` in `D.drawCast`. Give them
   blinks, head turns (`look`), poses and hair in the wind. Unclothed figures (Eden) stay simple shapes with
   no anatomical detail.
 
@@ -141,55 +210,51 @@ row of a frame the same width.
 - Add `<script src="js/diorama/scenes/<id>.js"></script>` to `index.html`, after the other scene scripts.
 - Put the scene id as the fourth element of the story's segment in `data/outline.js`.
 
-### 5. Lint, then look once
+### 5. Review: the lint first, then look once or twice
 
-Images are the most expensive thing to check, so let the lint find problems first:
+Images are the most expensive thing to check, so let the lint find problems first, and look at a sheet only once
+it is clean:
 
 ```bash
-node tools/lint.js <id>          # exits 1 with a list of warnings; seconds once other scenes are cached
+node tools/review.js /tmp/review <id> --neighbours
 ```
+
+It runs `tools/lint.js`, times every frame, and writes `<id>-sheet-N.png` (24 verses on a sheet, native size, every
+second or third verse when there are more; `--every N` to choose) and `<id>-neighbours.png` (six verses each of
+this scene and the two on either side of it, half size). For the lint alone, `node tools/lint.js <id>`.
 
 | Warning | What it means | Usual fix |
 |---|---|---|
 | looks the same as the verse before | fewer than 60 art pixels change from the previous verse (motion that happens anyway, such as wind, blinks and twinkling, doesn't count) | give the verse its own beat: a step, a gesture, a change of light, something arriving |
 | blends into what is around it | a figure's colours are found right beside it (the median is under 15), so it is camouflaged | move it against a contrasting background, change its colours, or light it |
 | cut off at the edge | a person or named figure touches the edge of the frame | move it in, or move the camera |
-| look alike | this scene's average frame is close to another scene in the same book | change the light, colours or framing (see "What makes it its own") |
+| looks like (another scene) | more than 30% of its verses could pass for verses of that scene: the land in them has the same layout and colours | change the framing first, then light and colour (see "What makes it its own"). Nudging a hue to get under the limit leaves the same picture |
 
 Fix every warning, or decide it is right. A verse meant to hold still (a pause, a silence) goes in the scene's
-`quiet: ['4:9']` list, and the reply to the user says which verses and why. Rerun the lint until it is clean.
+`quiet: ['4:9']` list, and the reply to the user says which verses and why.
 
-Then look, once:
+Then read the sheets, aiming for two looks in all: one after painting, one after fixing everything that look
+found. Write down every fault from a look before changing anything, and fix them together. The lint can't judge
+taste, so check each verse against its description and the brief: Is the moment readable at a glance, and
+faithful? Is the top of the frame calm for the text? Do people stand on the ground, in front of what they should
+be in front of? Is anything blotchy, muddy or blown out? Does any layer end in a hard edge, does the sun shine at
+night, is fire cut off flat at its base?
 
-```bash
-node tools/preview.js /tmp/scene <id>                     # one 1920x1080 PNG per verse, 4s into each
-.claude/skills/paint-scene/scripts/contact-sheet.sh /tmp/scene <id>   # 3x4 sheets of those PNGs
-```
+In the neighbours sheet, could you tell which story each row belongs to, with the people covered up? If not, go
+back to "The picture": the framing is wrong, and more detail won't fix it.
 
-Read the contact sheets. The lint can't judge taste, so check each verse against its description and the
-brief: Is the moment readable at a glance, and faithful? Is the top of the frame calm for the text? Do people
-stand on the ground, in front of what they should be in front of? Is anything blotchy, muddy or blown out?
-Open a full-size frame only where a sheet leaves real doubt, and crop it to the part in question
-(`sips -c HEIGHT WIDTH --cropOffset Y X in.png --out crop.png`) instead of reading the whole 1920x1080 frame.
+Open a full-size frame only where a sheet leaves real doubt (`node tools/preview.js /tmp/scene <id>`), and crop it
+to the part in question (`sips -c HEIGHT WIDTH --cropOffset Y X in.png --out crop.png`) instead of reading the whole
+1920x1080 frame.
 
-Previews render continuously from the previous verse, so timed moments play as they would while reading.
-A moment that should have happened by 4 seconds but hasn't is a real bug.
+Frames render continuously from the previous verse, so timed moments play as they would while reading. A moment
+that should have happened by 4 seconds but hasn't is a real bug.
 
-### 6. Check speed
+### 6. Speed
 
-The page draws at 60fps, so a frame should take under about 8ms. Measure the steady state:
-
-```bash
-node -e "
-const { loadScenes, loadOutline } = require('./tools/load'); const B = loadOutline(), D = loadScenes();
-const def = D.scenes.find((d) => d.id === '<id>'), seg = B.books.flatMap((b) => B.segments(b.code)).find((s) => s.scene === def.id);
-const refs = B.refs(seg), st = new D.Stage(), px = new Uint8ClampedArray(D.W * D.H * 4);
-for (const [i] of refs.entries()) { st.show(def, refs, i, i * 50); for (let t = 0; t < 2; t += 1 / 60) st.render(i * 50 + t, px);
-  const a = performance.now(); for (let t = 2; t < 3; t += 1 / 60) st.render(i * 50 + t, px); console.log(refs[i], ((performance.now() - a) / 60).toFixed(1) + 'ms'); }"
-```
-
+The page draws at 60fps, so a frame should take under about 8ms; `tools/review.js` lists any verse over it.
 Full-screen per-pixel loops in `post` (light shafts, darkening) are the usual cost; run them only while their
-effect is visible (check the tracked value first, as `creation.js` does).
+effect is visible (check the tracked value first, as `creation.js` does with its rays).
 
 ### 7. Finish
 

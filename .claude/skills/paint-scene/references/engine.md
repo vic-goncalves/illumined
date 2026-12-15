@@ -1,6 +1,6 @@
 # Diorama engine reference
 
-Source: `js/diorama/engine.js`, `characters.js`, `nature.js`, `materials.js`. The frame is 480x270 pixels, shown at whole-number
+Source: `js/diorama/engine.js`, `characters.js`, `nature.js`, `materials.js`, `land.js`. The frame is 480x270 pixels, shown at whole-number
 scale (4x at 1080p). Coordinates are world pixels; `depth` is the parallax factor (0 = fixed to the sky,
 1 = the stage, above 1 = foreground that moves faster than the camera).
 
@@ -11,7 +11,9 @@ scale (4x at 1080p). Coordinates are world pixels; `depth` is the parallax facto
 - Frame API `f` (before lighting)
 - Post API `f` (after lighting)
 - Shared pieces: palette, people, animals, birds, trees, helpers
-- Materials: sky, stars, sun, ground, hills, walking
+- Materials: sky, stars, walking, crowds, water
+- The land kit: sun, clouds, ground, mountains, plants, dwellings, fire, light
+- Traps
 
 ## Scene definition
 
@@ -56,10 +58,11 @@ patterned fills. Unpainted pixels stay transparent.
 
 | | |
 |---|---|
-| `f.camera(x)` | camera position at depth 1 |
+| `f.place(name)` | which of the scene's places this verse is in; when it changes, the last frame crossfades into the new one. Paint each place with its own horizon instead of panning between them |
+| `f.camera(x, y)` | camera position at depth 1; with `y`, layers also move up and down by `y * depth` (a climb) |
 | `f.sky(colours, horizonY)` | vertical gradient of 5 colours down to the horizon (unlit) |
 | `f.layer(L, depth, opts)` | draw a layer. opts: `x`, `y` (world offset), `reveal` (0..1 dithered dissolve), `seed` (organic dissolve), `grow` (0..1, revealed bottom-up: trees growing), `clipBottom` (screen row; hides below, e.g. land rising from water), `tint` |
-| `f.at(depth, { sky, reveal })` | a painter in world coordinates (same shapes as layers). `sky: true` paints unlit colour behind everything solid (sun, moon) |
+| `f.at(depth, { sky, reveal, shadow })` | a painter in world coordinates (same shapes as layers); depth 0 is screen coordinates. `shadow: false` for visions and light thrown on a wall. A colour function gets world coordinates. `sky: true` paints unlit colour behind everything solid (sun, moon) |
 | `P.as(name)` | the same painter, recording what it draws as the figure `name`, for `tools/lint.js`. People, animals and birds do this themselves |
 | `f.blendSky(sx, sy, colour, a)` | blend into the sky at a screen pixel, only where nothing solid is |
 | `f.light(x, y, r, strength, depth)` | a warm point light for this frame (fire, lamp, glow) |
@@ -67,6 +70,8 @@ patterned fills. Unpainted pixels stay transparent.
 | `f.ambient` | `[r, g, b]` light on everything solid (from the tracked sky) |
 | `f.warmColor` | colour of the point lights (default `[1, 0.8, 0.52]`) |
 | `f.haze` | how much light hangs in the air (0.08 to 0.1) |
+| `f.wash` | how far firelight and glows pull what they light toward their own colour (0 to 1; scenes use 0.45 to 0.8). At 0, green grass beside a fire turns lime |
+| `f.sunAt` | where the sun is; set by `D.shine` and `D.overcast`, read by the shadows |
 | `f.sx(x, depth)` | world x to screen x |
 
 ## Post API `f` (after lighting)
@@ -86,8 +91,11 @@ patterned fills. Unpainted pixels stay transparent.
 - `D.creature(painter, kind, x, feetY, { dir, frame, pose })`: `sheep`, `ox`, `deer`, `lion`, `rabbit`, `lizard`;
   poses `graze`, `rest` where the sprite has them.
 - `D.bird(painter, x, y, { frame, perched, dir, color })`.
-- `D.paintTree(k, kind, seed, size, leafColours?)`: `olive`, `fig`, `palm`; returns a layer with the trunk base at its bottom centre.
-  `D.SACRED_LEAVES.life` and `.knowledge` are the leaf colours of Eden's two trees.
+- `D.paintPlant(k, kind, seed, size, cols?)`: `oak`, `acacia`, `tamarisk`, `date`, `cypress`, `broom`, `papyrus`, `thorn`; returns a layer
+  with the trunk base at its bottom centre. Pass `cols` (light to dark) for another species: grey-green on an `oak` is an olive.
+- `D.paintGrove(L, { trunks, girth, base, bark, leaf, canopy, gap, seed })`: a wood of trunks running up out of the
+  frame into a roof of leaves. Stack two or three, palest and thinnest farthest, to stand inside a forest.
+- `D.paintTree(k, kind, seed, size, leafColours?)`: an older, flatter olive, fig or palm (`ararat.js`, `call.js`).
 - Helpers: `D.window(t, start, dur)` (0..1 over a time window), `D.smooth`, `D.lerp`, `D.clamp`, `D.h2(a, b)`
   (stable hash), `D.vnoise(x, y, seed)`, `D.noise1(t, seed)`, `D.mixc(a, b, k)`, `D.bayer(x, y)` (ordered dither threshold).
 
@@ -100,19 +108,38 @@ material gives a different place in each scene.
 |---|---|
 | `D.daylight(f, s, skies, name, horizonY, dur)` | sky gradient and ambient light for the named sky, faded over `dur` s. `skies` is the scene's own `{ name: { cols: [5 colours], amb: [r, g, b] } }`. Returns `{ cols, amb, night }` (night 0..1) |
 | `D.makeStars(n, worldW, h)`, `D.drawStars(f, t, stars, visibility)` | a twinkling star field |
-| `D.drawSun(f, x, y)` | a plain sun disc |
-| `D.paintTerrain(L, kind, topY, horizonY, { seed, color })` | ground in layer L (whose top row is world row `topY`): `'grass'`, `'dry'` (cracked) or `'damp'`. `color(x, worldY, depthBelowHorizon, noise)` may return a colour to override it (a path, a shore, bare ground) |
-| `D.paintHills(L, far, { phase, ripple, height, color })` | a band of hills: `far` for hazy blue distance; `color(x, y)` colours near hills |
 | `D.walk(s, mem, key, targetX, { pace, min, max })` | moves someone toward `targetX` at a walking pace; `mem` is any object kept between frames (the assets). Returns `{ x, walking, dir }` |
-| `D.drawCast(f, s, mem, cast, start, { feet, walk, fade, wind })` | draws a scene's people: `cast` is `{ key: { x, dir, pose, ...person options } }` for whoever is in the picture now. Missing keys dissolve out, new ones dissolve in at `start[key]`, changed x walks there (never slides). An entry may set `person` (a `D.PEOPLE` look, when several share one), `scale`, `y`, `backward`, `fade`, `z` (draw order). Returns where each one is. Use it instead of writing the loop |
+| `D.drawCast(f, s, mem, cast, start, { feet, walk, fade, wind, spread })` | draws a scene's people: `cast` is `{ key: { x, dir, pose, ...person options } }` for whoever is in the picture now. Missing keys dissolve out, new ones dissolve in at `start[key]`, changed x walks there (never slides). An entry may set `person` (a `D.PEOPLE` look, when several share one), `scale`, `y`, `backward`, `fade`, `z` (draw order). Returns where each one is. `feet(x)` gives the ground row at x (it is not told who); `spread` scatters people by a few rows so they don't line up. Use it instead of writing the loop |
 | `D.scaled(P, ax, ay, k)` | a painter drawing k times larger around (ax, ay): a giant, a statue |
 | `D.paintArk(L, stage)`, `D.ARK` | the ark (Genesis 6-9) in a `D.ARK.w` x `D.ARK.h` layer: `'frame'`, `'planked'` or `'pitched'`; `D.ARK.door` is its door rectangle |
-| `D.drawSea(f, t, topY, [crest, light, mid, deep], rough)` | open water from `topY` to the bottom of the frame, moving and reflecting |
+| `D.drawSea(f, t, topY, [crest, light, mid, deep], rough)` | open water from `topY` to the bottom of the frame, moving and reflecting. Fills the whole view width, so draw it first and the land over it |
 | `D.paintClouds(L, seed, cols?)` | a bank of billowing clouds, transparent around them |
 
-Genesis 1-11 are painted with these; a scene from `js/diorama/scenes/` that resembles what you need is the
-quickest reference, e.g. `babel.js` for a city of builders, `terah.js` for a journey, `ararat.js` for water
-falling away from land.
+## The land kit (`land.js`)
+
+Nothing here has a default look: the shape, palette and texture are arguments. The comments in the file have every option.
+
+| | |
+|---|---|
+| `D.shine(f, x, y, { veil, r, cols, halo })` | the sun with its light, at screen (x, y), and where shadows fall. Call it every frame before the land; at night or under cloud call `D.overcast(f)` instead |
+| `D.moon(f, x, y, phase, r)` | phase 0.2 a crescent, 0.5 half, 1 full |
+| `D.paintCloud(L, style, seed, cols, cover)`, `D.drift(f, t, L, depth, speed, opts)` | `'cumulus'`, `'cirrus'`, `'bars'`, `'scales'`; drift draws the layer moving and wrapped round |
+| `D.ridge(seed, base, height, length, rough)` | a skyline: x => row |
+| `D.paintRange(L, { ridge, cols, light, grain, foot, strata, snow, seed })` | mountains and cliffs with lit and shaded faces. `ridge` can be any function: build the silhouette this place has |
+| `D.paintLand(L, { top, line, cols, marks, swell, over, seed })` | ground running toward the viewer. `line` a row or x => row; `marks` of grass, stone, ripple, crack, clod; `over(x, worldRow)` returns a colour (a road, a field), null for the ground itself, or false for nothing (a shoreline or a cliff edge) |
+| `D.trail(x, worldRow, mid, half, [light, dark], seed)` | a worn path, inside `over` |
+| `D.paintTent`, `D.paintHouse`, `D.paintTown` | dwellings; change their size, colours and doors for the place |
+| `D.place(f, L, x, y, opts)` | draws a layer standing on (x, y), with its shadow |
+| `D.fire(P, t, x, y, w, h, k)`, `D.pillar(P, t, x, y0, y1, w, { fire, dark })` | flames; the pillar of cloud and fire |
+| `D.haze(f, t, y0, y1, colour, a, speed)`, `D.shaft(f, t, x, y, k, { spread, lean, color })` | bands of mist or dust, a shaft of light. Only in `post`, in screen coordinates |
+
+## Traps
+
+- In `post`, painters (`f.at`) draw nothing you can see. Use `f.blend`, `f.add`, `f.puff`, `D.haze`, `D.shaft`.
+- The sky is only visible where no layer has drawn. To see it through a window, leave those pixels of the wall unpainted.
+- `D.fire` has a flat base: stand it behind what it burns on (draw it first), or in a bowl.
+- `P.as(name)` keeps a record of every pixel, so don't name big things (a wall of water); name people and props.
+- Noise in a per-frame loop over a large area is slow. Paint it into a layer, or a table looked up as it scrolls (`red-sea.js`).
 
 Timed moments: never use `s.since(ref)` for something that should already be complete when the reader
 arrives by a skip (it counts from arrival). Use a track whose target becomes 1 once the moment is due:
