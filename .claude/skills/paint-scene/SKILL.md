@@ -261,10 +261,12 @@ effect is visible (check the tracked value first, as `creation.js` does with its
 ```bash
 node tools/lint.js <id>       # clean, or every warning decided
 node tools/checklist.js       # updates SCENES.md with the new story and its verse descriptions
-node test/check.js            # every verse described, every verse renders, sprites are well formed
+node test/check.js <id>       # every verse described, this scene's verses render, sprites are well formed
 ```
 
-If Playwright is available, also run the browser checks (see the README). Then open the site at the story
+Check only this scene: the lint and `check.js <id>` cover it, and other scenes are untouched. Run the whole
+`node test/check.js` and the browser checks (see the README) only when you changed shared code (`engine.js`,
+`land.js`, `materials.js`, `characters.js`, `nature.js`, the page). Then open the site at the story
 (`open "index.html#GEN.4"`) and scroll through it once as a reader would.
 
 Tell the user which story you painted and what makes its scene its own (light, framing, signature), show

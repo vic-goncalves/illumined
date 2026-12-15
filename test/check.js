@@ -1,5 +1,5 @@
 // Consistency checks for the outline and scenes, plus a render of every beat.
-//   node test/check.js
+//   node test/check.js [sceneId]    (with an id, only that scene is rendered; the outline is always checked whole)
 const assert = require('assert');
 const { loadScenes, loadOutline } = require('../tools/load');
 
@@ -84,7 +84,9 @@ function checkScene(seg) {
 if (!isMainThread) {
   parentPort.on('message', (seg) => { try { parentPort.postMessage({ verses: checkScene(seg) }); } catch (e) { parentPort.postMessage({ error: e.message }); } });
 } else {
-  const queue = B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.scene);
+  const only = process.argv[2];
+  if (only) assert(ids.has(only), `no scene ${only}`);
+  const queue = B.books.flatMap((b) => B.segments(b.code)).filter((s) => s.scene && (!only || s.scene === only));
   let verses = 0, running = 0;
   const done = () => console.log(`ok: ${B.books.length} books, ${B.books.reduce((n, b) => n + B.segments(b.code).length, 0)} segments, ${D.scenes.length} scenes, ${verses} verses rendered`);
   for (let w = 0; w < Math.min(require('os').cpus().length, queue.length); w++) {

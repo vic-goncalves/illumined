@@ -26,7 +26,7 @@ The full brief, for people and for Claude, is `.claude/skills/paint-scene/SKILL.
    are hard to see or cut off, scenes that look like another in the same book; other scenes' renders are cached
    in `.cache/lint`), times every frame, and writes contact sheets of the scene and its neighbours.
    `node tools/preview.js /tmp/preview <id>` renders every verse full size.
-4. `node tools/checklist.js` to update `SCENES.md`, then `node test/check.js`.
+4. `node tools/checklist.js` to update `SCENES.md`, then `node test/check.js <id>` (no id renders every scene).
 
 ## Other commands
 
