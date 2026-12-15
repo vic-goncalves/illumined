@@ -85,6 +85,15 @@
     // Genesis 22-: Isaac grown to a youth, and Rebekah
     isaac: person(0, 0, [0x9ab8d8, 0x7090b8, 0x4e6a92]),
     rebekah: person(0, 4, [0xe8a070, 0xc8804e, 0x9a5c38], { long: true }),
+    // Genesis 24-: Isaac grown, and Rebekah's house in Haran
+    isaacman: person(0, 0, [0x9ab8d8, 0x7090b8, 0x4e6a92], { beard: true }),
+    laban: person(3, 1, [0xb8a050, 0x947c38, 0x6a5828], { beard: true }),
+    bethuel: person(1, 3, [0x7a6a8a, 0x5e5070, 0x443a54], { beard: true }),
+    rachel: person(0, 1, [0xd88a9a, 0xb86a7a, 0x8a4a5a], { long: true }),
+    leah: person(3, 0, [0x6a9ab8, 0x4e7a98, 0x365a74], { long: true }),
+    zilpah: person(2, 3, [0xc8b878, 0xa89858, 0x7a6c40], { long: true }),
+    bilhah: person(4, 1, [0xa8c09a, 0x86a07a, 0x607a58], { long: true }),
+    esau: { skin: SKIN[2], hair: [0xd0703a, 0x9a4422], beard: true, wear: 'skins' }, // red and hairy, a man of the field
     // Exodus
     jacob: person(2, 0, [0x8a6a9a, 0x6a4e7a, 0x4a3658], { beard: true }),
     joseph: person(0, 1, [0xfaf6ea, 0xe4dcc8, 0xc8a040]), // dressed as an Egyptian lord
@@ -100,6 +109,7 @@
     reuel: person(2, 0, [0xd8c49c, 0xb8a078, 0x8a7656], { beard: true }), // the priest of Midian (Jethro)
     zipporah: person(3, 3, [0xb07ac0, 0x8c5c9e, 0x664476], { long: true }),
     aaron: person(2, 1, [0xe8d8a8, 0x6a7ac0, 0x4a5490], { beard: true }),
+    eleazar: person(0, 1, [0xe8e0cc, 0xb8a888, 0x8a7a60], { beard: true }), // Aaron's son, the priest after him
     egyptwoman: person(4, 3, [0xf8f4ea, 0xe0d8c4, 0x4a8a9a], { long: true }),
     // Luke 24
     jesus: person(1, 0, [0xfaf6ec, 0xe4dccb, 0xb8aa94], { beard: true }),
@@ -118,7 +128,8 @@
   // hold (draw a fruit in the front hand), hand ([dx, dy] front-hand target, overrides the pose),
   // wear ('fig': an apron of fig leaves; 'skins': a coat of skins; 'tunic': woven, to the knee, in cloth
   // [light, mid, dark]), defaulting to what the person usually wears; wearReveal (0..1, dissolving in);
-  // hold: true (a fruit), 'baby' (swaddled, in both arms), 'staff', 'hammer', 'sack'; old: grey hair and beard.
+  // hold: true (a fruit), 'baby' (swaddled, in both arms), 'staff', 'hammer', 'sack', 'censer'; old: grey hair and beard;
+  // turban: [light, shade], a wound turban over the hair.
   D.person = function (P, x, y, opts) {
     if (P.as) P = P.as(opts.figure || opts.who); // figure: a name for tools/lint.js, e.g. 'crowd'
     const p = PEOPLE[opts.who];
@@ -234,6 +245,10 @@
     for (let dx = -3; dx <= 0; dx++) at(dx, headY, hair);
     for (let dy = headY + 1; dy <= headY + 4; dy++) { at(-3, dy, hair); at(-2, dy, dy < headY + 3 ? hair : skin); }
     if (p.beard) { at(1, headY + 6, hair); at(2, headY + 6, hair); at(2, headY + 5, hair); at(0, headY + 6, hair); }
+    if (opts.turban) { // a priest's wound linen turban (Leviticus 16:4): over the crown and the back of the head
+      for (let dx = -3; dx <= 2; dx++) { at(dx, headY - 2, opts.turban[0]); at(dx, headY - 1, (dx + 1) % 3 ? opts.turban[0] : opts.turban[1]); at(dx, headY, dx < 2 ? opts.turban[1] : opts.turban[0]); }
+      at(-3, headY + 1, opts.turban[1]);
+    }
 
     // front arm
     let hand;
@@ -264,6 +279,10 @@
       // a clay pot of coals, glowing
       at(hand[0], hand[1], D.PAL.terra[3]); at(hand[0] + 1, hand[1], D.PAL.terra[3]); at(hand[0], hand[1] - 1, D.PAL.terra[2]); at(hand[0] + 1, hand[1] - 1, D.PAL.terra[2]);
       if (P.glow) { P.glow(x + dir * hand[0], y + hand[1] - 2, [1, 0.55, 0.2], 0.9); P.glow(x + dir * (hand[0] + 1), y + hand[1] - 2, [1, 0.75, 0.35], 0.8); }
+    } else if (opts.hold === 'censer') {
+      // a golden fire-pan full of coals, held out on its handle
+      at(hand[0] + 1, hand[1], 0xc8a040); at(hand[0] + 2, hand[1], 0xc8a040); at(hand[0] + 3, hand[1], 0xa88030); at(hand[0] + 2, hand[1] + 1, 0x8a6424);
+      if (P.glow) { P.glow(x + dir * (hand[0] + 2), y + hand[1] - 1, [1, 0.6, 0.24], 1.2); P.glow(x + dir * (hand[0] + 1), y + hand[1] - 1, [1, 0.78, 0.4], 1); }
     } else if (opts.hold === 'knife') {
       at(hand[0], hand[1] - 1, D.PAL.wood[3]); at(hand[0], hand[1] - 2, D.PAL.stone[1]); at(hand[0], hand[1] - 3, D.PAL.stone[0]); at(hand[0], hand[1] - 4, D.PAL.cream);
     } else if (opts.hold === 'jar') {
@@ -336,6 +355,14 @@
         ['........b.b.', '........bbbb', '.cccccc.bbeb', 'cbbbbbbbbbw.', '.bbwbbbbb...', '..a.a..a..a.', '.a...a.a...a'],
       ],
     },
+    goat: { // the black goat of the Levant: swept-back horns, long ears, a beard, a tail held up
+      pal: { c: 0x5a4a40, b: 0x2e2622, a: 0x1c1614, h: 0xb8a88e, d: 0x40342c, e: 0xd8c890 },
+      frames: [
+        ['...........hh...', '..........h..h..', '...........bbb..', '.........dbbbbe.', 'c........dbbbbbb', 'cc........bb.a..', 'ccccccccccbb....', 'bbbbbbbbbbbb....', '.bbbbbbbbbb.....', '.a.a.....a.a....', '.a.a.....a.a....', '.a.a.....a.a....'],
+        ['...........hh...', '..........h..h..', '...........bbb..', '.........dbbbbe.', 'c........dbbbbbb', 'cc........bb.a..', 'ccccccccccbb....', 'bbbbbbbbbbbb....', '.bbbbbbbbbb.....', '..a.a...a..a....', '..a..a..a...a...', '.a...a..a...a...'],
+      ],
+      graze: ['................', '................', '................', '................', 'c...............', 'cc..............', 'cccccccccc...hh.', 'bbbbbbbbbbbbh..h', '.bbbbbbbbbbbbd..', '.a.a.....a.abbbe', '.a.a.....a.a.bbb', '.a.a.....a.a..a.'],
+    },
     lizard: {
       pal: { b: 0xc8904a, a: 0x8a5a30, e: 0x1c1418 },
       frames: [['......bb.', 'aabbbbbbe', '..a..a...'], ['......bb.', 'aabbbbbbe', '.a..a....']],
@@ -357,6 +384,56 @@
         if (ch === '.') continue;
         P.put(x + (dir > 0 ? i - w / 2 : w / 2 - 1 - i), y - h + j, s.pal[ch]);
       }
+  };
+
+  // A dromedary drawn twice size, so it stands at the same pixel scale as a person beside it (D.person at
+  // scale 2). o: pose ('stand', 'walk', 'kneel', 'drink'), dir, frame, load (a seed: bundles on the hump),
+  // t (for chewing). Returns the row a rider sits on.
+  const CAMEL_PAL = { c: 0xecd0a0, b: 0xc8a470, d: 0x9a7650, a: 0x6a5038, e: 0x1c1418 };
+  const HEAD = ['...................aaa..', '..................abbbe.', '..................abbbbb', '..................bbb.a.'];
+  const NECK = ['..................bb....', '.................bb.....', '........cc.......bb.....', '......ccccc.....bb......', '.....ccccccc...bbb......'];
+  const BODY = ['....ccbbbbbbbbbbbb......', '...cbbbbbbbbbbbbbb......', '..cbbbbbbbbbbbbbd.......', '..bbbbbbbbbbbbbdd.......', '.abdbbbbbbbbbbdd........', '.a.dddddddddddd.........', '....dd.dd....dd.dd......'];
+  const LEGS = ['....d..d......d..d......', '....d..d......d..d......', ...Array(7).fill('....a..a......a..a......'), '...aa.aa.....aa.aa......'];
+  const LEGS2 = ['....d...d....d...d......', '....d...d....d...d......', '...a....a...a.....a.....', '...a....a...a.....a.....', '..a.....a...a......a....', '..a.....a..a.......a....', '..a.....a..a.......a....', '..a.....a..a.......a....', '.a......a..a........a...', 'aa.....aa.aa.......aa...'];
+  const top26 = (rows) => [...Array(26 - rows.length).fill('........................'), ...rows];
+  const CAMEL = {
+    stand: [...HEAD, ...NECK, ...BODY, ...LEGS],
+    walk: [...HEAD, ...NECK, ...BODY, ...LEGS2],
+    kneel: top26([...HEAD, ...NECK, ...BODY.slice(0, 6), 'aaadddddddddddddaa......']),
+    drink: top26(['........cc..............', '......ccccc.............', '.....ccccccc............', '....ccbbbbbbbbbbb.......', '...cbbbbbbbbbbbbbb......', '..cbbbbbbbbbbbbbdbb.....', '..bbbbbbbbbbbbbdd.bb....', '.abdbbbbbbbbbbdd...bb...', '.a.dddddddddddd.....bb..', '....dd.dd....dd.dd...bb.', '....d..d......d..d...bb.', '....a..a......a..a..abbe', ...Array(5).fill('....a..a......a..a......'), '...aa.aa.....aa.aa......']),
+  };
+  const LOAD = [0xb04a3a, 0xf0e0c0, 0x7a3a34, 0x4a6a8a];
+  D.camel = function (P, x, y, o) {
+    const S = D.scaled(P.as ? P.as('camel') : P, x, y, 2), dir = o.dir || 1;
+    let rows = CAMEL[o.pose || 'stand'];
+    if (o.pose === 'walk' && Math.floor(o.frame || 0) % 2) rows = CAMEL.stand;
+    const w = 24, h = rows.length;
+    if (S.shadow) S.shadow(x, y, 8, 20);
+    const at = (i, j, c) => S.put(x + (dir > 0 ? i - w / 2 : w / 2 - 1 - i), y - h + j, c);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const ch = rows[j][i]; if (ch !== '.') at(i, j, CAMEL_PAL[ch]); }
+    const lift = o.pose === 'kneel' ? 10 : o.pose === 'drink' ? 0 : 0, hump = (o.pose === 'drink' ? 8 : 6) + lift;
+    // a chewing jaw while they rest
+    if (o.pose === 'kneel' && Math.sin((o.t || 0) * 3 + x) > 0.6) at(22, 13, CAMEL_PAL.b);
+    if (o.load) for (let j = 0; j < 6; j++) for (let i = 5; i < 14; i++) {
+      if (j === 0 && (i < 7 || i > 11)) continue;
+      at(i, hump - 1 + j, j === 5 ? LOAD[2] : (i + j * 2 + o.load) % 7 < 2 ? LOAD[1] : (o.load % 2 ? LOAD[0] : LOAD[3]));
+    }
+    return y - (h - hump) * 2 + 6;
+  };
+
+  // A child about half a grown-up's height, drawn at the same pixel scale as people at o.scale (default 3).
+  // o: cloth (a colour), dir, t and seed (for a hop now and then while playing).
+  D.child = function (P, x, y, o) {
+    o = o || {};
+    if (P.as) P = P.as(o.figure || 'children');
+    const C = D.scaled(P, x, y, o.scale || 3), dir = o.dir || 1, cloth = o.cloth || 0xd8a088;
+    const skin = [0xd49a74, 0xb47a58], hair = 0x4a3226, hop = Math.sin((o.t || 0) * 2 + (o.seed || 0) * 1.7) > 0.92 ? -1 : 0;
+    const at = (dx, dy, c) => C.put(x + dir * dx, y + dy + hop, c);
+    for (let dy = -12; dy <= -9; dy++) for (let dx = -1; dx <= 1; dx++) at(dx, dy, dx === 1 ? skin[0] : skin[1]);
+    for (let dx = -2; dx <= 1; dx++) at(dx, -13, hair); at(-2, -12, hair); at(-2, -11, hair);
+    at(1, -11, 0x24161a);
+    for (let dy = -8; dy <= -3; dy++) for (let dx = -1; dx <= 1; dx++) at(dx, dy, dx === -1 ? D.mixc(cloth, 0x000000, 0.25) : cloth);
+    at(-1, -2, skin[1]); at(1, -2, skin[1]); at(-1, -1, skin[1]); at(1, -1, skin[1]);
   };
 
   // A small bird: flapping in flight, or perched with folded wings.

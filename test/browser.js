@@ -173,13 +173,15 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert.strictEqual(await page.textContent('#vo-ref'), 'Genesis 2:23');
   await shot(page, 'desktop-eden');
 
-  // the first unpainted story in Genesis: no scene at all, just the page, centred
+  // the first unpainted story that opens a chapter after a painted one: no scene at all, just the page, centred
   const edge = await page.evaluate(() => {
-    const segs = Bible.segments('GEN'), i = segs.findIndex((seg) => !seg.scene);
-    // going back a chapter lands on its first verse, which may be an earlier story than the one just before
-    return { chapter: segs[i].start[0], before: Bible.segmentAt('GEN', segs[i].start[0] - 1, 1).title };
+    for (const { code } of Bible.books) {
+      const segs = Bible.segments(code), i = segs.findIndex((seg, j) => !seg.scene && j > 0 && segs[j - 1].scene && seg.start[1] === 1);
+      // going back a chapter lands on its first verse, which may be an earlier story than the one just before
+      if (i >= 0) return { book: code, chapter: segs[i].start[0], before: Bible.segmentAt(code, segs[i].start[0] - 1, 1).title };
+    }
   });
-  await page.goto(url + `#GEN.${edge.chapter}.1`);
+  await page.goto(url + `#${edge.book}.${edge.chapter}.1`);
   await page.waitForTimeout(1200);
   assert(await page.isHidden('#stage'));
   const centred = await page.evaluate(() => { const r = document.querySelector('.page').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2); });
