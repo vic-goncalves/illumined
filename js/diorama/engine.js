@@ -188,6 +188,7 @@
       this.prev = new Float32Array(N * 3);
       this.snap = new Float32Array(N * 3);
       this.reflect = new Int16Array(N);
+      this.shaded = new Uint8Array(N);
       this.vignette = new Float32Array(N);
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {
@@ -203,6 +204,7 @@
       if (def !== this.def) {
         if (this.def) { this.prev.set(this.out); this.fadeStart = t; }
         this.def = def;
+        this.place = undefined;
         this.state = new State(refs);
         this.state.now = t;
         this.state.verseStart = t;
@@ -215,7 +217,7 @@
     render(t, rgba) {
       const s = this.state, def = this.def;
       s.now = t;
-      this.mask.fill(0); this.emis.fill(0); this.reflect.fill(-1);
+      this.mask.fill(0); this.emis.fill(0); this.reflect.fill(-1); this.shaded.fill(0);
       const f = frameApi(this, t);
       def.frame(f, s, this.assets);
 
@@ -224,16 +226,17 @@
       for (const l of f.lights) addLight(warm, l.x, l.y, l.r, l.s, l.sq);
 
       const { alb, emis, mask, out } = this;
-      const amb = f.ambient, wc = f.warmColor;
+      const amb = f.ambient, wc = f.warmColor, wash = f.wash, keep = 1 - wash;
       for (let y = 0; y < H; y++)
         for (let x = 0; x < W; x++) {
           const p = y * W + x, i = p * 3;
           const wv = warm[p], b = bayer(x, y);
           if (mask[p]) {
             const q = Math.min(1.6, Math.floor(wv * 6 + b) / 6);
-            out[i] = alb[i] * (amb[0] + q * wc[0]) + emis[i];
-            out[i + 1] = alb[i + 1] * (amb[1] + q * wc[1]) + emis[i + 1];
-            out[i + 2] = alb[i + 2] * (amb[2] + q * wc[2]) + emis[i + 2];
+            const r = alb[i], g = alb[i + 1], bl = alb[i + 2], grey = (r + g + bl) / 3 * wash;
+            out[i] = r * amb[0] + (r * keep + grey) * q * wc[0] + emis[i];
+            out[i + 1] = g * amb[1] + (g * keep + grey) * q * wc[1] + emis[i + 1];
+            out[i + 2] = bl * amb[2] + (bl * keep + grey) * q * wc[2] + emis[i + 2];
           } else {
             out[i] = alb[i] + emis[i]; out[i + 1] = alb[i + 1] + emis[i + 1]; out[i + 2] = alb[i + 2] + emis[i + 2];
           }
@@ -283,7 +286,15 @@
     const { alb, emis, mask, out } = stage;
     const f = {
       W, H, t, lights: [], figures: {}, ambient: [1, 1, 1], warmColor: [1, 0.78, 0.5], haze: 0.08, camX: 0, camY: 0, hasWater: false,
+      wash: 0, // how far point lights pull what they light toward their own colour (0: green grass by a fire turns lime)
+      sunAt: null, // [screen x, screen y, strength]: set by D.shine and D.overcast; painters cast shadows from it
       camera(x, y) { f.camX = x; f.camY = y || 0; },
+      // Says which place the story is in. When it changes, the frame so far fades into the new one, so a
+      // scene can paint each of its places with its own horizon and camera instead of panning between them.
+      place(name) {
+        if (stage.place !== undefined && stage.place !== name) { stage.prev.set(out); stage.fadeStart = t; }
+        stage.place = name;
+      },
       sx(x, depth) { return Math.round(x - f.camX * (depth === undefined ? 1 : depth)); },
       sy(y, depth) { return Math.round(y - f.camY * (depth === undefined ? 1 : depth)); },
 
@@ -335,16 +346,32 @@
         opts = opts || {};
         const sky = !!opts.sky, reveal = opts.reveal === undefined ? 1 : opts.reveal;
         const as = (name) => f.at(depth, Object.assign({}, opts, { figure: name }));
-        if (reveal <= 0) return shapes({ put() {}, glow() {}, as });
+        if (reveal <= 0) return shapes({ put() {}, glow() {}, shadow() {}, as });
         // screen pixel -> the albedo or light written there, to tell later whether something covered it
         const fig = opts.figure ? (f.figures[opts.figure] = f.figures[opts.figure] || new Map()) : null;
         const P = {
           as,
+          // The shadow of something standing at (x, y), `half` wide and `tall` high, falling away from the sun.
+          shadow(x, y, half, tall) {
+            if (!f.sunAt || opts.shadow === false || reveal < 0.6) return;
+            const [sunX, sunY, k] = f.sunAt, cx = f.sx(x, depth), cy = f.sy(y, depth);
+            const long = k > 0.2 ? Math.min(34, tall * (0.12 + 0.55 * clamp(sunY / 180, 0, 1) ** 2)) : 0, slant = clamp((cx - sunX) / 110, -2.4, 2.4);
+            const dim = (px, py, a) => {
+              px = Math.round(px); py = Math.round(py);
+              const p = py * W + px;
+              if (px < 0 || py < 0 || px >= W || py >= H || !mask[p] || stage.shaded[p]) return;
+              stage.shaded[p] = 1;
+              alb[p * 3] *= 1 - a; alb[p * 3 + 1] *= 1 - a * 0.92; alb[p * 3 + 2] *= 1 - a * 0.75;
+            };
+            for (let j = 0; j <= long; j++) for (let w = half * Math.sqrt(1 - (j / (long + 1)) ** 2), dx = -w; dx <= w; dx++) dim(cx + dx + slant * j, cy + 1 + j * 0.5, 0.34 * k);
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -half; dx <= half; dx++) if ((dx / half) ** 2 + dy * dy * 0.5 <= 1) dim(cx + dx, cy + dy, 0.3);
+          },
           put(x, y, c) {
+            const wx = Math.round(x), wy = Math.round(y);
             x = f.sx(x, depth); y = f.sy(y, depth);
             if (x < 0 || y < 0 || x >= W || y >= H) return;
             if (reveal < 1 && reveal <= bayer(x, y)) return;
-            if (typeof c === 'function') c = c(x, y);
+            if (typeof c === 'function') c = c(wx, wy); // the place it was asked to paint, wherever the camera is
             if (c === undefined || c === null) return;
             c = rgb(c);
             const p = y * W + x, i = p * 3;

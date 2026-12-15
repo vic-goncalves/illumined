@@ -6,13 +6,16 @@
 // Pharaoh at his gate sending them out. Then the multitude goes out with kneading troughs on their
 // shoulders, flocks and herds, under the moon, and bakes unleavened cakes at Succoth; the ordinance is
 // given there among the tents, and at dawn the hosts of the LORD march out by their armies.
+// Its own: inside and outside. One mud-brick house cut open, amber within and blue without, and a door
+// between them that the whole chapter turns on; then the pylons of Rameses under a red sky, and a camp of
+// fires in silver sand.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
+  const { PAL, h2, vnoise, bayer, clamp, mixc } = D;
   const WORLD_W = 1340;
-  const HORIZON = 166;
+  const HORIZON = 172;
   const FEET = 232;
-  const HOUSE = 100, DOOR = 330, TABLE = 220, HEARTH = 140, NEIGH = 470, GATE = 780, SUCCOTH = 1180;
+  const HOUSE = 64, HOUSE_W = 300, DOOR = 330, TABLE = 220, HEARTH = 140, NEIGH = 470, GATE = 780, SUCCOTH = 1180;
 
   const SKIES = {
     day: { cols: [0x5a88c4, 0x94b4d4, 0xd8d8cc, 0xece4cc, 0xf8f0dc], amb: [1.04, 1.0, 0.94] },
@@ -96,44 +99,51 @@
       if (mode === 'march') { x = x0 + ((h2(i, seed) * span + t * 12) % span); o.pose = 'walk'; if (i % 3 === 0) { o.hold = 'sack'; o.hand = [4, -14]; } }
       else if (mode === 'camp') { o.pose = i % 3 === 0 ? 'sit' : i % 3 === 1 ? 'work' : 'stand'; o.dir = h2(i, seed + 1) > 0.5 ? 1 : -1; }
       else if (mode === 'bow') { o.pose = 'kneel'; o.look = 'down'; o.dir = -1; }
-      D.person(P, Math.round(x), FEET - 4 - back * 3, o);
-      if (mode === 'march' && i % 4 === 1) D.creature(P, i % 8 === 1 ? 'ox' : 'sheep', Math.round(x) + 10, FEET + 4, { dir: 1, frame: t * 5 + i });
+      D.person(P, Math.round(x), FEET + 8 - back * 9, o);
+      if (mode === 'march' && i % 4 === 1) D.creature(P, i % 8 === 1 ? 'ox' : 'sheep', Math.round(x) + 14, FEET + 12 - back * 8, { dir: 1, frame: t * 5 + i });
     }
   }
 
+  const MUD = [0xf0d0a8, 0xd0a880, 0xa88064, 0x785a4c];
+  const brickwork = (x, y, seed) => MUD[clamp(Math.floor(0.4 + vnoise(x / 11, y / 8, seed) * 1.5 + (y % 6 === 0 || (x + (Math.floor(y / 6) % 2) * 6) % 12 === 0 ? 0.8 : 0) + bayer(x, y) * 0.7), 0, 3)];
+  // The house: on the left its one room with the front wall taken away, on the right the street front
+  // with its door. The roof is flat, with jars and a reed shade on it. Row 0 is world row FEET - 112.
+  const ROOM_H = 112;
   function paintHouse(k) {
-    const W = 250, H = 70, L = k.layer(W, H);
-    // back wall of the room, the floor, the roof slab, the side walls, the door in the right wall
-    L.rect(6, 12, W - 12, H - 12, (x, y) => (y > H - 4 ? PAL.wood[2] : h2(x, y) < 0.04 ? 0x4e3228 : (y >> 3) % 2 && (x + 4 * (y >> 3)) % 16 === 0 ? 0x4e3228 : 0x6a4434));
-    L.rect(0, 4, W, 8, (x, y) => (y < 6 ? PAL.wood[1] : (x >> 2) % 2 ? PAL.wood[2] : PAL.wood[3]));
-    L.rect(0, 12, 6, H - 12, PAL.terra[2]);
-    L.rect(W - 20, 12, 20, H - 12, (x, y) => (x > W - 4 ? PAL.terra[3] : PAL.terra[1]));
-    L.rect(W - 16, 24, 12, H - 24, 0x2a1c18); // the doorway
-    L.rect(W - 18, 22, 16, 2, PAL.wood[3]); L.rect(W - 18, 24, 2, H - 24, PAL.wood[3]); L.rect(W - 4, 24, 2, H - 24, PAL.wood[3]); // posts and lintel
-    // a shelf with jars, the hearth
-    L.rect(150, 30, 50, 2, PAL.wood[2]); for (let i = 0; i < 4; i++) L.rect(156 + i * 11, 24, 6, 6, i % 2 ? PAL.terra[2] : PAL.stone[1]);
-    L.rect(HEARTH - HOUSE - 14, H - 12, 28, 8, (x, y) => (y === H - 12 ? PAL.stone[1] : PAL.stone[3]));
+    const W = HOUSE_W, H = ROOM_H + 14, L = k.layer(W, H), floor = ROOM_H - 8, PL = [0xf4c890, 0xd89c68, 0xac7450, 0x7c5040];
+    for (let y = 30; y < floor; y++) for (let x = 8; x < 226; x++) L.put(x, y, PL[clamp(Math.floor(0.3 + vnoise(x / 17, y / 10, 711) * 1.6 + (y < 44 ? (44 - y) / 10 : 0) + (y > floor - 32 ? -0.9 : 0) + bayer(x, y) * 0.7), 0, 3)]);
+    for (let y = floor; y < H; y++) for (let x = 0; x < 226; x++) L.put(x, y, [0xd0a074, 0xb4845c, 0x94684c][clamp(Math.floor(vnoise(x / 16, y / 3, 712) * 2.2 + bayer(x, y) * 0.7), 0, 2)]);
+    for (let y = 20; y < 30; y++) for (let x = 0; x < 226; x++) L.put(x, y, y < 22 ? MUD[0] : y < 25 ? MUD[2] : x % 19 < 7 ? (x % 19 === 0 ? 0x9c7048 : 0x684430) : 0x3c2824); // the roof, its beams showing
+    for (let y = 12; y < H - 10; y++) for (let x = 0; x < 9; x++) L.put(x, y, brickwork(x, y, 713)); // the cut end wall
+    // the street front and its door
+    for (let y = 12; y < H - 8; y++) for (let x = 226; x < W; x++) L.put(x, y, x > W - 12 ? 0x785a4c : y < 14 ? MUD[0] : brickwork(x, y, 714));
+    const dx = DOOR - HOUSE;
+    L.rect(dx - 16, 58, 36, ROOM_H - 58, (x) => (x < dx - 12 ? 0xb08458 : x > dx + 15 ? 0x6c4834 : 0x281a1c)); L.rect(dx - 19, 53, 42, 6, (x, y) => (y < 55 ? 0xc89c6c : 0x8c6444));
+    L.rect(dx - 16, ROOM_H - 2, 36, 5, (x, y) => (y < ROOM_H ? 0xe4ccac : 0xa88c74)); // the sill
+    L.rect(236, 34, 10, 8, 0x281a1c);
+    // things in the room: a ladder to the roof, a shelf of jars, a niche, strings of onions, a rolled mat
+    for (const x of [186, 200]) L.line(x + 6, 28, x, floor + 4, 0x7c5438); for (let y = 36; y < floor; y += 9) L.rect(188 + (floor - y) * 0.06, y, 13, 2, 0x9c7048);
+    L.rect(96, 56, 66, 3, 0x7c5438); [0xb86c48, 0xe0c8a0, 0x8c5c44, 0xc88858, 0xd8b484].forEach((c, i) => { const x = 103 + i * 13; L.ellipse(x, 51, 5, 5, (xx) => (xx < x ? c : mixc(c, 0x302020, 0.3))); L.rect(x - 2, 44, 4, 3, c); });
+    L.rect(52, 58, 16, 18, (x, y) => (y < 60 ? 0x7c5040 : 0x5c3c34)); L.ellipse(60, 73, 4, 2.4, 0xe0c8a0);
+    for (const x of [80, 88, 172]) { L.line(x, 30, x, 40, 0x5c4434); for (let i = 0; i < 5; i++) L.ellipse(x + (i % 2 ? 2 : -2), 40 + i * 4, 3, 2.6, x === 88 ? 0x88945c : 0xd8c498); }
+    // the hearth: a clay oven with its mouth glowing
+    const hx = HEARTH - HOUSE; L.ellipse(hx, floor + 2, 22, 24, (x, y) => (y > floor + 2 ? null : x < hx - 6 ? PL[0] : x < hx + 10 ? PL[1] : PL[2])); L.ellipse(hx, floor + 2, 11, 12, (x, y) => (y > floor + 2 ? null : 0x2c1818));
+    // on the roof
+    for (const [x, r] of [[28, 6], [42, 5], [276, 5]]) { L.ellipse(x, 19 - r, r, r, (xx) => (xx < x ? 0xc08058 : 0x8c5844)); L.rect(x - 2, 17 - r * 2, 5, 3, 0xa86c4c); }
+    for (const x of [108, 168]) L.rect(x, 0, 2, 20, 0x7c5438); L.rect(102, 0, 74, 4, (x, y) => ((x * 2 + y) % 5 < 2 ? 0x8c8450 : 0xc4ac70));
     return L;
   }
 
+  // The gate of Rameses: two pylons leaning inward, banners on their masts, a king carved on each face.
   function paintGate(k) {
-    const W = 220, H = 110, L = k.layer(W, H);
-    const wall = (x, y) => (y % 5 === 0 ? 0xb89a78 : (x + (y >> 2) * 5) % 9 === 0 ? 0xa88a6a : 0xd0b490);
-    L.rect(0, 40, W, H - 40, wall);
-    for (const tx of [60, 130]) { L.rect(tx, 10, 30, H - 10, (x, y) => (x > tx + 24 ? 0xa88a6a : wall(x, y))); for (let x = tx; x < tx + 30; x += 6) L.rect(x, 6, 3, 4, 0xc0a07a); }
-    L.rect(90, 50, 40, H - 50, 0x2a1c18);
-    L.rect(90, 46, 40, 4, PAL.honey[3]);
-    for (let x = 0; x < W; x += 6) L.rect(x, 36, 3, 4, 0xc0a07a);
+    const W = 300, H = 178, L = k.layer(W, H), S = [0xf4dcb4, 0xd8b88c, 0xb08c6c, 0x80645c];
+    for (const x of [36, 92, 206, 262]) { L.rect(x, 0, 3, 60, 0x7c5438); for (let i = 0; i < 26; i++) L.rect(x + 3 + i * 0.3, 3 + i, 3 + Math.sin(i / 4) * 2, 1, i < 14 ? 0xc04c3c : 0xf0e4c8); }
+    for (const [cx, side] of [[70, -1], [230, 1]]) for (let y = 20; y < H; y++) { const half = 56 + (y - 20) * 0.08; for (let d = -half; d <= half; d++) { const x = Math.round(cx + d), u = d / half; L.put(x, y, y < 30 ? (y < 23 ? 0xf8e8c8 : D.mod(x, 8) < 4 ? 0xc04c3c : 0x2c6c80) : Math.abs(d) > half - 3 ? S[u < 0 ? 0 : 3] : S[clamp(Math.floor(0.6 + u * 0.7 + vnoise(x / 22, y / 15, 715) * 1.1 + (y % 16 === 0 ? 0.6 : 0) + bayer(x, y) * 0.7), 0, 3)]); } }
+    for (const [cx, dir] of [[70, 1], [230, -1]]) { const c = 0x94705c; const p = (dx, y, w, h) => L.rect(dir > 0 ? cx + dx : cx - dx - w, y, w, h, c); p(-12, 128, 8, 40); p(8, 128, 8, 40); p(-12, 106, 26, 24); p(-10, 78, 22, 28); p(-4, 62, 13, 15); p(-6, 50, 12, 13); p(10, 80, 24, 5); p(32, 52, 3, 40); }
+    L.rect(124, 66, 52, H - 66, (x, y) => (y < 78 ? (y < 69 ? 0xf8e8c8 : D.mod(x, 8) < 4 ? 0x2c6c80 : 0xd8a850) : x < 130 || x > 169 ? S[2] : 0x241a20));
+    L.ellipse(150, 73, 6, 4, 0xc04c3c); L.rect(130, 72, 14, 3, 0xf8e0a0); L.rect(156, 72, 14, 3, 0xf8e0a0); // a winged sun over the gate
     return L;
   }
-
-  function paintTent(k, seed) {
-    const L = k.layer(46, 22);
-    for (let y = 0; y < 22; y++) { const half = 6 + y; for (let x = Math.round(23 - half); x <= 23 + half; x++) L.put(x, y, (x >> 2) % 2 ? 0x8a7458 : 0x6e5a44); }
-    L.rect(20, 12, 6, 10, PAL.ink);
-    return L;
-  }
-
   D.scene({
     id: 'passover',
     textArea: 'top',
@@ -192,22 +202,20 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'dry', HORIZON - 4, HORIZON, {
-        seed: 701,
-        color(x, wy, d, n) {
-          if (d < 1) return PAL.sand[0];
-          // a trodden lane by the houses, the desert road east
-          if (x < 640) return h2(x, wy) < 0.05 ? PAL.wood[1] : (x + wy * 2) % 13 === 0 ? PAL.sand[2] : n > 0.5 ? PAL.sand[1] : 0xd0b080;
-          return h2(x, wy) < 0.03 ? PAL.stone[2] : h2(x + 5, wy) < 0.04 ? PAL.sand[0] : n > 0.5 ? PAL.sand[1] : PAL.sand[2];
-        },
+      const ground = k.layer(WORLD_W, 112);
+      const LANE = [0xd8c0a0, 0xbca080, 0x9c8066, 0x7c6452], SILVER = [0xf0e4d0, 0xdcc8ac, 0xbca488, 0x98806c, 0x786458];
+      D.paintLand(ground, {
+        top: 158, line: (x) => 182 + Math.sin(x / 52) * clamp((x - 900) / 80, 0, 1) * 8 + Math.sin(x / 23) * 1.5, seed: 701,
+        cols: (x, y) => (x + (vnoise(x / 22, y / 8, 716) - 0.5) * 120 < 930 ? LANE : SILVER),
+        marks: [['stone', 2, [0xf0e0c4, 0xb49c84, 0x705c50], (x) => x < 900], ['ripple', 3, [0xfcf4e4, 0, 0xa08870], (x) => x > 940], ['grass', 1.2, [0xb0b078, 0x888858, 0x5c6040]]],
+        over: (x, y) => (x > 380 ? D.trail(x, y, 238 + Math.sin(x / 60) * 4, Math.min(11, 1 + (x - 380) / 5), [0xecdcc0, 0xd4bc9c], 717) : null),
       });
-      const far = k.layer(900, 30);
-      for (let x = 0; x < 900; x++) { const h = 6 + Math.round(8 * Math.abs(Math.sin(x * 0.013)) + 4 * vnoise(x * 0.05, 0, 702)); for (let y = 30 - h; y < 30; y++) far.put(x, y, y === 30 - h ? 0xc8a890 : 0xa88a7a); }
-      const neigh = k.layer(80, 40);
-      neigh.rect(0, 6, 80, 34, (x, y) => (h2(x, y + 9) < 0.05 ? PAL.terra[3] : y === 6 || x > 76 ? PAL.terra[2] : PAL.terra[1]));
-      neigh.rect(0, 4, 80, 2, PAL.wood[2]); neigh.rect(10, 18, 10, 22, PAL.ink); neigh.rect(8, 16, 14, 2, PAL.wood[3]);
-      return { ground, far, neigh, house: paintHouse(k), gate: paintGate(k), tents: [0, 1, 2, 3, 4].map((i) => paintTent(k, i)), stars: D.makeStars(300, 900, 156), mem: {} };
+      const far = k.layer(760, 70); D.paintRange(far, { ridge: (x) => D.ridge(702, 60, 40, 70, 0.4)(x) + (x < 330 ? 14 : 0), cols: [0xd8c0b4, 0xb89ca0, 0x987c8c, 0x786078], foot: 0xd0b8a8, grain: 13, seed: 702 });
+      const town = k.layer(440, 90); D.paintTown(town, { rise: (x) => 22 + 10 * Math.sin(x / 40), rows: 3, seed: 703, cols: MUD, haze: 0.25, hazeCol: 0xb89c94, lit: 0.3 });
+      const neigh = k.layer(104, 84); D.paintHouse(neigh, 2, 83, { w: 80, h: 70, cols: MUD, brick: true, side: 16, windows: [[60, 16]], door: 16, doorH: 38, seed: 718 });
+      const palms = [1.4, 1.1].map((size, i) => D.paintPlant(k, 'date', 719 + i, size));
+      const tents = [[92, 46, 3], [70, 36, 3], [116, 52, 4], [64, 34, 3], [84, 42, 3]].map(([w, h, poles], i) => D.paintTent(k, { w, h, poles, cols: [[0x8c7868, 0x64544c, 0x443a3a], [0x7c5c50, 0x583e3c, 0x3c2a30]][i % 2], stripe: [0xc8b490, 0xb87c5c, 0x9c8c94][i % 3], shut: i === 3, open: [0.25, 0.75] }));
+      return { ground, far, town, neigh, palms, house: paintHouse(k), gate: paintGate(k), tents, stars: D.makeStars(420, 900, 156), mem: {} };
     },
 
     frame(f, s, A) {
@@ -215,54 +223,56 @@
       const { night } = D.daylight(f, s, SKIES, sky, HORIZON, 3);
       f.camera(s.track('cam', CAM(n), n === 37 ? 7 : 4));
       f.haze = 0.08;
-      if (sky === 'day' || sky === 'dawn') { const [sx, sy] = s.track('sun', sky === 'dawn' ? [1300, 160] : [300, 40], 3); D.drawSun(f, sx, sy); }
+      if (sky === 'day' || sky === 'dawn') { const [sx, sy] = s.track('sun', sky === 'dawn' ? [1300, 160] : [300, 40], 3); D.shine(f, sx - (sky === 'dawn' ? 900 : 0), sy); } else D.overcast(f);
+      f.wash = 0.75;
       D.drawStars(f, t, A.stars, night * (n === 40 ? 1.6 : 1));
       // the new moon (12:1-2), the full moon of the fourteenth (12:6-13, 12:18, 12:37-42)
-      const S = f.at(0.04, { sky: true });
-      if (n <= 2) for (let a = -1.4; a <= 1.4; a += 0.08) S.put(Math.round(330 + Math.cos(a) * 6), Math.round(40 + Math.sin(a) * 6), PAL.cream);
-      if (sky === 'night' || sky === 'moon' || n === 18) S.ellipse(380, 36, 7, 7, PAL.cream);
+      if (n <= 2) D.moon(f, 430, 46, 0.22, 9);
+      if (sky === 'night' || sky === 'moon' || n === 18) D.moon(f, 420, 40, 1, 10);
 
-      f.layer(A.far, 0.4, { y: HORIZON - 28 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.neigh, 1, { x: NEIGH, y: FEET - 40 });
-      f.layer(A.gate, 1, { x: GATE - 110, y: FEET - A.gate.h + 2 });
-      A.tents.forEach((L, i) => f.layer(L, 1, { x: SUCCOTH - 80 + i * 44 + (i % 2) * 6, y: FEET - 24 - (i % 2) * 4 }));
-      f.layer(A.house, 1, { x: HOUSE, y: FEET - A.house.h + 2 });
+      f.layer(A.far, 0.3, { y: 122 });
+      f.layer(A.town, 0.8, { x: 250, y: 192 - A.town.h });
+      f.layer(A.ground, 1, { y: 158 });
+      D.place(f, A.palms[0], 590, 206); D.place(f, A.palms[1], 960, 190);
+      D.place(f, A.neigh, NEIGH + 40, FEET - 10);
+      D.place(f, A.gate, GATE, FEET - 12, { flat: true });
+      [[1070, 206], [1150, 200], [1235, 210], [1005, 198], [1310, 202]].forEach(([x, y], i) => D.place(f, A.tents[i], x, y));
+      f.layer(A.house, 1, { x: HOUSE, y: FEET - ROOM_H });
       const P = f.at(1);
 
       // the blood on the posts and lintel (12:7 on), and on the neighbour's door (12:22 on)
       const blood = s.track('blood', n >= 7 && n <= 13 || n >= 22 && n <= 36 ? 1 : 0, 1.2);
-      if (blood > 0.01) { const B = f.at(1, { reveal: blood }).as('blood'); const dx = HOUSE + A.house.w - 18, top = FEET - A.house.h + 24; B.rect(dx, top - 2, 16, 2, 0x8a1a1a); B.rect(dx, top + 6, 2, 10, 0x8a1a1a); B.rect(dx + 14, top + 6, 2, 10, 0x8a1a1a); if (n >= 22) { B.rect(NEIGH + 8, FEET - 24, 14, 2, 0x8a1a1a); B.rect(NEIGH + 8, FEET - 22, 2, 8, 0x8a1a1a); } }
+      if (blood > 0.01) { const B = f.at(1, { reveal: blood }).as('blood'); const smear = (x0, y0, w, h) => B.rect(x0, y0, w, h, (x, y) => (vnoise(x / 2.5, y / 4, 720) > 0.34 ? (h2(x, y) < 0.3 ? 0xa82424 : 0x841418) : null)), top = FEET - ROOM_H + 53; smear(DOOR - 18, top, 40, 6); smear(DOOR - 17, top + 12, 5, 24); smear(DOOR + 15, top + 10, 5, 27); for (const x of [-9, 2, 12]) B.rect(DOOR + x, top + 6, 1, 3 + (x & 3), 0x841418); if (n >= 22) { smear(NEIGH + 3, FEET - 51, 16, 3); smear(NEIGH + 2, FEET - 44, 3, 16); smear(NEIGH + 16, FEET - 44, 3, 16); } }
       // the lamb (12:3-6)
       if (n >= 3 && n <= 5 || n === 6 && v < 3) D.creature(P, 'sheep', DOOR + 72, FEET + 2, { dir: -1, pose: n === 5 ? 'graze' : undefined, frame: t * 3 });
       if (n === 7 || n === 22) { P.ellipse(DOOR + 26, FEET - 1, 5, 2, PAL.stone[2]); P.rect(DOOR + 23, FEET - 2, 6, 1, 0x8a1a1a); }
       // the meal on the table, and the flat loaves (12:8-11, 12:14, 12:20, 12:23, 12:26)
       const meal = n >= 8 && n <= 13 || n === 14 || n === 20 || n === 23 || n === 26;
-      if (meal) { P.rect(TABLE - 16, FEET - 8, 40, 2, PAL.wood[1]); P.rect(TABLE - 14, FEET - 6, 2, 6, PAL.wood[2]); P.rect(TABLE + 20, FEET - 6, 2, 6, PAL.wood[2]); P.ellipse(TABLE + 2, FEET - 10, 6, 2, PAL.terra[3]); for (let i = 0; i < (n === 20 ? 6 : 3); i++) P.ellipse(TABLE - 10 + i * 6, FEET - 9, 2, 1, PAL.sand[0]); P.rect(TABLE + 14, FEET - 10, 3, 2, PAL.green[3]); }
+      if (meal) { P.rect(TABLE - 18, FEET - 9, 44, 3, (x, y) => (y === FEET - 9 ? 0xd8a870 : 0x8c5c40)); P.rect(TABLE - 15, FEET - 6, 3, 8, 0x7c5038); P.rect(TABLE + 20, FEET - 6, 3, 8, 0x7c5038); P.ellipse(TABLE + 3, FEET - 11, 9, 3, 0x8c5040); P.ellipse(TABLE + 3, FEET - 13, 7, 2.4, 0xb86c44); for (let i = 0; i < (n === 20 ? 6 : 3); i++) P.ellipse(TABLE - 10 + i * 6, FEET - 9, 2, 1, PAL.sand[0]); P.rect(TABLE + 14, FEET - 10, 3, 2, PAL.green[3]); }
       // the little child at the table (12:26), and the grandson at the feast (12:14)
       if (n === 26 || n === 14) { const C = P.as('child'); const cx = TABLE + 10, sk = D.PEOPLE.jochebed.skin; for (let dy = -7; dy <= -1; dy++) for (let dx = -1; dx <= 1; dx++) C.put(cx + dx, FEET + dy, dy < -4 ? sk[1] : 0x9ab8d8); C.put(cx, FEET - 8, 0x3a2620); C.put(cx + 2, FEET - 6, sk[1]); C.put(cx + 3, FEET - 7, sk[1]); }
       // the hearth fire; and the lamp in her hand (12:19)
       const fire = n >= 8 && n <= 13 || n >= 22 && n <= 28 ? 1 : n === 9 || n === 10 ? 1.4 : 0.4;
-      P.glow(HEARTH, FEET - 8, [1, 0.6, 0.26], 0.6 * fire); f.light(HEARTH, FEET - 12, 40 + (n === 9 ? 20 : 0), 0.6 * fire, 1);
+      if (n <= 29) { D.fire(P, t, HEARTH, FEET - 7, 7, 12, Math.min(1, fire)); f.light(HEARTH, FEET - 16, 84 + (n === 9 ? 30 : 0), 0.6 * fire, 1); }
       // a lamp hanging over the table at night
-      if (night > 0.3 && n <= 28) { P.rect(TABLE + 20, FEET - 54, 1, 10, PAL.wood[3]); P.glow(TABLE + 20, FEET - 43, [1, 0.7, 0.34], 0.8); f.light(TABLE + 20, FEET - 30, 80, 0.7, 1); }
+      if (night > 0.3 && n <= 29) { P.rect(TABLE + 4, FEET - 82, 1, 22, 0x5c4434); P.ellipse(TABLE + 4, FEET - 59, 6, 2.4, 0xc08850); D.fire(P, t + 4, TABLE + 4, FEET - 61, 2, 8); f.light(TABLE + 4, FEET - 46, 130, 0.75, 1); }
       // torches at the gate in the night of the sending out
-      if (n >= 30 && n <= 33) for (const x of [GATE - 52, GATE + 110]) { P.rect(x, FEET - 16, 1, 16, PAL.wood[3]); P.glow(x, FEET - 18, [1, 0.6, 0.26], 0.8); f.light(x, FEET - 18, 50, 0.7, 1); }
+      if (n >= 30 && n <= 33) for (const x of [GATE - 52, GATE + 110]) { P.rect(x, FEET - 26, 2, 28, PAL.wood[2]); D.fire(P, t + x, x, FEET - 26, 3, 14); f.light(x, FEET - 26, 96, 0.7, 1); }
       // leaven swept out (12:15)
       if (n === 15) for (let i = 0; i < 8; i++) P.put(DOOR + 24 + ((t * 10 + i * 5) % 30), FEET - 1 - (i % 2), PAL.sand[0]);
 
       // Egypt: lights at the gate; the multitude going out; the camp at Succoth
-      if (n >= 29 && n <= 36) { P.glow(GATE - 18, FEET - 70, [1, 0.6, 0.3], 0.6); P.glow(GATE + 40, FEET - 70, [1, 0.6, 0.3], 0.6); }
+      if (n >= 29 && n <= 36) { for (const x of [GATE - 34, GATE + 34]) { D.fire(P, t + x, x, FEET - 22, 5, 18); f.light(x, FEET - 30, 110, 0.6, 1); } }
       if (n >= 34 && n <= 36) multitude(f, t, n === 34 ? 12 : 8, 420, 700, 703, 'march');
       if (n === 37 || n === 38 || n === 41) multitude(f, t, n === 38 ? 26 : 22, n === 41 ? 900 : 640, n === 41 ? 1320 : 1120, 704, 'march');
       if (n >= 39 && n <= 50 && n !== 41) {
         multitude(f, t, n === 47 || n === 50 ? 16 : 10, SUCCOTH - 160, SUCCOTH + 140, 705, n === 47 || n === 50 ? 'bow' : 'camp');
-        for (const x of [SUCCOTH - 120, SUCCOTH + 110]) { P.glow(x, FEET + 4, [1, 0.6, 0.26], 0.7); f.light(x, FEET, 30, 0.6, 1); P.rect(x - 4, FEET + 5, 8, 1, PAL.stone[3]); }
-        if (n === 39) for (let i = 0; i < 5; i++) P.ellipse(SUCCOTH - 120 + (i - 2) * 5, FEET + 2, 2, 1, PAL.sand[0]);
+        for (const x of [SUCCOTH - 120, SUCCOTH + 110]) { D.fire(P, t + x, x, FEET + 14, 5, 17); f.light(x, FEET + 4, 92, 0.7, 1); for (const d of [-8, -4, 0, 4, 8]) P.rect(x + d - 1, FEET + 14 + (Math.abs(d) < 6 ? 2 : 0), 3, 2, PAL.stone[3]); }
+        if (n === 39) for (let i = 0; i < 5; i++) P.ellipse(SUCCOTH - 120 + (i - 2) * 9, FEET + 19, 4, 1.6, PAL.cream);
       }
       if (n === 51) multitude(f, t, 30, 860, 1330, 706, 'march');
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: () => (n === 28 || n === 51 ? { pace: 40, max: 5 } : {}) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 2, spread: n >= 30 ? 8 : 0, walk: () => (n === 28 || n === 51 ? { pace: 40, max: 5 } : {}) });
 
       // the voice (12:1), the convocation (12:16), the moon of the observance (12:42)
       if (n === 1 || n === 25) f.light(DOOR + 40, FEET - 40, 80, 0.5, 1);
@@ -270,7 +280,7 @@
       if (n === 16 || n === 17) f.light(DOOR + 40, FEET - 20, 60, 0.4, 1);
       // the passing light at midnight (12:29), and over the marked door (12:13)
       A.pass = n === 29 ? clamp(v / 6, 0, 1) : -1;
-      if (n === 13 || n === 29) f.light(HOUSE + A.house.w - 10, FEET - 50, 50, 0.7, 1);
+      if (n === 13 || n === 29) f.light(DOOR, FEET - 40, 90, 0.7, 1);
       if (n === 19) { P.glow(HEARTH + 12, FEET - 12, [1, 0.66, 0.3], 0.7); f.light(HEARTH + 12, FEET - 12, 30, 0.6, 1); }
       A.red = s.track('red', n === 30 || n === 31 ? 1 : 0, 1.5);
       A.n = n;

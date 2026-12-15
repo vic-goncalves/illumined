@@ -3,14 +3,17 @@
 // away from Sodom. At Mamre a runner reaches Abram, who arms his household at dusk; by night two lines of
 // torches close on the enemy's fires and scatter them. At dawn Lot is brought back, and in the gold of
 // morning in the king's dale Melchizedek, king of Salem, brings out bread and wine and blesses Abram.
+// Its own: wide and military. White salt pans and black tar in front of a hard blue sea and red cliffs,
+// armies drawn up in ranks from front to back under their banners; a raid lit only by fire; and Salem,
+// a small city stacked up its hill above a terraced valley.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth } = D;
+  const { PAL, h2, vnoise, bayer, clamp, rgb } = D;
   const WORLD_W = 2320;
-  const HORIZON = 180;
+  const HORIZON = 168;
   const FEET = 240;
-  const VALE = 300, SODOM = 700, MAMRE = 1150, CAMP = 1640, DALE = 2040;
-  const PITS = [[230, 14], [330, 10], [420, 12]];
+  const SODOM = 700, MAMRE = 1150, CAMP = 1640, DALE = 2040;
+  const PITS = [[216, 24, 15], [346, 19, 7], [452, 26, 19], [84, 18, 5], [286, 11, 24]];
 
   const SKIES = {
     glare: { cols: [0x9ab0c8, 0xc8d0d4, 0xe8e8e0, 0xf4f2ea, 0xfaf8f2], amb: [1.12, 1.1, 1.04] },
@@ -64,33 +67,31 @@
   function company(f, P, x, dir, banner, count, t, opts) {
     opts = opts || {};
     const looks = ['son', 'son2', 'tubalcain', 'jabal', 'nahor', 'haran'];
+    const feet = FEET + (opts.rank || 0) * 7 - 12; // ranks from back to front
     for (let i = 0; i < count; i++) {
       const sx = Math.round(x - dir * i * 11), walk = opts.walking;
-      D.person(P, sx, FEET + (i % 2) * 3, { who: looks[(i + banner) % looks.length], figure: 'crowd', dir, pose: walk ? 'walk' : opts.pose || 'stand', frame: t * 4 + i, hold: 'staff', hand: walk ? null : [3, -13] });
+      D.person(P, sx, feet + (i % 2) * 3, { who: looks[(i + banner) % looks.length], figure: 'crowd', dir, pose: walk ? 'walk' : opts.pose || 'stand', frame: t * 4 + i, hold: 'staff', hand: walk ? null : [3, -13] });
     }
     // the banner: a pole and a cloth waving
     const bx = Math.round(x + dir * 6), wave = (j) => Math.round(Math.sin(t * 4 + j * 0.8) * 1.2);
-    for (let y = FEET - 44; y < FEET - 2; y++) P.put(bx, y, PAL.wood[3]);
-    for (let j = 0; j < 10; j++) for (let y = 0; y < 6; y++) P.put(bx + dir * (j + 1), FEET - 43 + y + wave(j), opts.color);
+    for (let y = feet - 50; y < feet - 2; y++) P.put(bx, y, PAL.wood[3]);
+    const cloth = rgb(opts.color);
+    for (let j = 0; j < 15; j++) for (let y = 0; y < 10 - j * 0.35; y++) { const fold = 1 + Math.sin(t * 4 + j * 0.8) * 0.16; P.put(bx - dir * (j + 1), feet - 49 + y + wave(j), cloth.map((v) => v * fold)); }
+    P.put(bx, feet - 51, PAL.honey[1]); P.put(bx, feet - 52, PAL.honey[0]);
   }
 
-  function paintVale(L) {
-    // salt flats: white crust, cracked, with the dark salt sea at the left
-    for (let x = 0; x < L.w; x++) for (let y = 0; y < L.h; y++) {
-      if (x > 440 && (x - 440) / 120 > vnoise(x * 0.05, y * 0.15, 303) * 0.7 + bayer(x, y) * 0.3) continue;
-      const sea = x < 120 - y * 0.6;
-      const n = vnoise(x * 0.1, y * 0.25, 301) * 0.7 + (bayer(x, y) - 0.5) * 0.08, crack = Math.abs(vnoise(x * 0.07, y * 0.2, 302) - 0.5) < 0.02;
-      L.put(x, y, sea ? (y < 3 ? PAL.blue[1] : (x + y * 3) % 9 ? PAL.blue[3] : PAL.blue[2]) : crack ? PAL.stone[3] : n > 0.6 ? PAL.cream : n > 0.35 ? PAL.stone[0] : PAL.stone[1]);
-    }
+  const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+  const land = (x) => HORIZON + 22 * clamp((x - 480) / 160, 0, 1) - 14 * bump(x, 980, 130) - 24 * bump(x, 1420, 90) - 26 * bump(x, 1860, 90) + (x > 560 ? Math.sin(x / 19) * 1.3 : 0);
+  const SALT = [0xc8d4d0, 0xe4e4dc, 0xf4f0e6, 0xe8dfd0, 0xd4c6b4], MARL = [0xe8d4b0, 0xd4b88c, 0xbc9a6e, 0xa07e58], OAKS = [0xc0cc98, 0x9cb06c, 0x7c9650, 0x5e7c40, 0x466236], DAN = [0xa8b494, 0x849870, 0x647c54, 0x4a6242], VINE = [0xdcd4a0, 0xbcc07c, 0x98a85c, 0x748c48, 0x56703a];
+  function country(x, y) {
+    const e = x + (bayer(x, y) - 0.5) * 40 + (vnoise(x / 30, y / 11, 8) - 0.5) * 100;
+    return e < 540 ? SALT : e < 860 ? MARL : e < 1420 ? OAKS : e < 1860 ? DAN : VINE;
   }
-  function paintWalls(L, seed) {
-    for (let x = 0; x < L.w; x++) for (let y = 0; y < L.h; y++) {
-      if (y < 3 && x % 6 < 3) continue;
-      L.put(x, y, x % 30 === 29 ? PAL.terra[3] : y % 4 === 3 ? PAL.terra[2] : vnoise(x * 0.3, y * 0.3, seed) > 0.6 ? PAL.sand[1] : PAL.terra[1]);
-    }
-    for (let y = L.h - 14; y < L.h; y++) for (let x = Math.floor(L.w / 2) - 4; x <= L.w / 2 + 4; x++) L.put(x, y, PAL.ink);
+  function paintSodom(L) {
+    D.paintTown(L, { rise: () => 34, rows: 3, seed: 91, cols: [0xf0d0a4, 0xd4a87c, 0xac7c58, 0x785040], haze: 0.15 });
+    for (let x = 0; x < L.w; x++) { const tower = Math.abs((x % 64) - 32) < 9, top = L.h - (tower ? 38 : 25); for (let y = top + (x % 6 < 3 ? 0 : 3); y < L.h; y++) L.put(x, y, y < top + 4 ? 0xf4dcb4 : y % 4 === 3 || (x + (Math.floor(y / 4) % 2) * 4) % 9 === 8 ? 0xa87a58 : tower && x % 64 > 34 ? 0xb08460 : 0xcca27a); }
+    for (let y = 0; y < 22; y++) for (let d = -9; d <= 9; d++) if (y < 14 || Math.hypot(d, y - 14) < 9) L.put(96 + d, L.h - 1 - y, 0x22161a);
   }
-
   D.scene({
     id: 'kings',
     textArea: 'top',
@@ -122,25 +123,28 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'dry', HORIZON - 4, HORIZON, {
-        seed: 91,
-        color(x, wy, d, n) {
-          // dry and sandy near the salt sea, greening toward Mamre, with ragged edges between
-          const edge = vnoise(x * 0.04, wy * 0.12, 92) * 0.7 + bayer(x, wy) * 0.3;
-          if ((x - 820) / 160 > edge) return n > 0.6 ? PAL.green[2] : n > 0.35 ? PAL.green[3] : PAL.green[4];
-          return n > 0.6 ? PAL.sand[0] : n > 0.35 ? PAL.sand[1] : PAL.sand[2];
+      const ground = k.layer(WORLD_W, 130);
+      D.paintLand(ground, {
+        top: 140, line: land, seed: 91, cols: country,
+        marks: [['crack', 3.2, [0, 0, 0xb0a8a0], (x) => x < 560], ['stone', 2, [0xffffff, 0xf0ece4, 0xb4b0b0], (x, y) => x < 560 && y > 196], ['grass', 8, [0xb8c878, 0x88a054, 0x4a683a], (x) => x > 860], ['stone', 1.4, [0xece0cc, 0xb0a08c, 0x706458], (x) => x > 620]],
+        over: (x, y, p) => {
+          const shore = 186 + Math.sin(x / 47) * 4 + Math.sin(x / 17) * 2 - Math.max(0, x - 420) * 0.14;
+          if (x < 560 && y < shore) return y > shore - 2 ? 0xffffff : (x * 3 + y * 17) % 41 < 5 ? 0xd4ecec : y < 174 ? 0x78b4c0 : 0x5498ac; // the salt sea
+          if (x > 1900 && (y - Math.round(land(x))) % 12 === 7 && p < 0.55) return 0xa89c84; // terraces below Salem
+          return null;
         },
       });
-      const vale = k.layer(560, 270 - HORIZON + 4); paintVale(vale);
-      const far = k.layer(WORLD_W, 34); D.paintHills(far, true, { phase: 2.1, ripple: 0.03 });
-      const hills = k.layer(WORLD_W, 36); D.paintHills(hills, false, { phase: 4.4, ripple: 0.05, height: 22, color: (x, y) => (x < 800 ? (vnoise(x * 0.08, y * 0.2, 9) > 0.55 ? PAL.terra[2] : PAL.stone[3]) : vnoise(x * 0.08, y * 0.2, 5) > 0.55 ? PAL.green[3] : PAL.green[4]) });
-      const sodom = k.layer(120, 36); paintWalls(sodom, 1);
-      const salem = k.layer(110, 40); paintWalls(salem, 2);
-      const oaks = [D.paintTree(k, 'olive', 231, 1.2, [0x9aa86a, 0x768a52, 0x566c40, 0x3a4c30]), D.paintTree(k, 'olive', 232, 1.0, [0x9aa86a, 0x768a52, 0x566c40, 0x3a4c30])];
-      const tent = k.layer(28, 18);
-      for (let y = 0; y < 18; y++) { const half = 3 + (y / 18) * 11; for (let x = Math.round(14 - half); x <= 14 + half; x++) tent.put(x, y, Math.floor(x / 3) % 2 ? PAL.wood[3] : PAL.wood[4]); }
-      return { ground, vale, far, hills, sodom, salem, oaks, tent, mem: {} };
+      const cliffs = k.layer(1100, 90); D.paintRange(cliffs, { ridge: (x) => 22 + D.ridge(92, 18, 26, 70, 0.5)(x) * 0.8 - clamp((x - 230) / 260, 0, 1) * -26, cols: [0xe0b8a0, 0xc4947c, 0xa47464, 0x845c58], foot: 0xdcc0ac, strata: 8, grain: 11, seed: 92 });
+      const hills = k.layer(1500, 80); D.paintRange(hills, { ridge: (x) => D.ridge(93, 60, 50, 64, 0.6)(x) + (x < 330 ? (330 - x) * 0.6 : 0), cols: [0xa8b8ac, 0x8ca094, 0x74887c, 0x5c7068], foot: 0xb4c0ac, grain: 22, seed: 93 });
+      const pillars = [[14, 34], [10, 22], [18, 28]].map(([w, h], i) => { const L = k.layer(w, h); for (let y = 0; y < h; y++) { const half = (w / 2 - 1) * (0.5 + 0.5 * (y / h)) * (0.75 + vnoise(y / 4, i, 5) * 0.5); for (let d = -half; d <= half; d++) L.put(w / 2 + d, y, d < -half * 0.2 ? 0xffffff : d < half * 0.5 ? 0xe4e0dc : 0xb0b4bc); } return L; });
+      const sodom = k.layer(192, 84); paintSodom(sodom);
+      const salem = k.layer(250, 120); D.paintTown(salem, { rise: (x) => 74 * Math.sin(clamp(x / 250, 0, 1) * Math.PI) + 4, rows: 6, seed: 94, cols: [0xfcf0d8, 0xe4d0ac, 0xbca484, 0x887464], haze: 0.25 });
+      const oaks = [D.paintPlant(k, 'oak', 231, 1.15), D.paintPlant(k, 'oak', 232, 0.9)];
+      const tent = D.paintTent(k, { w: 76, h: 38, poles: 3, cols: [0x8c6c5c, 0x60483f, 0x3e2e2c], stripe: 0xb88c60 });
+      const enemy = FOUR.map((c, i) => D.paintTent(k, { w: 44 + (i % 2) * 10, h: 30, poles: 2 + (i % 2), cols: [0xb8a08c, 0x847064, 0x54443e], stripe: c, open: [0.3, 0.7] }));
+      const cypress = [0, 1].map((i) => D.paintPlant(k, 'cypress', 233 + i, 0.8 + i * 0.3));
+      const dustcloud = k.layer(700, 60); D.paintCloud(dustcloud, 'cirrus', 95, [0xf4e4c8, 0xd8c0a0], 0.8);
+      return { ground, cliffs, hills, pillars, sodom, salem, oaks, tent, enemy, cypress, dustcloud, mem: {} };
     },
 
     frame(f, s, A) {
@@ -149,34 +153,38 @@
       f.camera(s.track('cam', CAM(n), 4));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (night < 0.4) D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      if (sky === 'night') D.overcast(f); else D.shine(f, sx, sy, { veil: s.track('veil', n >= 5 && n <= 12 ? 0.7 : 0, 2), r: n <= 4 ? 12 : 8, halo: n <= 4 ? 80 : 46 });
+      const pall = s.track('pall', n >= 5 && n <= 12 ? 1 : 0, 3);
+      if (pall > 0.01) D.drift(f, t, A.dustcloud, 0.1, 6, { y: 84, reveal: pall });
       D.drawStars(f, t, A.stars || (A.stars = D.makeStars(200, 560, 150)), night);
 
-      f.layer(A.far, 0.3, { y: HORIZON - 30 });
-      f.layer(A.hills, 0.6, { y: HORIZON - 30 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.vale, 1, { x: 0, y: HORIZON - 4 });
+      f.layer(A.cliffs, 0.3, { y: 106 });
+      f.layer(A.hills, 0.6, { y: 126 });
+      f.layer(A.ground, 1, { y: 140 });
       const P = f.at(1);
-      // tar pits in the vale
-      for (const [x, r] of PITS) P.ellipse(x, FEET + 8, r, 3, (px, py) => ((px + py) % 5 ? 0x141010 : 0x2a2220));
-      f.layer(A.sodom, 1, { x: SODOM - 60, y: FEET - 35 });
-      f.layer(A.salem, 0.9, { x: 1880, y: FEET - 44 });
-      f.layer(A.oaks[0], 1, { x: MAMRE - 60 - A.oaks[0].w / 2, y: FEET - A.oaks[0].h + 2 });
-      f.layer(A.oaks[1], 1, { x: MAMRE + 110 - A.oaks[1].w / 2, y: FEET - A.oaks[1].h + 2 });
-      f.layer(A.tent, 1, { x: MAMRE - 30, y: FEET - 17 });
-
+      for (const [x, i, y] of [[40, 0, 198], [286, 1, 194], [392, 2, 200], [520, 0, 204], [150, 2, 192]]) D.place(f, A.pillars[i], x, y);
+      // tar pits in the vale: black and glossy, with a crust round them
+      for (const [x, r, dy] of PITS) { const y = FEET + dy; P.ellipse(x, y, r + 3, 6.5, (px, py) => (bayer(px, py) < 0.6 ? 0x6a5c54 : 0xa8988c)); P.ellipse(x, y, r, 5, (px, py) => (py < y - 3 ? 0x54505c : 0x141016)); const b = (t * 0.5 + x) % 3; if (b < 1) P.ellipse(x + Math.sin(x) * r * 0.5, y, 1 + b * 2, 1 + b, 0x3a3640); }
+      D.place(f, A.sodom, SODOM + 30, 214);
+      D.place(f, A.salem, 2130, 198);
+      for (const [x, i, y] of [[1966, 1, 206], [1984, 0, 212], [2262, 1, 208], [2284, 0, 202]]) D.place(f, A.cypress[i], x, y);
+      D.place(f, A.oaks[0], MAMRE - 84, 224);
+      D.place(f, A.oaks[1], MAMRE + 180, 218);
+      D.place(f, A.tent, MAMRE - 14, 226);
+      if (n >= 14) A.enemy.forEach((T, i) => D.place(f, T, CAMP - 84 + i * 62, [214, 206, 212, 220][i]));
       // the armies and their banners
-      if (n >= 5 && n <= 7) { const mx = s.track('march', 60 + (n - 5) * 90 + s.vt * 6, 1); FOUR.forEach((c, i) => company(f, P, Math.round(mx + 120 - i * 34), 1, i, 2, t, { color: c, walking: true })); }
+      if (n >= 5 && n <= 7) { const mx = s.track('march', 60 + (n - 5) * 90 + s.vt * 6, 1); FOUR.forEach((c, i) => company(f, P, Math.round(mx + 150 - i * 38), 1, i, 4, t, { color: c, walking: true, rank: i })); }
       if (n <= 4 || (n >= 8 && n <= 10)) {
         const fourX = s.track('fourX', n === 1 ? 140 : 200, 4), fiveX = s.track('fiveX', n === 1 ? 640 : n === 10 ? 760 : 470, n === 10 ? 3 : 4);
-        if (n !== 2) FOUR.forEach((c, i) => company(f, P, Math.round(fourX - i * 34), 1, i, 2, t, { color: c, walking: n === 1 || n === 8 }));
-        if (n >= 2) FIVE.forEach((c, i) => { if (n === 10 && i < 2 && s.vt > 1.5) return; company(f, P, Math.round(fiveX + i * 30), n === 10 ? 1 : -1, i + 2, n === 10 ? 1 : 2, t, { color: c, walking: n === 2 || n === 8 || n === 10, pose: n === 4 ? 'raise' : null }); });
+        if (n !== 2) FOUR.forEach((c, i) => company(f, P, Math.round(fourX - i * 22), 1, i, 5, t, { color: c, rank: i, walking: n === 1 || n === 8 }));
+        if (n >= 2) FIVE.forEach((c, i) => { if (n === 10 && i < 2 && s.vt > 1.5) return; company(f, P, Math.round(fiveX - 60 + i * 24), n === 10 ? 1 : -1, i + 2, n === 10 ? 2 : 4, t, { color: c, rank: i * 0.8, walking: n === 2 || n === 8 || n === 10, pose: n === 4 ? 'raise' : null }); });
         // the banner of the king of Elam, pulled down (14:4)
-        if (n === 4) { const fall = clamp(s.vt / 2, 0, 1); for (let j = 0; j < 30; j++) P.put(Math.round(330 + Math.sin(fall * 1.5) * j), Math.round(FEET - 1 - Math.cos(fall * 1.5) * j), j > 20 ? FOUR[2] : PAL.wood[3]); }
+        if (n === 4) { const fall = clamp(s.vt / 2, 0, 1); for (let j = 0; j < 30; j++) for (let w = 0; w < (j > 20 ? 8 : 1); w++) P.put(Math.round(330 + Math.sin(fall * 1.5) * j + w), Math.round(FEET + 8 - Math.cos(fall * 1.5) * j), j > 20 ? FOUR[0] : PAL.wood[3]); }
         // two kings sinking into the tar (14:10)
         if (n === 10) PITS.slice(0, 2).forEach(([x], i) => {
           const sink = clamp((s.vt - 0.5 - i * 0.6) / 2, 0, 1);
-          if (sink < 1) D.person(f.at(1, { reveal: 1 - sink }), x, FEET + 6 + Math.round(sink * 20), { who: i ? 'sodomking' : 'lamech', dir: 1, pose: 'raise', frame: 0 });
+          if (sink < 1) D.person(f.at(1, { reveal: 1 - sink }), x, FEET + 10 + Math.round(sink * 12), { who: i ? 'sodomking' : 'lamech', dir: 1, pose: 'raise', frame: 0 });
         });
       }
       // the march: smoke of burning towns along the horizon (14:5-7)
@@ -185,17 +193,17 @@
       if (n === 11) for (let i = 0; i < 6; i++) { const x = Math.round(560 - ((s.vt * 18 + i * 30) % 260)); D.person(P, x, FEET + (i % 2) * 3, { who: ['son', 'son2', 'tubalcain'][i % 3], dir: -1, pose: 'walk', frame: t * 4 + i, hold: 'sack', hand: [4, -13] }); }
       // the enemy camp at night (14:15): fires, and men fleeing
       if (n === 15 || n === 16) {
-        for (const x of [CAMP - 30, CAMP + 10, CAMP + 50]) { for (let i = 0; i < 4; i++) P.glow(x + Math.sin(i * 2 + t * 9), FEET - h2(i, Math.floor(t * 10)) * 4, [1, 0.6, 0.2], n === 15 ? 1 : 0.4); f.light(x, FEET - 4, 30, n === 15 ? 0.6 : 0.2, 1); }
+        for (const x of [CAMP - 30, CAMP + 10, CAMP + 50]) { D.fire(P, t + x, x, FEET - 4, 5, n === 15 ? 15 : 4, 1); f.light(x, FEET - 8, n === 15 ? 76 : 30, n === 15 ? 0.7 : 0.3, 1); }
         if (n === 15 && s.vt > 3) for (let i = 0; i < 4; i++) D.person(P, Math.round(CAMP + 60 + (s.vt - 3) * 30 + i * 12), FEET + 2, { who: ['son2', 'tubalcain', 'jabal', 'haran'][i], dir: 1, pose: 'walk', frame: t * 6 + i });
       }
 
       // the people
-      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: () => (n === 15 ? { min: 0.3 } : {}) });
+      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 2, spread: n === 15 ? 22 : 10, walk: () => (n === 15 ? { min: 0.3 } : {}) });
       // torches held high in the night raid (14:15)
       A.torches = [];
-      if (n === 15) for (const k of [...MEN, 'abram']) if (at[k]) { const tx = at[k].x + (at[k].x < CAMP ? 4 : -4); A.torches.push(tx); P.glow(tx, FEET - 32, [1, 0.75, 0.3], 1); P.glow(tx, FEET - 33, [1, 0.5, 0.15], 1); f.light(tx, FEET - 30, 26, 0.6, 1); }
+      if (n === 15) for (const k of [...MEN, 'abram']) if (at[k]) { const tx = at[k].x + (at[k].x < CAMP ? 4 : -4); const ty = at[k].y - 31; A.torches.push([tx, ty]); P.rect(tx, ty, 1, 6, PAL.wood[2]); D.fire(P, t + tx, tx, ty, 2, 7, 1); f.light(tx, ty, 44, 0.6, 1); }
       // bread and wine (14:18) on a stone between them
-      if (n >= 18 && n <= 20) { P.rect(DALE + 32, FEET - 4, 10, 4, PAL.stone[2]); P.ellipse(DALE + 35, FEET - 6, 2.5, 1.5, PAL.honey[2]); P.rect(DALE + 39, FEET - 9, 3, 5, 0x6a2a3a); }
+      if (n >= 18 && n <= 20) { P.rect(DALE + 29, FEET - 5, 17, 7, PAL.stone[2]); P.rect(DALE + 28, FEET - 7, 19, 3, PAL.stone[0]); P.ellipse(DALE + 33, FEET - 9, 4, 2, PAL.honey[2]); P.rect(DALE + 40, FEET - 14, 4, 7, 0x8a3a4a); P.rect(DALE + 41, FEET - 16, 2, 2, 0xa85a5a); }
       // the blessing, as light over Abram (14:19-20), and Abram's hand to heaven (14:22)
       const voice = s.track('voice', n === 19 || n === 20 || n === 22 ? 1 : 0, 2);
       if (voice > 0.01) f.light(DALE + 30, FEET - 30, 70, voice * 0.6, 1);
@@ -205,15 +213,16 @@
       const t = s.now, n = n_(s.cur);
       // towns burning on the horizon (14:5-7)
       for (let k = 0; k < A.burning; k++) {
-        const x = f.sx([620, 900, 340][k], 0.6);
-        D.particles(t, 0.15, 6, (i, age, kk) => f.puff(x + age * 5 + Math.sin(age + i) * 2, HORIZON - 4 - age * 9, 2 + kk * 6, 0.35 * (1 - kk), 0x3a3034));
-        for (let i = 0; i < 5; i++) f.add(x + (h2(i, k) - 0.5) * 10, HORIZON - 2, 0.5, 0.2, 0.06);
+        const x = f.sx([180, 420, 300][k], 0.3);
+        D.particles(t, 0.15, 6, (i, age, kk) => f.puff(x + age * 5 + Math.sin(age + i) * 2, 136 - age * 10, 2 + kk * 8, 0.35 * (1 - kk), 0x3a3034));
+        for (let i = 0; i < 5; i++) f.add(x + (h2(i, k) - 0.5) * 10, 138, 0.6, 0.26, 0.08);
       }
       // dust of the march and the battle
       const dust = s.track('dust', (n >= 5 && n <= 10) ? 1 : 0, 2);
+      D.haze(f, t, 176, 262, 0xe0c8a0, dust * 0.75, 0.3);
       for (let i = 0; i < 40 && dust > 0.01; i++) f.blend(((h2(i, 1) * 560 + t * (30 + h2(i, 2) * 30)) % 560) - 40, 170 + h2(i, 3) * 90, PAL.sand[1], 0.4 * dust);
       // sparks from the torches
-      for (const tx of A.torches || []) D.particles(t + tx, 0.2, 1, (i, age, k) => f.add(f.sx(tx, 1) + Math.sin(age * 5 + i) * 2, FEET - 34 - age * 14, 0.6 * (1 - k), 0.35 * (1 - k), 0.1 * (1 - k)));
+      for (const [tx, ty] of A.torches || []) D.particles(t + tx, 0.2, 1, (i, age, k) => f.add(f.sx(tx, 1) + Math.sin(age * 5 + i) * 2, ty - 4 - age * 14, 0.6 * (1 - k), 0.35 * (1 - k), 0.1 * (1 - k)));
     },
   });
 })(globalThis.Diorama);

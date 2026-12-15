@@ -2,9 +2,11 @@
 // strides the street and violence spreads with the fires; on the right Noah's quiet yard among olive
 // trees, where the ark rises verse by verse: keel and ribs, measured with a cord, planked, and at last
 // pitched dark and finished in a golden dusk.
+// Its own: a city piled up a hill until it fills the frame, against a grove of gopher-wood cypress that
+// falls to stumps as the ark goes up in front of it.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, smooth } = D;
+  const { PAL, h2, vnoise, bayer } = D;
   const WORLD_W = 880;
   const HORIZON = 176;
   const FEET = 240;
@@ -79,31 +81,12 @@
     return at;
   }
 
-  function paintCity(L) {
-    const T = PAL.terra, S = PAL.sand;
-    const blocks = [[0, 40, 36], [36, 30, 48], [62, 44, 30], [104, 24, 58], [126, 40, 40], [164, 34, 52], [196, 46, 34], [240, 26, 62], [264, 38, 44], [300, 30, 32]];
-    for (const [bx, bw, bh] of blocks) {
-      const top = L.h - bh;
-      for (let y = top; y < L.h; y++)
-        for (let x = bx; x < Math.min(L.w, bx + bw); x++) {
-          const n = vnoise(x * 0.3, y * 0.3, bx);
-          let c = x === bx + bw - 1 ? T[3] : (y - top) % 4 === 3 ? T[2] : n > 0.62 ? S[1] : n > 0.3 ? T[1] : T[2];
-          if (y === top) c = PAL.wood[2];
-          if ((y - top) % 12 > 5 && (y - top) % 12 < 10 && (x - bx) % 9 > 3 && (x - bx) % 9 < 7 && y < L.h - 6) c = PAL.ink;
-          L.put(x, y, c);
-        }
-    }
-  }
-  const FIRES = [[40, 192], [118, 182], [178, 188], [252, 178], [290, 196]];
-
-  function paintTent(L) {
-    for (let y = 0; y < L.h; y++) {
-      const half = 3 + (y / L.h) * (L.w / 2 - 3);
-      for (let x = Math.round(L.w / 2 - half); x <= L.w / 2 + half; x++) L.put(x, y, Math.floor(x / 3) % 2 ? PAL.wood[3] : PAL.wood[2]);
-    }
-    for (let y = L.h - 8; y < L.h; y++) for (let x = Math.round(L.w / 2) - 2; x <= L.w / 2 + 2; x++) L.put(x, y, PAL.ink);
-  }
-
+  const FIRES = [[40, 148], [112, 124], [176, 131], [206, 152], [246, 172]];
+  // the land: the city's hill on the left, a dip, then Noah's rise
+  const rise = (x) => 190 - 66 * Math.exp(-(((x - 120) / 150) ** 2)) - 22 * Math.exp(-(((x - 640) / 210) ** 2)) + Math.sin(x / 23) * 1.5;
+  const inTown = (x, y) => x < 322 + vnoise(x / 14, y / 9, 2) * 44 + bayer(x, y) * 14;
+  // the grove: x, feet, size, and the verse each tree is felled at
+  const GROVE = [[452, 204, 1.2, 14], [478, 196, 1.35, 16], [508, 202, 1.1, 14], [536, 192, 1.4, 16], [566, 199, 1.2, 14], [600, 190, 1.45, 22], [634, 198, 1.15, 14], [664, 191, 1.4, 16], [698, 200, 1.2, 14], [730, 193, 1.35, 22], [764, 202, 1.1, 16], [796, 196, 1.3, 99], [826, 203, 1.15, 99], [850, 197, 1.4, 99]];
   D.scene({
     id: 'ark',
     textArea: 'top',
@@ -121,7 +104,7 @@
       '6:11': 'Red dusk over the city: fires on the roofs, and fighting in the street.',
       '6:12': 'A searching light sweeps slowly across the city.',
       '6:13': 'Noah kneels in his field as the light comes close; his sons stand behind him.',
-      '6:14': 'Bright morning. Noah and his sons work timber; the keel and ribs of the ark rise.',
+      '6:14': 'Bright morning. The cypress grove comes down around them; the keel and ribs of the ark rise.',
       '6:15': 'Japheth holds a cord at one end of the frame while Noah walks its whole length.',
       '6:16': 'Boards cover the ribs; a door takes shape in the side, a window under the roof.',
       '6:17': 'Dark clouds gather far off on the horizon. Noah and his sons stop and look up.',
@@ -133,24 +116,23 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'grass', HORIZON - 4, HORIZON, {
-        seed: 17,
-        color(x, wy, d, n) {
-          // trodden dusty ground through the city
-          const city = clamp((340 - x) / 40, 0, 1);
-          if (city > bayer(x, wy)) return n > 0.62 ? PAL.sand[1] : n > 0.38 ? PAL.sand[2] : PAL.terra[2];
-          return null;
-        },
+      const ground = k.layer(WORLD_W + 20, 170);
+      D.paintLand(ground, {
+        top: 100, line: rise, seed: 17,
+        cols: (x, y) => (inTown(x, y) ? [0xe0b88c, 0xcc9c70, 0xb88258, 0xa06a48, 0x84543c] : [0xbcc890, 0x9cb26c, 0x7e9a54, 0x648242, 0x4c6a38, 0x385230]),
+        marks: [['grass', 9, [0xa8bc68, 0x7a9450, 0x40582f], (x, y) => !inTown(x, y) || h2(x, y) < 0.12], ['stone', 0.5, [0xe0d4bc, 0xa89c8c, 0x6a605c]]],
+        over: (x, y, p) => (Math.abs(x - 560 - Math.sin(y / 14) * 14) < 8 + p * 90 && p > 0.3 && vnoise(x / 8, y / 3, 12) > 0.42 ? (bayer(x, y) < 0.5 ? 0xc8a880 : 0xb08e68) : null), // chips and trodden earth of the yard
       });
-      const farHills = k.layer(720, 44); D.paintHills(farHills, true, { phase: 2.2, ripple: 0.042 });
-      const hills = k.layer(760, 40); D.paintHills(hills, false, { phase: 4, ripple: 0.06, height: 24, color: (x, y) => (x < 230 ? (vnoise(x * 0.08, y * 0.2, 9) > 0.55 ? PAL.terra[2] : PAL.terra[3]) : vnoise(x * 0.08, y * 0.2, 5) > 0.55 ? PAL.green[3] : PAL.green[4]) });
-      const city = k.layer(330, 66); paintCity(city);
+      const farHills = k.layer(720, 80); D.paintRange(farHills, { ridge: D.ridge(22, 60, 46, 70, 0.4), cols: [0xb4bcd0, 0x98a4c0, 0x8290b0, 0x6c7ca0], foot: 0xb8c0cc, grain: 22, seed: 22, light: 1 });
+      const town = k.layer(340, 160); D.paintTown(town, { rise: (x) => 88 * Math.exp(-(((x - 130) / 130) ** 2)) + 6, rows: 7, seed: 31, cols: [0xf0cc9c, 0xdca878, 0xbc8258, 0x86543e], haze: 0.3, x1: 318 });
       const ark = ['frame', 'planked', 'pitched'].map((st) => { const L = k.layer(D.ARK.w, D.ARK.h); D.paintArk(L, st); return L; });
-      const tent = k.layer(34, 22); paintTent(tent);
-      const olives = [D.paintTree(k, 'olive', 101, 0.9), D.paintTree(k, 'olive', 102, 0.75)];
+      const tent = D.paintTent(k, { w: 58, h: 32, poles: 2, cols: [0xa8866a, 0x7c6050, 0x54403a], stripe: 0xc8a888 });
+      const cypress = GROVE.map(([, , size], i) => D.paintPlant(k, 'cypress', i + 3, size));
+      const oak = D.paintPlant(k, 'oak', 4, 0.8);
       const clouds = k.layer(900, 60); D.paintClouds(clouds, 71);
-      return { ground, farHills, hills, city, ark, tent, olives, clouds, mem: {} };
+      const heat = k.layer(620, 60); D.paintCloud(heat, 'bars', 8, [0xf8d8a8, 0xd8a888, 0xa88490], 0.45);
+      const fair = k.layer(620, 60); D.paintCloud(fair, 'cumulus', 9, [0xfffaf0, 0xf0e6dc, 0xd0ccd4, 0xaab0c0], 0.5);
+      return { ground, farHills, town, ark, tent, cypress, oak, clouds, heat, fair, mem: {} };
     },
 
     frame(f, s, A) {
@@ -159,42 +141,51 @@
       f.camera(s.track('cam', inCity(c) ? 20 : 390, 3.5));
       f.haze = 0.11;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      D.drawSun(f, sx, sy);
+      f.wash = 0.6;
+      const grey = s.track('veil', n === 6 || n === 7 || n === 17 ? 0.85 : 0, 3);
+      D.shine(f, sx, sy, { veil: grey, r: n < 13 ? 10 : 8 });
+      const fair = s.track('fair', n >= 14 && n < 17 ? 1 : n >= 18 && n < 22 ? 0.6 : 0, 3);
+      if (fair > 0.01) D.drift(f, t, A.fair, 0.12, 1.2, { y: 66, reveal: fair, x: -20 });
+      const bars = s.track('bars', n < 6 || (n > 7 && n < 14) || n === 22 ? 1 : 0, 3);
+      if (bars > 0.01) D.drift(f, t, A.heat, 0.12, -0.6, { y: 88, reveal: bars, x: -30 });
 
       // heavy cloud over the land when God grieves (6:6-7); a storm far off on the horizon (6:17)
       const grief = s.track('grief', n === 6 || n === 7 ? 1 : 0, 3);
-      if (grief > 0.01) f.layer(A.clouds, 0.15, { x: -60 + t * 3, y: 4, reveal: grief, seed: 3 });
+      if (grief > 0.01) D.drift(f, t, A.clouds, 0.15, 3, { x: -60, y: 4, reveal: grief, seed: 3 });
       const storm = s.track('storm', n >= 17 ? 1 : 0, 3);
       if (storm > 0.01) f.layer(A.clouds, 0.25, { x: 260, y: HORIZON - 56, reveal: storm, seed: 4 });
 
-      f.layer(A.farHills, 0.3, { y: HORIZON - 40 });
-      f.layer(A.hills, 0.6, { y: HORIZON - 30 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.city, 1, { x: 0, y: FEET - 62 });
-      f.layer(A.olives[0], 1, { x: 418 - A.olives[0].w / 2, y: FEET - A.olives[0].h + 2 });
-      f.layer(A.olives[1], 1, { x: 850 - A.olives[1].w / 2, y: FEET - A.olives[1].h + 2 });
-      f.layer(A.tent, 1, { x: TENT_X, y: FEET - 20 });
-
+      f.layer(A.farHills, 0.3, { y: 112 });
+      f.layer(A.ground, 1, { y: 100 });
+      f.layer(A.town, 1, { x: 0, y: FEET - 162 });
+      // the grove behind the yard, felled as the work goes on
+      const P = f.at(1);
+      GROVE.forEach(([x, y, , until], i) => {
+        const stands = s.track(`tree${i}`, n >= until ? 0 : 1, 2);
+        if (stands < 1) { P.rect(x - 3, y - 4, 6, 4, PAL.wood[2]); P.ellipse(x, y - 4, 3, 1.2, PAL.wood[0]); }
+        if (stands > 0.01) D.place(f, A.cypress[i], x, y, { reveal: stands });
+      });
+      D.place(f, A.oak, 418, 226);
+      D.place(f, A.tent, TENT_X + 10, FEET - 2);
       // fires on the roofs as violence fills the city
       const fire = s.track('fire', n === 5 ? 0.6 : n === 11 || n === 12 ? 1 : n > 5 && n < 11 ? 0.3 : n > 12 ? 0.5 : 0, 2);
-      const P = f.at(1);
       if (fire > 0.01)
         FIRES.forEach(([x, y], i) => {
           if (i / FIRES.length > fire + 0.1) return;
-          for (let j = 0; j < 6; j++) P.glow(x + Math.sin(j * 2.1 + t * 9 + i) * 2, y - h2(j, Math.floor(t * 12) + i) * 6, j % 2 ? [1, 0.5, 0.15] : [1, 0.8, 0.4], 1);
-          f.light(x, y - 3, 34, 0.5 * fire, 1);
+          D.fire(P, t + i, x, y, 4 + (i % 2) * 2, 13, Math.min(1, fire + 0.2));
+          f.light(x, y - 6, 46, 0.6 * fire, 1);
         });
 
       // the ark, built in stages
       const frame = s.p('6:14', 4), planks = s.p('6:16', 4), pitch = s.p('6:22', 3);
       const ay = FEET - D.ARK.h + 3;
       // stocks it rests on while it is built
-      if (frame > 0) for (let x = ARK_X + 14; x < ARK_X + D.ARK.w - 10; x += 30) P.rect(x, FEET - 2, 6, 3, PAL.wood[3]);
+      if (frame > 0) { P.shadow(ARK_X + D.ARK.w / 2, FEET + 1, 112 * frame, 34); for (let x = ARK_X + 40; x < ARK_X + D.ARK.w - 36; x += 34) P.rect(x, FEET - 1, 8, 4, PAL.wood[3]); }
       if (frame > 0 && pitch < 1) f.layer(A.ark[0], 1, { x: ARK_X, y: ay, grow: frame });
       if (planks > 0 && pitch < 1) f.layer(A.ark[1], 1, { x: ARK_X, y: ay, grow: planks });
       if (pitch > 0) f.layer(A.ark[2], 1, { x: ARK_X, y: ay, reveal: pitch, seed: 5 });
       // timber waiting to be used
-      if (n >= 13 && n < 22) for (let i = 0; i < 4; i++) P.rect(436, FEET - 3 - i * 2, 26 - i * 4, 2, i % 2 ? PAL.wood[1] : PAL.wood[2]);
+      if (n >= 13 && n < 22) for (let i = 0; i < 9; i++) { const r = i < 4 ? 0 : i < 7 ? 1 : 2, lx = 434 + (i - [0, 4, 7][r]) * 9 + r * 4.5, ly = FEET + 15 - r * 7; P.rect(lx - 4, ly - 4, 34, 8, i % 2 ? PAL.wood[2] : PAL.wood[3]); P.rect(lx - 4, ly - 4, 34, 1, PAL.wood[1]); P.ellipse(lx - 4, ly, 3.5, 3.8, PAL.wood[0]); P.ellipse(lx - 4, ly, 1.5, 1.8, PAL.wood[1]); }
       // food stacked at the door (6:21 on)
       const food = n === 21 ? Math.min(6, Math.floor(s.vt / 1.5) + 1) : n > 21 ? 6 : 0;
       for (let i = 0; i < food; i++) P.rect(ARK_X + D.ARK.door[0] + 14 + (i % 3) * 5, FEET - 4 - Math.floor(i / 3) * 4, 4, 4, i % 2 ? PAL.sand[1] : PAL.sand[2]);
@@ -209,11 +200,11 @@
       const birds = s.p('6:20', 3);
       for (let i = 0; i < 4 && birds > 0; i++) {
         const a = t * 0.5 + i * 1.6, r = 30 + (i % 2) * 14;
-        D.bird(f.at(1, { reveal: birds }), Math.round(ARK_X + 140 + Math.cos(a) * r * 1.6 + (i % 2) * 4), Math.round(150 + Math.sin(a) * r * 0.4), { frame: t * 6 + i, color: i < 2 ? 0x4e3c30 : PAL.cream });
+        D.bird(f.at(1, { reveal: birds }), Math.round(ARK_X + 140 + Math.cos(a) * r * 1.6 + (i % 2) * 4), Math.round(118 + Math.sin(a) * r * 0.4), { frame: t * 6 + i, color: i < 2 ? 0x4e3c30 : PAL.cream });
       }
 
       // the people
-      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: (k) => (k === 'giant' ? { pace: 30, max: 7 } : k === 'noah' && n === 15 ? { pace: 30, max: 6 } : {}) });
+      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => FEET + (x < 330 ? 6 : 3), spread: n === 15 ? 0 : 14, walk: (k) => (k === 'giant' ? { pace: 30, max: 7 } : k === 'noah' && n === 15 ? { pace: 30, max: 6 } : {}) });
       // the measuring cord (6:15)
       if (n === 15 && at.noah && at.japheth) P.line(at.japheth.x + 6, FEET - 14, at.noah.x - 6, FEET - 14, PAL.cream, 1);
 
@@ -233,13 +224,7 @@
           const a = t * 0.6 + i * 0.7, r = 8 + (i % 5) * 6;
           if (Math.sin(t * 2 + i) > 0) f.add(vx + Math.cos(a) * r, FEET - 32 + Math.sin(a * 1.3) * r * 0.7, 0.5 * A.voice, 0.44 * A.voice, 0.22 * A.voice);
         }
-        // grace: a shaft of warm light on Noah (6:8)
-        const shaft = s.track('shaft', n === 8 ? 1 : 0, 2);
-        if (shaft > 0.01)
-          for (let y = 0; y < FEET - 4; y++) {
-            const half = 7 + y * 0.04;
-            for (let x = Math.round(vx - half); x <= vx + half; x++) if ((1 - Math.abs(x - vx) / half) * shaft * 0.8 > bayer(x, y)) f.blend(x, y, PAL.honey[0], 0.26);
-          }
+        D.shaft(f, t, vx, FEET - 2, s.track('shaft', n === 8 ? 1 : 0, 2), { spread: 22, lean: 60 });
       }
       // God looks upon the earth (6:12): a wide pale light sweeping across the city
       const look = s.track('look', n === 12 ? 1 : 0, 2);

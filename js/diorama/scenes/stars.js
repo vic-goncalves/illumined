@@ -5,12 +5,15 @@
 // himself old and at peace, and the return. In the dark a smoking furnace and a burning lamp pass
 // between the pieces; and at dawn the towns of the land light up along the horizon, one people after
 // another.
+// Its own: the sky is the subject. The earth is only a dark hill along the bottom of the frame with a man
+// on its crest; everything else is the river of stars, then nothing at all, then fire.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth } = D;
+  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
   const WORLD_W = 900;
-  const HORIZON = 214;
-  const FEET = 248;
+  const HORIZON = 224;
+  const crest = (x) => 250 - 26 * Math.exp(-(((x - 340) / 190) ** 2)) + Math.sin(x / 29) * 1.5; // the hill's outline
+  const FEET = 240;
   const TENT = 220, ROWS = 360; // the two rows of the offering run from ROWS rightward
 
   const SKIES = {
@@ -42,6 +45,17 @@
     return at;
   }
 
+  // the towns of the peoples along the horizon at dawn (15:19-21), one after another
+  const skyline = D.ridge(102, 30, 24, 90, 0.4);
+  function townsOnTheHorizon(f, s, A, n) {
+    const lit = n >= 19 ? (n - 18) * 3 + Math.min(3, Math.floor(s.vt / 1.4)) : 0, T = f.at(0.25);
+    for (let i = 0; i < Math.min(lit, 10); i++) {
+      const x = 44 + i * 46, y = Math.round(206 + skyline(x + 60)) - 13;
+      f.layer(A.towns[i % 3], 0.25, { x, y });
+      for (let j = 0; j < 4; j++) T.glow(x + 5 + j * 8, y + 8 + (j % 2) * 3, [1, 0.75, 0.4], 1);
+    }
+  }
+
   D.scene({
     id: 'stars',
     textArea: 'top',
@@ -70,21 +84,26 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'grass', HORIZON - 4, HORIZON, { seed: 101 });
-      const far = k.layer(1100, 22); D.paintHills(far, true, { phase: 0.4, ripple: 0.03 });
-      const tent = k.layer(34, 22);
-      for (let y = 0; y < 22; y++) { const half = 3 + (y / 22) * 14; for (let x = Math.round(17 - half); x <= 17 + half; x++) tent.put(x, y, Math.floor(x / 3) % 2 ? PAL.wood[3] : PAL.wood[4]); }
-      for (let y = 14; y < 22; y++) for (let x = 15; x <= 19; x++) tent.put(x, y, 0x140c0c);
-      const oak = D.paintTree(k, 'olive', 241, 1.1, [0x9aa86a, 0x768a52, 0x566c40, 0x3a4c30]);
+      const ground = k.layer(WORLD_W, 60);
+      D.paintLand(ground, { top: 210, line: (x) => crest(x) - 6, seed: 101, cols: [0xb0b880, 0x909c60, 0x707e48, 0x566438], marks: [['grass', 26, [0xb8c078, 0x7c8c4c, 0x465434]], ['stone', 2, [0xd8d0bc, 0xa09888, 0x68625c]]] });
+      const far = k.layer(700, 40); D.paintRange(far, { ridge: skyline, cols: [0x8c98b4, 0x7484a4, 0x607094, 0x4c5c80], foot: 0x8898b0, grain: 26, seed: 102 });
+      const tent = D.paintTent(k, { w: 78, h: 38, poles: 3, cols: [0x9c7a66, 0x6c5246, 0x443430], stripe: 0xc09468, open: [0.34, 0.7] });
+      const oak = D.paintPlant(k, 'oak', 241, 1.05);
+      // the Milky Way: a long cloud of light across the whole sky, knotted and split by dark lanes
+      const milky = [];
+      for (let y = 0; y < 216; y++) for (let x = 0; x < 480; x++) {
+        const along = x * 0.94 - y * 0.34, across = (y - 176 + x * 0.36 + Math.sin(x / 70) * 8) / 34, body = Math.exp(-across * across);
+        const v = body * (0.35 + vnoise(along / 46, across * 3, 7) * 0.8) - 0.42 * Math.exp(-(((across - 0.12 - vnoise(along / 30, 1, 8) * 0.4) / 0.22) ** 2)) * vnoise(along / 22, across * 4, 9) * 1.5;
+        if (v * 0.95 > 0.12 + bayer(x, y) * 0.8) milky.push([x, y, vnoise(along / 34, across, 11) > 0.56 ? [0.86, 0.72, 0.82] : [0.66, 0.76, 0.96], Math.min(0.42, v * 0.4)]);
+      }
       // the whole host of stars: a few at first, then past counting (15:5), with a band of the Milky Way
       const all = [];
       for (let i = 0; i < 1400; i++) {
         const x = h2(i, 1) * 640, band = h2(i, 4) < 0.45, y = band ? 30 + x * 0.18 + (h2(i, 2) - 0.5) * 50 : h2(i, 2) * 200;
         all.push({ x: Math.floor(x), y: Math.floor(y), b: 0.12 + Math.pow(h2(i, 3), 2.5) * 0.88 });
       }
-      const towns = [0, 1, 2].map((i) => { const L = k.layer(18, 8); for (let x = 0; x < 18; x++) for (let y = 0; y < 8; y++) if (!(y < 3 && x % 5 > 2)) L.put(x, y, x === 17 ? PAL.terra[3] : PAL.sand[1]); return L; });
-      return { ground, far, tent, oak, stars: all, towns, mem: {} };
+      const towns = [0, 1, 2].map((i) => { const L = k.layer(40, 16); for (let b = 0; b < 12; b++) { const x = 2 + b * 3 - (b % 2), h = 5 + h2(b, i) * 5 * Math.sin((b / 11) * Math.PI) + 2; for (let y = 0; y < h; y++) for (let d = 0; d < 5; d++) L.put(x + d, 15 - y, y > h - 1 ? 0xecd0b0 : d > 2 ? 0x8c6c68 : y === 3 && d === 1 ? 0x50404c : 0xc09c84); } return L; });
+      return { ground, far, tent, oak, milky, stars: all, towns, mem: {} };
     },
 
     frame(f, s, A) {
@@ -93,18 +112,22 @@
       f.camera(s.track('cam', CAM(n), 5));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (night < 0.4) D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      if (night < 0.4) D.shine(f, sx, sy, { r: n === 12 ? 13 : 8 }); else D.overcast(f);
       // stars: a few, then the countless host (15:5-8), hidden in the great darkness (15:12-17)
       const host = s.track('host', n >= 5 && n <= 8 ? 1 : 0, 3), seen = Math.round(220 + host * 1180);
+      const glory = night * s.track('glory', n >= 5 && n <= 8 ? 1 : n === 1 ? 0.35 : n < 5 ? 0.25 : 0, 4);
+      if (glory > 0.02) for (const [x, y, c, a] of A.milky) f.blendSky(x, y, c, Math.min(0.8, a * glory * 2.6));
       D.drawStars(f, t, A.stars.slice(0, seen), night * (n >= 12 && n <= 17 ? 0.15 : 1) * (1 + host * 0.4));
 
-      f.layer(A.far, 0.25, { x: -40, y: HORIZON - 18 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.oak, 1, { x: TENT - 70 - A.oak.w / 2, y: FEET - A.oak.h + 2 });
-      f.layer(A.tent, 1, { x: TENT, y: FEET - 21 });
+      townsOnTheHorizon(f, s, A, n);
+      f.layer(A.far, 0.25, { x: -40, y: 206 });
+      f.layer(A.ground, 1, { y: 210 });
+      D.place(f, A.oak, TENT - 110, 250);
+      D.place(f, A.tent, TENT - 12, 244);
       const P = f.at(1);
       // the lamp in the tent at night
-      if (n >= 2 && n <= 4) { for (let y = FEET - 7; y < FEET + 1; y++) for (let x = TENT + 15; x <= TENT + 19; x++) P.glow(x, y, [1, 0.62, 0.28], 0.6 + 0.1 * Math.sin(t * 5)); f.light(TENT + 17, FEET - 4, 30, 0.5, 1); }
+      if (n >= 2 && n <= 4) { for (let y = 225; y < 243; y++) for (let x = TENT - 24; x <= TENT + 2; x++) if (bayer(x, y) < 1.1 - Math.abs(x - TENT + 11) / 20) P.glow(x, y, [1, 0.62, 0.28], 0.55 + 0.1 * Math.sin(t * 5)); f.light(TENT - 8, 238, 70, 0.6, 1); }
 
       // the animals brought (15:9), then the two rows of the offering (15:10 on), draped and still
       if (n === 9) [['ox', 0], ['sheep', 18], ['sheep', 34]].forEach(([kind, dx]) => D.creature(P, kind, ROWS + 20 + dx, FEET + 4, { dir: -1 }));
@@ -112,8 +135,8 @@
       const laid = s.p('15:10', 3);
       if (laid > 0) {
         const L = f.at(1, { reveal: laid });
-        for (let i = 0; i < 3; i++) for (const row of [0, 1]) L.ellipse(ROWS + 26 + i * 30, FEET - 1 + row * 10, 7, 3, (x, y) => ((x + y) % 4 ? 0x5a3a34 : 0x4a2e2a));
-        L.put(ROWS + 120, FEET - 2, PAL.cream); L.put(ROWS + 121, FEET - 2, PAL.cream); L.put(ROWS + 120, FEET + 8, PAL.cream); L.put(ROWS + 121, FEET + 8, PAL.cream);
+        for (let i = 0; i < 3; i++) for (const row of [0, 1]) L.ellipse(ROWS + 26 + i * 30, FEET + 1 + row * 14, 9 - i, 3.6, (x, y) => [[0xb0714a, 0x8c5238, 0x663a2c], [0x8a7c74, 0x685a58, 0x483c40], [0xf0e4d0, 0xd4c4b0, 0xa49088]][i][y < FEET + row * 14 ? 0 : y < FEET + 3 + row * 14 ? 1 : 2]);
+        L.put(ROWS + 120, FEET - 2, PAL.cream); L.put(ROWS + 121, FEET - 2, PAL.cream); L.put(ROWS + 120, FEET + 12, PAL.cream); L.put(ROWS + 121, FEET + 12, PAL.cream);
       }
       // birds of prey coming down (15:11)
       if (n === 11) for (let i = 0; i < 4; i++) {
@@ -123,32 +146,27 @@
       // the smoking furnace and the burning lamp passing between the rows (15:17)
       if (n === 17) {
         const k = clamp(s.vt / 7, 0, 1), fx = Math.round(lerp(ROWS - 10, ROWS + 140, k)), lx = fx - 22;
-        P.ellipse(fx, FEET + 2, 5, 4, 0x2a2420); for (let i = 0; i < 8; i++) P.glow(fx + Math.sin(i * 2 + t * 8) * 2, FEET - 3 - h2(i, Math.floor(t * 10)) * 6, [1, 0.5, 0.15], 1);
-        P.glow(lx, FEET - 1, [1, 0.85, 0.5], 1); P.glow(lx, FEET - 2, [1, 0.95, 0.7], 1); P.glow(lx, FEET - 3, [1, 0.7, 0.3], 0.8);
-        f.light(fx, FEET - 6, 50, 0.9, 1); f.light(lx, FEET - 3, 30, 0.7, 1);
+        P.poly([[fx - 9, FEET + 9], [fx - 6, FEET - 8], [fx + 6, FEET - 8], [fx + 9, FEET + 9]], (x, y) => (x < fx - 3 ? 0x8a5a48 : x < fx + 4 ? 0x5c3c34 : 0x3a2828));
+        P.rect(fx - 7, FEET - 9, 15, 2, 0xa87058); D.fire(P, t, fx, FEET - 9, 6, 20, 1); D.fire(P, t + 4, fx, FEET + 7, 3, 7, 1);
+        P.rect(lx, FEET + 2, 2, 8, PAL.wood[1]); D.fire(P, t + 9, lx, FEET + 2, 2, 11, 1);
+        f.light(fx, FEET - 10, 120, 1, 1); f.light(lx, FEET - 3, 60, 0.8, 1);
         A.furnace = fx;
       } else A.furnace = null;
-      // the towns of the peoples along the horizon at dawn (15:19-21)
-      const lit = n >= 19 ? (n - 18) * 3 + Math.min(3, Math.floor(s.vt / 1.4)) : 0;
-      for (let i = 0; i < Math.min(lit, 10); i++) {
-        const x = 300 + i * 52, L = A.towns[i % 3];
-        f.layer(L, 0.6, { x, y: HORIZON - 8 });
-        f.at(0.6).glow(x + 8, HORIZON - 3, [1, 0.75, 0.4], 0.9);
-      }
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => crest(x) + 8 });
       // the visions in the great darkness (15:13-16): figures half-seen in the dark sky, held still
       const vis = s.track('vision', n >= 13 && n <= 16 ? 1 : 0, 2);
       if (vis > 0.01) {
-        const V = f.at(0.04, { sky: true, reveal: vis * 0.55 });
+        const W = f.at(0.04, { sky: true, reveal: vis * 0.75 }), big = (x) => D.scaled(W, x, 190, 2); // close, and twice life size
+        for (let y = 100; y < 206; y++) for (let x = 0; x < 480; x++) if (vnoise(x / 60 + t * 0.1, y / 16, 12) * Math.sin(((y - 100) / 106) * Math.PI) * vis > 0.3 + bayer(x, y) * 0.6) f.blendSky(x, y, n === 13 ? [0.34, 0.2, 0.16] : [0.36, 0.3, 0.2], 0.4);
         const looks = ['son', 'daughter', 'son2', 'daughter2', 'nahor', 'milcah', 'lot', 'sarai', 'haran'];
-        if (n === 13) looks.forEach((who, i) => D.person(V, 70 + i * 40, 160, { figure: 'vision', who, dir: 1, pose: 'work', frame: i, hold: 'sack' }));
-        if (n === 14) looks.forEach((who, i) => D.person(V, 90 + i * 38, 130 + i * 3, { figure: 'vision', who, dir: 1, pose: 'walk', frame: i, hold: 'sack', hand: [4, -13] }));
-        if (n === 15) D.person(V, 220, 160, { figure: 'vision', who: 'abram', pose: 'lie', dir: 1, old: true, blink: true });
-        if (n === 16) ['abram', 'son', 'daughter', 'son2'].forEach((who, i) => D.person(V, 180 + i * 18, 160, { figure: 'vision', who, dir: 1, pose: 'walk', frame: i * 2 }));
+        if (n === 13) looks.forEach((who, i) => D.person(big(44 + i * 49), 44 + i * 49, 190, { figure: 'vision', who, dir: 1, pose: 'work', frame: i, hold: 'sack' }));
+        if (n === 14) looks.forEach((who, i) => D.person(big(44 + i * 49), 44 + i * 49, 186 + i, { figure: 'vision', who, dir: 1, pose: 'walk', frame: i, hold: 'sack', hand: [4, -13] }));
+        if (n === 15) D.person(big(230), 230, 180, { figure: 'vision', who: 'abram', pose: 'lie', dir: 1, old: true, blink: true });
+        if (n === 16) ['abram', 'son', 'daughter', 'son2'].forEach((who, i) => D.person(big(170 + i * 42), 170 + i * 42, 190, { figure: 'vision', who, dir: 1, pose: 'walk', frame: i * 2 }));
       }
       // a faint glow on the sleeper while the visions come (15:12-17)
-      if (n >= 13 && n <= 17) f.light(ROWS - 30, FEET - 4, 26, 0.35, 1);
+      if (n >= 13 && n <= 17) f.light(ROWS - 30, FEET - 8, 34, 0.7, 1);
       // the presence
       const voice = s.track('voice', [1, 4, 5, 6, 7, 8, 18].includes(n) ? 1 : n === 6 ? 1.2 : 0, 2);
       if (voice > 0.01) f.light((A.mem.abram ?? TENT) + 14, FEET - 30, 70, voice * 0.6, 1);
@@ -158,7 +176,7 @@
     post(f, s, A) {
       const t = s.now, n = A.n;
       // smoke from the furnace
-      if (A.furnace !== null) D.particles(t, 0.08, 3, (i, age, k) => f.puff(f.sx(A.furnace, 1) + Math.sin(age * 2 + i) * 2, FEET - 8 - age * 14, 2 + k * 5, 0.4 * (1 - k), 0x3a3430));
+      if (A.furnace !== null) D.particles(t, 0.08, 3, (i, age, k) => f.puff(f.sx(A.furnace, 1) + Math.sin(age * 2 + i) * 2, FEET - 24 - age * 16, 3 + k * 9, 0.5 * (1 - k), 0x3a3430));
     },
   });
 })(globalThis.Diorama);

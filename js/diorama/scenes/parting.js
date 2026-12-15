@@ -4,14 +4,16 @@
 // the crowded hill; Lot looks out over the plain, chooses it, and goes down toward Sodom, whose smoke
 // rises at dusk. At dawn Abram turns to the four quarters of the land, the dust of it glittering about
 // him, and walks it; at evening he settles by the oaks of Mamre.
+// Its own: looked down on. The verse sits over a high pale horizon; below it the whole Jordan valley lies
+// spread like a carpet, its river looping through fields, and the people stand on the brink of it.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth } = D;
+  const { PAL, h2, vnoise, bayer, clamp } = D;
   const WORLD_W = 1240;
-  const HORIZON = 150; // the far edge of the plain, seen from above
+  const HORIZON = 118; // the far edge of the plain, seen from above
   const FEET = 238;
   const EDGE = 840; // where the hilltop falls away to the plain
-  const BETHEL = 640, MAMRE = 170, SODOM = 1120;
+  const BETHEL = 640, MAMRE = 170;
   const hillTop = (x) => (x < EDGE ? FEET : FEET + (x - EDGE) * 1.4);
 
   const SKIES = {
@@ -63,42 +65,34 @@
 
   // The land below the hilltop, all the way across: Canaan's hills receding on the left, ridge behind
   // ridge, turning into the green plain of Jordan on the right (from x 560), with its river and cities.
-  const PLAIN_AT = 560;
+  const PLAIN = 0.4; // how far off it is; CITIES are in its own columns
+  const CITIES = [[478, 20, 44], [560, 13, 34], [622, 24, 52], [700, 16, 40], [752, 30, 48]], SODOM_X = 622;
+  const jordan = (y) => 520 + Math.sin(Math.log(y + 5) * 5.2) * (34 + y * 0.75) + y * 0.4;
   function paintPlain(L) {
-    for (let x = 0; x < L.w; x++)
-      for (let y = 0; y < L.h; y++) {
-        const plain = clamp((x - PLAIN_AT + 60) / 120, 0, 1), n = vnoise(x * 0.06, y * 0.15, 201) * 0.7 + vnoise(x * 0.2, y * 0.4, 202) * 0.3 + (bayer(x, y) - 0.5) * 0.06;
-        let c;
-        if (plain > bayer(x, y) * 0.9 + 0.05) {
-          const river = Math.abs(y - (L.h * 0.55 + Math.sin(x * 0.02) * 8 + Math.sin(x * 0.07) * 3)) < 1.6 + y * 0.02;
-          c = river ? (y < L.h * 0.5 ? PAL.blue[1] : PAL.blue[2]) : n > 0.62 ? PAL.green[1] : n > 0.45 ? PAL.green[2] : n > 0.3 ? PAL.green[3] : PAL.green[4];
-          if (!river && y < 6) c = n > 0.5 ? PAL.green[2] : PAL.blue[1];
-        } else {
-          // ridges: each band of hills a little darker and nearer than the one behind it
-          const ridge = Math.floor((y + Math.sin(x * 0.03 + Math.floor(y / 14)) * 5) / 14), top = (y + Math.sin(x * 0.03 + ridge) * 5) % 14 < 2;
-          c = top ? PAL.green[2] : n > 0.6 ? (ridge % 2 ? PAL.green[3] : PAL.stone[2]) : ridge % 2 ? PAL.green[4] : PAL.green[3];
-          if (y < 4) c = PAL.blue[1];
-        }
-        L.put(x, y, c);
-      }
-    for (const [cx, w] of [[150, 22], [290, 18], [380, 26], [470, 16]])
-      for (let y = 0; y < 8; y++) for (let i = 0; i < w; i++) L.put(PLAIN_AT + cx + i, 18 - y, i % 6 === 5 ? PAL.terra[3] : y === 7 ? PAL.wood[2] : PAL.sand[1]);
+    const G = [0xc4d4c0, 0xb0c89c, 0x98b878, 0x7ea45c, 0x64904a, 0x4e7c40], F = [0xd8cc84, 0xb8b864, 0x8cac54, 0x749850, 0xa89c5c];
+    D.paintLand(L, {
+      line: 0, bottom: L.h, seed: 201, cols: G, swell: 0.7,
+      over: (x, y) => {
+        if (y > 9 && y < 17 && x > 690) return (x + y * 7) % 13 < 3 ? 0xf0f4f0 : 0x9cc0d0; // the salt sea, far south
+        const d = Math.abs(x - jordan(y)), w = 1.2 + y * 0.075;
+        if (d < w) return (x * 3 + y * 7) % 16 < 4 ? 0xf0f4e8 : d > w * 0.65 ? 0x6ca4bc : 0x94c8d8;
+        if (d < w * 2.6 + 2) return vnoise(x / (2 + y * 0.04), y / 2, 5) > 0.45 ? 0x4c7a40 : 0x64944a; // the thickets along it
+        // watered fields, each its own colour, foreshortened with distance
+        const row = Math.floor(Math.log(y + 6) * 7), depth = y + 6, col = Math.floor((x + row * 31) / (9 + depth * 0.42));
+        const kind = h2(col, row); if (kind < 0.45 || x < 250) return null;
+        const c = F[Math.floor(h2(row, col) * 5)];
+        return (x + row * 31) % Math.floor(9 + depth * 0.42) < 1 ? 0x58884a : y % 3 === 0 && y > 20 && bayer(x, y) < 0.5 ? 0x84a050 : y < 12 ? null : c;
+      },
+    });
+    for (let i = 0; i < 260; i++) { const x = 240 + h2(i, 1) * (L.w - 240), y = 12 + h2(i, 2) ** 1.3 * (L.h - 14), r = 1 + y * 0.028; if (Math.abs(x - jordan(y)) > 8 + y * 0.1) L.ellipse(x, y, r * 1.4, r, (px, py) => (py < y && px < x + 1 ? 0x7ca44c : 0x3e6638)); }
+    CITIES.forEach(([x, y, w], i) => {
+      for (let r = 2; r >= 0; r--) for (let b = 0; b < w - r * 8; b += 5 + (b % 3)) { const h = 4 + h2(b, i + r) * 5, bx = x - w / 2 + r * 4 + b; for (let j = 0; j < h; j++) for (let dx = 0; dx < 6; dx++) L.put(bx + dx, y - r * 4 - j, dx > 3 ? 0xa87c60 : j > h - 2 ? 0xfcecd0 : j === 2 && dx === 1 ? 0x5c4440 : 0xe0bc90); }
+      for (let dx = -w / 2 - 2; dx < w / 2 + 3; dx++) for (let j = 0; j < 4; j++) L.put(x + dx, y + j, j === 0 ? 0xf8e4c0 : Math.abs(dx) < 2 ? 0x3c2a28 : dx % 5 === 0 ? 0x9c7458 : 0xc89c74);
+    });
   }
-  function paintHill(L) {
-    for (let x = 0; x < L.w; x++) {
-      const top = Math.round(hillTop(x) - (FEET - 12));
-      for (let y = Math.max(0, top); y < L.h; y++) {
-        const n = vnoise(x * 0.12, y * 0.3, 211) * 0.7 + (bayer(x, y) - 0.5) * 0.08, d = y - top;
-        const rock = x > EDGE - 40 && n > 0.45;
-        L.put(x, y, d < 2 ? (rock ? PAL.stone[1] : PAL.green[1]) : rock ? (n > 0.6 ? PAL.stone[2] : PAL.stone[3]) : n > 0.6 ? PAL.green[2] : n > 0.35 ? PAL.green[3] : PAL.green[4]);
-      }
-    }
-  }
-  function paintTent(L) {
-    for (let y = 0; y < L.h; y++) { const half = 3 + (y / L.h) * (L.w / 2 - 3); for (let x = Math.round(L.w / 2 - half); x <= L.w / 2 + half; x++) L.put(x, y, Math.floor(x / 3) % 2 ? PAL.wood[3] : PAL.wood[4]); }
-    for (let y = L.h - 7; y < L.h; y++) for (let x = Math.round(L.w / 2) - 2; x <= L.w / 2 + 2; x++) L.put(x, y, PAL.ink);
-  }
-
+  // the brink: worn limestone turf, then rock dropping out of sight
+  const brink = (x) => hillTop(x) - 26 + Math.sin(x / 41) * 4 + Math.sin(x / 13) * 1.5 + (x > EDGE ? -(x - EDGE) * 0.5 : 0);
+  const CHALK = [0xf0e4cc, 0xd4c4a8, 0xac9c88, 0x80746c, 0x5c5456];
   D.scene({
     id: 'parting',
     textArea: 'top',
@@ -124,14 +118,22 @@
     },
 
     setup(k) {
-      const plain = k.layer(1300, 140); paintPlain(plain);
-      const far = k.layer(1400, 26); D.paintHills(far, true, { phase: 1.2, ripple: 0.02 });
-      const hill = k.layer(WORLD_W, 100); paintHill(hill);
-      const tents = [0, 1, 2].map(() => { const L = k.layer(30, 20); paintTent(L); return L; });
+      const plain = k.layer(960, 160); paintPlain(plain);
+      const moab = k.layer(720, 60); D.paintRange(moab, { ridge: (x) => D.ridge(204, 38, 26, 110, 0.35)(x), cols: [0xd0c4cc, 0xb4acc4, 0x9c98b8, 0x8488ac], foot: 0xd0ccd0, strata: 9, grain: 24, seed: 204 });
+      // Canaan's own hills, shouldering in from the west and stepping down to the plain
+      const judah = [0, 1].map((i) => { const L = k.layer(900, 150); D.paintRange(L, { ridge: (x) => D.ridge(205 + i, 60 + i * 38, 46, 80, 0.4)(x) + Math.max(0, x - (300 + i * 130)) * (0.5 + i * 0.1), cols: [[0xbcc8a8, 0xa0b090, 0x849878, 0x6c8268], [0xb8c48c, 0x98a870, 0x788c58, 0x5c7048]][i], grain: 30, strata: 12, seed: 205 + i }); return L; });
+      const hill = k.layer(WORLD_W, 110);
+      D.paintLand(hill, {
+        top: 190, line: brink, seed: 211, cols: [0xd8d09c, 0xbcb878, 0x9ca25c, 0x7e8a4a, 0x62723e],
+        marks: [['grass', 9, [0xccd088, 0x98a458, 0x546838], (x) => x < EDGE - 10], ['stone', 1.2, CHALK.slice(0, 3)], ['grass', 0.8, [0xe86c54, 0xb84840, 0x5c7840], (x) => x < EDGE]],
+        over: (x, y) => { const edge = x - EDGE + 24 + (vnoise(x / 12, y / 8, 12) - 0.5) * 60; if (edge < 0 && vnoise(x / 17, y / 6, 13) < 0.76) return null; const d = y - brink(x); return CHALK[clamp(Math.floor(d / 13 + vnoise(x / 5, y / 4, 14) * 2 + (Math.floor(d) % 8 < 1 ? 1 : 0) + bayer(x, y) * 0.7), 0, 4)]; },
+      });
+      const tents = [[0x8c6c5c, 0x60483f, 0x3e2e2c], [0xa05848, 0x783e38, 0x4e2a2a], [0x8c6c5c, 0x60483f, 0x3e2e2c]].map((cols, i) => D.paintTent(k, { w: 62, h: 33, poles: 2 + (i & 1), cols, stripe: i === 1 ? 0xe0b070 : 0xb88c60 }));
       const altar = k.layer(16, 11);
       for (const [x, y, rx, ry] of [[8, 8, 7, 3], [7, 5, 5, 2], [8, 2, 3.5, 2]]) altar.ellipse(x, y, rx, ry, (px, py) => (vnoise(px * 0.6, py * 0.6, 7) > 0.55 ? PAL.stone[1] : PAL.stone[2]));
-      const oaks = [D.paintTree(k, 'olive', 221, 1.2, [0x9aa86a, 0x768a52, 0x566c40, 0x3a4c30]), D.paintTree(k, 'olive', 222, 1.0, [0x9aa86a, 0x768a52, 0x566c40, 0x3a4c30])];
-      return { plain, far, hill, tents, altar, oaks, mem: {} };
+      const oaks = [D.paintPlant(k, 'oak', 221, 1.2), D.paintPlant(k, 'oak', 222, 0.95)];
+      const cloud = k.layer(800, 50); D.paintCloud(cloud, 'bars', 223, [0xfff8e8, 0xf0dcc8, 0xd0c0c4], 0.5);
+      return { plain, moab, judah, cloud, hill, tents, altar, oaks, mem: {} };
     },
 
     frame(f, s, A) {
@@ -140,26 +142,30 @@
       f.camera(s.track('cam', CAM(n), 5));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      D.shine(f, sx, Math.min(sy, 100), { veil: s.track('veil', n >= 5 && n <= 9 ? 0.5 : 0, 2) });
+      D.drift(f, t, A.cloud, 0.08, 1, { x: -20, y: 62 });
 
-      f.layer(A.far, 0.25, { x: -100, y: HORIZON - 22 });
+      f.layer(A.moab, 0.2, { x: -40, y: HORIZON - 42 });
       // the plain below, glowing as Lot looks at it (13:10)
       const lure = s.track('lure', n === 10 ? 1 : 0, 2);
-      f.layer(A.plain, 0.55, { x: 0, y: HORIZON, tint: lure > 0.01 ? [1 + lure * 0.12, 1 + lure * 0.1, 1 - lure * 0.15] : null });
-      f.layer(A.hill, 1, { y: FEET - 12 });
+      f.layer(A.plain, PLAIN, { x: 0, y: HORIZON, tint: lure > 0.01 ? [1 + lure * 0.12, 1 + lure * 0.04, 1 - lure * 0.06] : null });
+      f.layer(A.judah[0], 0.5, { y: 70 });
+      f.layer(A.judah[1], 0.7, { y: 92 });
+      f.layer(A.hill, 1, { y: 190 });
       const P = f.at(1);
       // Mamre (13:18), Bethel's tent and altar
-      f.layer(A.oaks[0], 1, { x: MAMRE - 30 - A.oaks[0].w / 2, y: FEET - A.oaks[0].h + 2 });
-      f.layer(A.oaks[1], 1, { x: MAMRE + 90 - A.oaks[1].w / 2, y: FEET - A.oaks[1].h + 2 });
+      D.place(f, A.oaks[0], MAMRE - 40, 222);
+      D.place(f, A.oaks[1], MAMRE + 130, 226);
       const mamre = s.p('13:18', 3);
-      if (mamre > 0) { f.layer(A.tents[2], 1, { x: MAMRE - 10, y: FEET - 19, reveal: mamre, seed: 4 }); f.layer(A.altar, 1, { x: MAMRE + 58, y: FEET - 10, grow: mamre }); }
-      f.layer(A.tents[0], 1, { x: BETHEL - 70, y: FEET - 19 });
+      if (mamre > 0) { D.place(f, A.tents[2], MAMRE + 4, 229, { reveal: mamre, seed: 4 }); f.layer(A.altar, 1, { x: MAMRE + 58, y: FEET - 10, grow: mamre }); }
+      D.place(f, A.tents[0], BETHEL - 68, 228);
       f.layer(A.altar, 1, { x: BETHEL + 40, y: FEET - 10 });
       // Lot's tents beside Abram's (13:5-10), and later far below near Sodom (13:12 on)
       const lotHere = s.track('lotHere', n >= 5 && n <= 10 ? 1 : 0, 2);
-      if (lotHere > 0.01) f.layer(A.tents[1], 1, { x: BETHEL + 100, y: FEET - 19, reveal: lotHere, seed: 2 });
+      if (lotHere > 0.01) D.place(f, A.tents[1], BETHEL + 128, 226, { reveal: lotHere, seed: 2 });
       const lotBelow = s.p('13:12', 3);
-      if (lotBelow > 0) { const FP = f.at(0.55, { reveal: lotBelow }); for (let y = 0; y < 6; y++) for (let x = -y; x <= y; x++) FP.put(560 + 300 + x, HORIZON + 12 + y, PAL.wood[3]); }
+      if (lotBelow > 0) { const FP = f.at(PLAIN, { reveal: lotBelow }); for (const [dx, dy] of [[-50, 12], [-40, 15], [-60, 17]]) for (let y = 0; y < 6; y++) for (let x = -5; x <= 5; x++) FP.put(SODOM_X + dx + x, HORIZON + 14 + dy + y, y > 2 && Math.abs(x) < 4 ? 0x3c2424 : y === 0 ? 0xc87c5c : 0x8c4c40); }
 
       // the flocks: Abram's, and Lot's crowding beside them (13:5-9); camels with Abram's wealth
       const crowd = n >= 5 && n <= 9 ? 2 : 1;
@@ -174,7 +180,7 @@
         if (n === 2) for (let j = 0; j < 3; j++) P.glow(x + 3 + j * 2, FEET - 8, j % 2 ? [0.9, 0.9, 0.95] : [1, 0.85, 0.4], 0.6 + 0.4 * Math.sin(t * 4 + j + i));
       }
 
-      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => Math.min(FEET, hillTop(x)), walk: () => (n === 17 ? { pace: 30, max: 6 } : {}) });
+      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => Math.max(FEET, hillTop(x)) - 2, spread: 12, walk: () => (n === 17 ? { pace: 30, max: 6 } : {}) });
       A.abramX = at.abram?.x;
 
       // the presence at the altar (13:4) and in the promise (13:14-17)
@@ -191,9 +197,9 @@
       // Sodom's smoke (13:13)
       const smoke = s.track('sodom', n === 13 ? 1 : n > 13 ? 0.3 : 0, 2);
       if (smoke > 0.01) {
-        const sx = f.sx(560 + 380 + 12, 0.55);
-        D.particles(t, 0.12, 6, (i, age, k) => f.puff(sx + age * 4 + Math.sin(age + i) * 2, HORIZON + 8 - age * 8, 2 + k * 6, 0.4 * (1 - k) * smoke, 0x2a2024));
-        for (let i = 0; i < 6; i++) f.add(sx + (h2(i, 3) - 0.5) * 14, HORIZON + 10, 0.4 * smoke, 0.12 * smoke, 0.05 * smoke);
+        const sx = f.sx(SODOM_X, PLAIN);
+        D.particles(t, 0.12, 6, (i, age, k) => f.puff(sx + age * 4 + Math.sin(age + i) * 2, HORIZON + 16 - age * 10, 2 + k * 9, 0.4 * (1 - k) * smoke, 0x2a2024));
+        for (let i = 0; i < 6; i++) f.add(sx + (h2(i, 3) - 0.5) * 14, HORIZON + 18, 0.4 * smoke, 0.12 * smoke, 0.05 * smoke);
       }
       // the dust of the earth, glittering, more than can be counted (13:16)
       const dust = s.track('glitter', n === 16 ? 1 : 0, 2);

@@ -4,14 +4,18 @@
 // its sister cities, Nineveh's walls, the towns of Canaan; eastward, Shem's line pitches its tents in
 // the highlands at dusk, and in Peleg's days the land is divided by a river. At night every settlement
 // of every nation is a fire in the dark.
+// Its own: the world in miniature, like the long band of an illuminated map. The ground itself changes
+// under the travelling camera: cliffs and islands, green vale, baked plain, terraced hills, high pasture.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth } = D;
+  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
   const WORLD_W = 2260;
   // a low horizon: a thin band of land under a wide sky, the whole earth seen from far off
   const HORIZON = 198;
   const FEET = 246;
-  const COAST = 300; // the western sea ends here
+  const COAST = 300; // about where the western sea ends
+  const shore = (y) => COAST + 34 - (y - 190) * 0.7 + (vnoise(y / 9, 1, 4) - 0.5) * 26;
+  const LEFT = COAST - 80;
   const CROSS = 760; // the crossroads below Ararat
   const RIFT = 1990; // Peleg's river
 
@@ -44,8 +48,13 @@
     { x: 1960, kind: 'tents', at: '10:24' }, { x: 2030, kind: 'tents', at: '10:25' },
     { x: 2070, kind: 'tents', at: '10:26' }, { x: 2110, kind: 'tents', at: '10:27' }, { x: 2150, kind: 'tents', at: '10:28' }, { x: 2190, kind: 'tents', at: '10:29' }, { x: 2230, kind: 'tents', at: '10:29', after: 1.5 },
   ];
-  const ground = (x) => (x < COAST ? 999 : FEET);
-
+  // the lie of the land, west to east: coast, vale below Ararat, flat Shinar, Canaan's hills, the highlands
+  const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+  const land = (x) => 200 - 20 * bump(x, 400, 80) - 14 * bump(x, 760, 120) - 24 * bump(x, 1690, 130) - 40 * bump(x, 2180, 190) - 12 * bump(x, 1900, 60) + Math.sin(x / 33) * 2;
+  const GREEN = [0xc0d4a0, 0xa0bc78, 0x7ea058, 0x608646, 0x486c3a], PLAIN = [0xf0dcb4, 0xe0c08c, 0xcea670, 0xb88c5c, 0xa0764c], HILL = [0xe4dcb8, 0xccc090, 0xb0a470, 0x948a58, 0x766e46], HIGH = [0xc8d0b8, 0xa8b490, 0x8a9a74, 0x6c805e, 0x52684c];
+  const region = (x, y) => { const e = x + (bayer(x, y) - 0.5) * 70 + (vnoise(x / 30, y / 12, 8) - 0.5) * 90; return e < 900 ? GREEN : e < 1530 ? PLAIN : e < 1830 ? HILL : HIGH; };
+  // where a settlement stands: staggered up and down the slope, so they fill the land rather than line it
+  const standsAt = (p, i) => (p.kind === 'babel' ? 232 : p.kind === 'great' ? 230 : Math.round(lerp(land(p.x), 244, [0.28, 0.75, 0.5, 0.95, 0.4][i % 5])));
   const START = { noah: CROSS, shem: CROSS + 18, ham: CROSS + 34, japheth: CROSS - 18, shemwife: CROSS + 26, hamwife: CROSS + 42, japhethwife: CROSS - 26, nimrod: 980 };
   function castFor(n, v) {
     const at = {};
@@ -65,64 +74,48 @@
   }
 
   // ---- painters for the settlements
-  function paintHuts(L) {
-    for (const [x, w, h] of [[2, 12, 9], [16, 10, 8], [28, 13, 10]]) {
-      for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
-        const roof = y < 4, half = roof ? (y / 4) * (w / 2) : w / 2;
-        if (Math.abs(i - w / 2) > half) continue;
-        L.put(x + i, L.h - h + y, roof ? (i % 3 ? PAL.honey[3] : PAL.wood[2]) : i === w - 1 ? PAL.terra[3] : PAL.terra[1]);
-      }
-      L.put(x + Math.floor(w / 2), L.h - 2, PAL.ink); L.put(x + Math.floor(w / 2), L.h - 3, PAL.ink);
+  const BRICK = [0xf0d0a0, 0xd8a878, 0xb88058, 0x84583f], STONE = [0xf0e4c8, 0xd4c4a0, 0xb09c7c, 0x80705c];
+  function paintHuts(L, seed) { // thatched and round
+    for (let i = 0; i < 5; i++) {
+      const x = 8 + i * 11, w = 5 + h2(i, seed) * 2, h = 9 + h2(i, seed + 1) * 3, y = L.h - 1 - (i % 2) * 5;
+      for (let j = 0; j < 5; j++) for (let d = -w + 1; d < w; d++) L.put(x + d, y - j, d > w * 0.4 ? 0xa08058 : Math.abs(d) < 1.5 ? 0x2a1c18 : 0xd8bc90);
+      for (let j = 0; j < h; j++) { const half = (w + 2) * (1 - j / h); for (let d = -half; d <= half; d++) L.put(x + d, y - 5 - j, d > half * 0.3 ? 0x84683c : (d + j) % 3 === 0 ? 0xa88a50 : 0xc8a868); }
     }
   }
-  function paintTents(L, seed) {
-    for (const [x, w, h] of [[0, 18, 11], [20, 14, 9]]) {
-      for (let y = 0; y < h; y++) { const half = 2 + (y / h) * (w / 2 - 2); for (let i = Math.round(w / 2 - half); i <= w / 2 + half; i++) L.put(x + i, L.h - h + y, Math.floor((i + seed) / 3) % 2 ? PAL.wood[3] : PAL.wood[4]); }
-      for (let y = L.h - 4; y < L.h; y++) L.put(x + Math.floor(w / 2), y, PAL.ink);
-    }
-  }
-  function paintWalls(L, towers, seed) {
-    const T = PAL.terra, S = PAL.sand;
+  function paintWalls(L, seed, cols, towers) { // a walled city, its roofs showing over the wall
+    const inner = { w: L.w, h: L.h, put: (x, y, c) => { if (y < L.h - 8 && x > 5 && x < L.w - 6) L.put(x, y, c); }, glow() {} };
+    D.paintTown(inner, { rise: (x) => (L.h - 34) * Math.sin((x / L.w) * Math.PI), rows: 3, seed, cols, haze: 0.2 });
     for (let x = 0; x < L.w; x++) {
-      const tower = towers.some((tx) => Math.abs(x - tx) < 4), top = tower ? 0 : 8;
-      for (let y = top; y < L.h; y++) {
-        let c = x % 12 === 11 ? T[3] : (y % 4 === 3 ? T[2] : vnoise(x * 0.3, y * 0.3, seed) > 0.6 ? S[1] : T[1]);
-        if (y === top && x % 3 === 0) c = PAL.wood[2];
-        if (tower && y > 3 && y < 6 && x % 3 === 1) c = PAL.ink;
-        L.put(x, y, c);
-      }
+      const tower = (x * towers / L.w) % 1 < 9 / (L.w / towers), top = L.h - (tower ? 21 : 13);
+      for (let y = top + (x % 4 < 2 ? 0 : 2); y < L.h; y++) L.put(x, y, y < top + 2 ? cols[0] : y % 3 === 2 || (x + (Math.floor(y / 3) % 2) * 3) % 6 === 5 ? cols[2] : x % Math.round(L.w / towers) === 8 ? cols[3] : cols[1]);
     }
-    for (let y = L.h - 9; y < L.h; y++) for (let x = Math.floor(L.w / 2) - 3; x <= L.w / 2 + 3; x++) L.put(x, y, PAL.ink);
+    for (let y = 0; y < 10; y++) for (let d = -4; d <= 4; d++) if (y < 6 || Math.abs(d) < 10 - y) L.put(L.w / 2 + d, L.h - 1 - y, 0x22161a);
   }
   function paintZiggurat(L) {
-    for (let step = 0; step < 4; step++) {
-      const w = L.w - step * 14, x0 = step * 7, top = L.h - (step + 1) * 9;
-      for (let y = top; y < top + 9; y++) for (let x = x0; x < x0 + w; x++) L.put(x, y, y === top ? PAL.sand[0] : x === x0 + w - 1 ? PAL.terra[3] : (x + y) % 6 === 0 ? PAL.terra[2] : PAL.sand[1]);
+    for (let step = 0; step < 5; step++) {
+      const w = L.w - step * 15, x0 = Math.round(step * 6.4), h = 13, top = L.h - (step + 1) * h;
+      for (let y = top; y < top + h; y++) for (let x = 0; x < w; x++) L.put(x0 + x, y, y === top ? 0xfce4bc : x > w * 0.78 ? (y % 3 === 2 ? 0x644038 : 0x805044) : y % 3 === 2 || x % 9 === 8 ? BRICK[2] : BRICK[1]);
     }
-    for (let y = 6; y < L.h; y++) L.put(Math.floor(L.w / 2), y, PAL.terra[2]); // the stair
+    for (let y = 8; y < L.h; y++) for (let d = -2; d <= 2; d++) L.put(L.w * 0.42 + d, y, y % 2 ? BRICK[0] : BRICK[3]);
   }
   function paintIsle(L, seed) {
-    for (let x = 0; x < L.w; x++) {
-      const top = Math.round(L.h - 4 - Math.max(0, 1 - Math.abs(x - L.w / 2) / (L.w / 2)) ** 0.7 * (L.h - 8));
-      for (let y = top; y < L.h; y++) L.put(x, y, y - top < 2 ? PAL.green[2] : vnoise(x * 0.2, y * 0.3, seed) > 0.5 ? PAL.green[3] : PAL.stone[2]);
-    }
-    paintHutsAt(L, Math.floor(L.w / 2) - 10, L.h - 6 - Math.floor((L.h - 8) * 0.8) + 8);
+    const ridge = (x) => L.h - 3 - Math.max(0, 1 - Math.abs(x - L.w / 2) / (L.w / 2)) ** 0.5 * (L.h - 22) - vnoise(x / 7, 2, seed) * 5;
+    for (let x = 0; x < L.w; x++) for (let y = Math.round(ridge(x)), top = y; y < L.h; y++) L.put(x, y, y - top < 4 + vnoise(x / 5, 1, seed) * 4 ? (y === top ? 0xb4cc7c : bayer(x, y) < 0.5 ? 0x84a458 : 0x66884a) : [0xf0e4d0, 0xd4c0a8, 0xa8968c, 0x7c7078][clamp(Math.floor((x / L.w) * 2.4 + vnoise(x / 3, y / 9, seed) * 1.6), 0, 3)]);
+    for (let i = 0; i < 5; i++) { const x = L.w * (0.28 + i * 0.1), y = ridge(x) + 2; for (let j = 0; j < 6; j++) for (let d = 0; d < 6; d++) L.put(x + d, y - j, j === 5 ? 0xd88458 : d > 3 ? 0xc4b8b0 : d === 1 && j < 3 ? 0x3a4468 : 0xfcf4e4); }
   }
-  function paintHutsAt(L, x, base) {
-    for (let y = 0; y < 7; y++) for (let i = 0; i < 9; i++) if (Math.abs(i - 4) <= (y < 3 ? y * 1.4 : 4)) L.put(x + i, base - 7 + y, y < 3 ? PAL.honey[3] : PAL.terra[1]);
-  }
-  const SIZE = { village: [42, 12], tents: [36, 12], city: [46, 26], great: [86, 32], babel: [52, 36], town: [30, 20], isle: [70, 30] };
+  const SIZE = { village: [64, 28], city: [66, 46], great: [118, 58], babel: [78, 66], town: [42, 38], isle: [88, 44] };
+  const CLOTHS = [[[0xb08a70, 0x80604e, 0x54403a], 0xd0a880], [[0x8c4c40, 0x683834, 0x44282a], 0xc89868], [[0xe0d0b4, 0xb8a488, 0x84705c], 0x9c5c48]];
   function paintPlace(k, p, i) {
+    if (p.kind === 'tents') { const [cols, stripe] = CLOTHS[i % 3]; return D.paintTent(k, { w: 30 + (i % 3) * 7, h: 19 + (i % 2) * 3, poles: 2 + (i % 2), cols, stripe }); }
     const [w, h] = SIZE[p.kind], L = k.layer(w, h);
-    if (p.kind === 'village') paintHuts(L);
-    else if (p.kind === 'tents') paintTents(L, i);
-    else if (p.kind === 'city' || p.kind === 'town') paintWalls(L, [4, w - 5], 20 + i);
-    else if (p.kind === 'great') paintWalls(L, [4, 26, 60, w - 5], 40 + i);
+    if (p.kind === 'village') paintHuts(L, i);
+    else if (p.kind === 'town') paintWalls(L, 20 + i, STONE, 2);
+    else if (p.kind === 'city') paintWalls(L, 20 + i, BRICK, 3);
+    else if (p.kind === 'great') paintWalls(L, 40 + i, BRICK, 5);
     else if (p.kind === 'babel') paintZiggurat(L);
     else if (p.kind === 'isle') paintIsle(L, 60 + i);
     return L;
   }
-
   function drawBoat(P, x, y, t, dir) {
     const bob = Math.round(Math.sin(t * 1.2 + x) * 0.8);
     for (let i = -7; i <= 7; i++) { P.put(x + i, y + bob, PAL.wood[3]); if (Math.abs(i) < 6) P.put(x + i, y + 1 + bob, PAL.wood[2]); }
@@ -169,29 +162,34 @@
     },
 
     setup(k) {
-      const groundL = k.layer(WORLD_W - COAST, 270 - HORIZON + 4);
-      D.paintTerrain(groundL, 'grass', HORIZON - 4, HORIZON, {
-        seed: 51,
-        color(x, wy, d, n) {
-          const wx = x + COAST;
-          // dry plains in the middle (Ham's lands), green highlands east and west
-          const dry = clamp(1 - Math.abs(wx - 1250) / 420, 0, 1) * 1.3;
-          if (dry > bayer(wx, wy) + 0.1) return n > 0.62 ? PAL.sand[1] : n > 0.38 ? PAL.sand[2] : PAL.terra[2];
-          // the river by Mizraim's villages, and Peleg's river
-          if (Math.abs(wx - 1525 - (wy - HORIZON) * 0.4) < 2 + d * 0.06 || Math.abs(wx - RIFT + (wy - HORIZON) * 0.3) < 2 + d * 0.08) return d < 6 ? PAL.blue[1] : PAL.blue[2];
+      const groundL = k.layer(WORLD_W - LEFT, 120);
+      const rivers = (x, y) => { const d = (y - 190) / 80; if (y < 196) return 9; return Math.min(Math.abs(x - 1525 - Math.sin(y / 9) * 10 * d - (y - 200) * 0.4) / (2 + d * 9), Math.abs(x - RIFT - Math.sin(y / 7) * 8 * d + (y - 200) * 0.3) / (2 + d * 10)); };
+      const rel = (fn) => (x, ...r) => fn(x + LEFT, ...r);
+      D.paintLand(groundL, {
+        top: 150, seed: 51, line: rel(land), cols: rel(region),
+        marks: [['grass', 8, [0xb4cc80, 0x84a458, 0x4c6c3c], rel((x) => x < 900 || x > 1830)], ['stone', 1.2, [0xf0e8d4, 0xb8ac98, 0x7c7068], rel((x) => x > 1530)], ['crack', 0.8, [0, 0, 0x9c7450], rel((x) => x > 930 && x < 1480)]],
+        over: rel((x, y, p) => {
+          const r = rivers(x, y);
+          if (r < 1) return (x * 5 + y * 13) % 17 < 3 ? 0xd8ecf0 : r > 0.75 ? 0x78a0b4 : 0x94bccc;
+          if (r < 1.5) return 0x7c9c58;
+          const sand = x - shore(y) - (vnoise(x / 9, y / 4, 6) - 0.5) * 8;
+          if (sand < 0) return false;
+          if (sand < 8 + p * 20) return sand < 2 ? 0xfcf8ec : bayer(x, y) < 0.3 ? 0xe0cca4 : 0xf0e0bc; // the beach
+          // fields on the plain near the cities, terraces on Canaan's hills
+          if (x > 1030 && x < 1480 && p > 0.16 && p < 0.5 && vnoise(x / 24, y / 6, 14) > 0.56) return (x + y * 2) % 5 < 2 ? 0xa4b464 : 0x8ca054;
+          if (x > 1560 && x < 1800 && (y - Math.round(land(x))) % 9 === 4) return 0x8c7c60;
           return null;
-        },
+        }),
       });
-      const far = k.layer(2400, 60);
-      for (let x = 0; x < far.w; x++) {
-        const peak = x > 2050 ? Math.max(0, 1 - Math.abs(x - 2200) / 120) * 40 : 0, ararat = Math.max(0, 1 - Math.abs(x - 780) / 140) ** 1.3 * 44;
-        const top = Math.round(56 - Math.max(peak, ararat, 10 + 8 * Math.sin(x * 0.013) + 4 * Math.sin(x * 0.05)));
-        for (let y = top; y < far.h; y++) far.put(x, y, (ararat > 30 || peak > 28) && y - top < 6 ? PAL.blue[0] : y - top < 2 ? PAL.blue[1] : PAL.blue[2]);
-      }
-      const hills = k.layer(2400, 40); D.paintHills(hills, false, { phase: 0.4, ripple: 0.04, height: 22, color: (x, y) => (x > 900 && x < 1700 ? (vnoise(x * 0.08, y * 0.2, 9) > 0.55 ? PAL.terra[1] : PAL.terra[2]) : vnoise(x * 0.08, y * 0.2, 5) > 0.55 ? PAL.green[3] : PAL.green[4]) });
+      const far = k.layer(1200, 130);
+      const highs = (x) => 112 - 78 * bump(x, 250, 62) - 34 * bump(x, 318, 34) - 70 * bump(x, 720, 66) - 44 * bump(x, 640, 40) - 20 * bump(x, 90, 60);
+      D.paintRange(far, { ridge: (x) => highs(x) - D.ridge(52, 0, 1, 40, 0.7)(x) * -14, cols: [0xc4d0e0, 0xa4b4cc, 0x889cbc, 0x7088ac], foot: 0xccd4d4, snow: 13, grain: 14, seed: 52 });
+      const hills = k.layer(1700, 60); D.paintRange(hills, { ridge: (x) => D.ridge(53, 42, 34, 60, 0.4)(x) + 12 * bump(x, 800, 150), cols: [0xb8c0a4, 0x9cac8c, 0x849878, 0x6c8468], foot: 0xc0c8ac, grain: 26, seed: 53 });
+      const sky = k.layer(1100, 60); D.paintCloud(sky, 'cumulus', 54, [0xfffdf6, 0xf4ecdc, 0xd8d4d4, 0xb4b8c8], 0.45);
       const places = PLACES.map((p, i) => paintPlace(k, p, i));
-      const palms = [D.paintTree(k, 'palm', 131, 0.7), D.paintTree(k, 'palm', 132, 0.6)];
-      return { ground: groundL, far, hills, places, palms, mem: {} };
+      const palms = [0.6, 0.5, 0.7].map((z, i) => D.paintPlant(k, 'date', 131 + i, z));
+      const woods = ['cypress', 'oak', 'cypress'].map((kind, i) => D.paintPlant(k, kind, 141 + i, [0.5, 0.36, 0.62][i]));
+      return { ground: groundL, far, hills, sky, places, palms, woods, mem: {} };
     },
 
     frame(f, s, A) {
@@ -200,28 +198,33 @@
       f.camera(s.track('cam', Math.min(CAM[n], WORLD_W - 480), n === 6 || n === 21 || n === 32 || n === 20 ? 5 : 4));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (sky !== 'night') D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      if (sky !== 'night') D.shine(f, sx, sy, { r: sky === 'dusk' ? 11 : 8 }); else D.overcast(f);
       D.drawStars(f, t, A.stars || (A.stars = D.makeStars(220, 560, 160)), night);
 
-      f.layer(A.far, 0.3, { x: -60, y: HORIZON - 54 });
-      f.layer(A.hills, 0.6, { x: 0, y: HORIZON - 26 });
+      if (night < 0.9) D.drift(f, t, A.sky, 0.15, 1, { x: -20, y: 70, reveal: 1 - night });
+      f.layer(A.far, 0.3, { x: 0, y: 92 });
+      f.layer(A.hills, 0.6, { x: 0, y: 160 });
       // the western sea, out to the coast
-      if (f.sx(COAST, 1) > 0) {
+      if (f.sx(COAST + 70, 1) > 0) {
         const P0 = f.at(1);
-        const x1 = Math.min(COAST, f.camX + f.W + 2);
+        const x1 = Math.min(COAST + 70, f.camX + f.W + 2);
         for (let y = HORIZON - 2; y < 270; y++) for (let x = Math.floor(f.camX) - 2; x < x1; x++) {
           const row = h2(y, 7) * 6.3, wave = Math.sin(x * 0.09 + t * 0.8 + row) * Math.sin(x * 0.02 - t * 0.4 + row);
           P0.put(x, y, wave > 0.6 ? PAL.blue[1] : y < HORIZON + 10 ? PAL.blue[2] : y < 230 ? PAL.blue[3] : PAL.blue[4]);
         }
         f.water(f.camX - 2, HORIZON - 2, x1, 270, HORIZON - 2, 1);
       }
-      f.layer(A.ground, 1, { x: COAST, y: HORIZON - 4 });
+      f.layer(A.ground, 1, { x: LEFT, y: 150 });
+      [[540, 0], [556, 2], [600, 1], [690, 1], [850, 2], [868, 0], [1580, 2], [1655, 0], [1745, 2], [1870, 1], [1990, 0], [2060, 2], [2075, 0], [2160, 1]].forEach(([x, i], j) => D.place(f, A.woods[i], x, land(x) + 5 + (j % 3) * 4));
 
       // the settlements, each rising in its verse
-      PLACES.forEach((p, i) => {
+      const back = PLACES.map((p, i) => [p, i]).sort((a, b) => standsAt(...a) - standsAt(...b));
+      back.forEach(([p, i]) => {
         const up = s.track(`place${i}`, s.reached(p.at) && !(s.is(p.at) && s.vt < (p.after || 0.3)) ? 1 : 0, 2.5);
         if (up <= 0.01) return;
-        const L = A.places[i], y = p.kind === 'isle' ? HORIZON + 18 - L.h + 6 : FEET - L.h + 2 + (p.kind === 'tents' ? 0 : 0);
+        const L = A.places[i], y = p.kind === 'isle' ? HORIZON + 14 + (i % 3) * 9 - L.h : standsAt(p, i) - L.h;
+        if (p.kind !== 'isle' && up > 0.5) f.at(1).shadow(p.x, y + L.h, L.w * 0.4, L.h * 0.7);
         f.layer(L, 1, { x: p.x - L.w / 2, y, grow: p.kind === 'isle' ? null : up, reveal: p.kind === 'isle' ? up : 1, seed: i });
         // every settlement's fire, glowing as night comes (10:31-32) and through the dusk
         const glow = clamp(night * 2.4, 0, 1) * up;
@@ -233,7 +236,7 @@
         }
       });
       // palms by Mizraim's river
-      if (s.reached('10:13')) { f.layer(A.palms[0], 1, { x: 1490 - A.palms[0].w / 2, y: FEET - A.palms[0].h + 2 }); f.layer(A.palms[1], 1, { x: 1570 - A.palms[1].w / 2, y: FEET - A.palms[1].h + 2 }); }
+      [[1496, 212], [1556, 218], [1512, 238], [1574, 240], [1100, 214], [1290, 216]].forEach(([x, y], i) => D.place(f, A.palms[i % 3], x, y));
 
       const P = f.at(1);
       // boats: across the western sea (10:4-5), on Mizraim's river (10:14)
@@ -248,12 +251,12 @@
       // flocks among Shem's tents (10:23 on)
       if (s.reached('10:23')) for (let i = 0; i < 6; i++) D.creature(P, 'sheep', 1915 + i * 12 + Math.round(Math.sin(t * 0.2 + i) * 3), FEET + 8 + (i % 2) * 4, { dir: i % 2 ? 1 : -1, pose: 'graze' });
       // the three roads from the crossroads (10:1)
-      if (n <= 1) for (let i = 0; i < 60; i++) { P.put(CROSS - 20 - i * 2, FEET + 3 + Math.round(i * 0.15), PAL.sand[1]); P.put(CROSS + 40 + i * 2, FEET + 3 + Math.round(i * 0.15), PAL.sand[1]); P.put(CROSS + 10 + Math.round(i * 0.3), FEET + 3 + i * 0.4, PAL.sand[1]); }
+      if (n === 1) for (const [x1, y1] of [[CROSS - 250, 214], [CROSS + 250, 216], [CROSS + 60, 270]]) for (let u = 0; u < 1; u += 0.004) { const x = lerp(CROSS + 10, x1, u), y = lerp(FEET - 2, y1, u ** 0.8) + Math.sin(u * 9) * 2, w = 1 + (y - 204) * 0.07; for (let j = -w; j <= w; j++) P.put(x, y + j, bayer(Math.round(x), Math.round(y + j)) < 0.5 ? 0xd8c498 : 0xc4ac7c); }
       // last light on the mountain of the east (10:30)
       const peak = s.track('peak', n === 30 ? 1 : 0, 2);
-      if (peak > 0.01) f.light(2200, HORIZON - 40, 60, peak * 0.8, 0.3);
+      if (peak > 0.01) f.light(720, 112, 80, peak * 0.9, 0.3);
 
-      D.drawCast(f, s, A.mem, castFor(n, s.vt), START, { feet: () => FEET, walk: () => ({ pace: 30, max: 6 }) });
+      D.drawCast(f, s, A.mem, castFor(n, s.vt), START, { feet: () => FEET + 4, spread: 10, walk: () => ({ pace: 30, max: 6 }) });
     },
 
     post(f, s) {
@@ -261,7 +264,7 @@
       // smoke from the cities of Shinar in the noon heat (10:10-12)
       if (n >= 10 && n <= 12) D.particles(t, 0.2, 5, (i, age, k) => {
         const x = [1060, 1130, 1190, 1240, 1330][D.mod(i, 5)];
-        f.puff(f.sx(x, 1) + age * 3, FEET - 30 - age * 8, 1.5 + k * 3, 0.15 * (1 - k), PAL.stone[1]);
+        f.puff(f.sx(x, 1) + age * 3, 200 - age * 9, 1.5 + k * 3, 0.15 * (1 - k), PAL.stone[1]);
       });
     },
   });

@@ -2,9 +2,11 @@
 // animals go in two by two and the LORD shuts the door. Then the water: puddles, the fountains of the
 // deep bursting from the ground, rain without end; the ark lifts and floats; the hills go under, then
 // the mountains, then the last rooftop of the city, until there is only the ark on a grey sea.
+// Its own: a camera low to the ground in wet green-black light, a wood and a town that go under row by
+// row, then nothing but heaving swells with torn cloud dragging over them.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth } = D;
+  const { PAL, h2, clamp, lerp, smooth } = D;
   const WORLD_W = 900;
   const HORIZON = 176;
   const FEET = 240;
@@ -36,7 +38,6 @@
   const HOUSE = [['noah', 0], ['noahwife', 0.8], ['shem', 1.6], ['shemwife', 2.2], ['ham', 2.8], ['hamwife', 3.4], ['japheth', 4], ['japhethwife', 4.6]];
   const START = { noah: 560, noahwife: 580, shem: 600, shemwife: 616, ham: 632, hamwife: 648, japheth: 664, japhethwife: 680 };
   const PAIRS = [['ox', 0], ['sheep', 1.2], ['deer', 2.4], ['lion', 3.6], ['rabbit', 4.8], ['lizard', 5.6]];
-  const CITY = [[60, 44, 40], [110, 30, 52], [146, 40, 34], [196, 26, 62]]; // the drowned city's last towers: x, w, h
 
   function castFor(s) {
     const c = s.cur, n = verseNo(c), v = s.vt, at = {};
@@ -53,15 +54,16 @@
     return at;
   }
 
-  function paintCityTowers(L) {
-    for (const [bx, bw, bh] of CITY) {
-      const top = L.h - bh;
-      for (let y = top; y < L.h; y++)
-        for (let x = bx; x < bx + bw; x++) {
-          let c = x === bx + bw - 1 ? PAL.terra[3] : (y - top) % 4 === 3 ? PAL.terra[2] : vnoise(x * 0.3, y * 0.3, bx) > 0.6 ? PAL.sand[2] : PAL.terra[1];
-          if ((y - top) % 12 > 5 && (y - top) % 12 < 10 && (x - bx) % 9 > 3 && (x - bx) % 9 < 7) c = PAL.ink;
-          L.put(x, y, y === top ? PAL.wood[2] : c);
-        }
+  // the land that drowns: a hill to the west with the last of the city on it, falling to the ark's meadow
+  const land = (x) => 196 - 48 * Math.exp(-(((x - 60) / 130) ** 2)) - 16 * Math.exp(-(((x - 760) / 120) ** 2)) + Math.sin(x / 19) * 1.5;
+  const WOOD = [[196, 206, 0.6], [246, 203, 0.75], [292, 210, 0.6], [640, 200, 0.7], [716, 196, 0.6], [790, 206, 0.8]];
+  // the sea's edge heaving against the sky, instead of a ruled line, once it is open water
+  function swells(f, t, level, rough) {
+    if (level > 216) return;
+    const P = f.at(1), x0 = Math.floor(f.camX);
+    for (let x = x0; x < x0 + 480; x++) {
+      const h = (Math.sin(x / 31 + t * 0.9) + Math.sin(x / 13 - t * 1.4) * 0.5 + 1.5) * 2.6 * rough;
+      for (let j = 0; j < h + 3; j++) P.put(x, Math.round(level + 2 - j), j > h + 1.5 ? 0x9aaab2 : j > h * 0.5 ? 0x5c7080 : 0x46596a);
     }
   }
 
@@ -96,14 +98,15 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'grass', HORIZON - 4, HORIZON, { seed: 23 });
-      const farHills = k.layer(760, 44); D.paintHills(farHills, true, { phase: 1.3, ripple: 0.05 });
-      const hills = k.layer(820, 40); D.paintHills(hills, false, { phase: 2.6, ripple: 0.055, height: 26 });
+      const ground = k.layer(WORLD_W, 140);
+      D.paintLand(ground, { top: 130, line: land, seed: 23, cols: [0xa0b090, 0x80986c, 0x668254, 0x4e6a42, 0x3a5236, 0x2a3e2c], marks: [['grass', 14, [0x98b070, 0x66824c, 0x2c4228]]] });
+      const farHills = k.layer(760, 90); D.paintRange(farHills, { ridge: D.ridge(41, 62, 60, 60, 0.7), cols: [0x9aacb8, 0x7c90a4, 0x62768e, 0x4a5c76], foot: 0x98a8ae, seed: 41, grain: 16 });
       const ark = k.layer(D.ARK.w, D.ARK.h); D.paintArk(ark, 'pitched');
-      const towers = k.layer(240, 64); paintCityTowers(towers);
-      const clouds = k.layer(900, 60); D.paintClouds(clouds, 81, [0x5a5e66, 0x464a52, 0x33363e, 0x22242a]);
-      return { ground, farHills, hills, ark, towers, clouds, mem: {} };
+      const towers = k.layer(210, 96); D.paintTown(towers, { rise: (x) => 34 * Math.sin((x / 210) * Math.PI), rows: 3, seed: 19, cols: [0xd8b090, 0xb88a68, 0x946850, 0x664640], haze: 0.15 });
+      const wood = WOOD.map(([, , size], i) => D.paintPlant(k, 'oak', i + 11, size, [0x90a868, 0x6c8850, 0x4e6a40, 0x364e34, 0x263a2a]));
+      const clouds = k.layer(900, 70); D.paintClouds(clouds, 81, [0x6a7078, 0x50565e, 0x3a3e48, 0x262830]);
+      const torn = k.layer(900, 60); D.paintCloud(torn, 'cirrus', 83, [0x5c646c, 0x444a54], 0.8);
+      return { ground, farHills, ark, towers, wood, clouds, torn, mem: {} };
     },
 
     frame(f, s, A) {
@@ -111,7 +114,8 @@
       D.daylight(f, s, SKIES, sky, HORIZON, 3);
       const cam = s.track('cam', cameraFor(c), 4);
       f.camera(cam);
-      f.haze = 0.06;
+      f.haze = 0.06; f.wash = 0.6;
+      D.overcast(f);
       const level = s.track('level', levelAt(c), 3.5);
       const raining = n >= 11 && n <= 22;
 
@@ -119,42 +123,43 @@
       const far = s.track('farRain', n >= 4 && n < 10 ? 1 : 0, 3);
       if (far > 0.01) f.layer(A.clouds, 0.2, { x: 120, y: HORIZON - 58, reveal: far, seed: 2 });
       const roof = s.track('roof', n >= 10 && n <= 22 ? 1 : 0, 3);
-      if (roof > 0.01) { f.layer(A.clouds, 0.1, { x: -40 + t * 4, y: -26, reveal: roof, seed: 3 }); f.layer(A.clouds, 0.15, { x: -300 + t * 6, y: -6, reveal: roof, seed: 4 }); }
+      if (roof > 0.01) { D.drift(f, t, A.clouds, 0.1, 4, { x: -40, y: -26, reveal: roof, seed: 3 }); D.drift(f, t, A.clouds, 0.15, 6, { x: -300, y: -6, reveal: roof, seed: 4 }); }
+
+      const torn = s.track('torn', n >= 4 ? 1 : 0, 4);
+      if (torn > 0.01) { f.layer(A.torn, 0.1, { x: -((t * 14) % 400), y: 34, reveal: torn }); f.layer(A.torn, 0.1, { x: -30 - ((t * 9) % 360), y: 78, reveal: torn * 0.8 }); }
 
       // the land, until the water takes it
-      f.layer(A.farHills, 0.3, { y: HORIZON - 40 });
-      f.layer(A.hills, 0.6, { y: HORIZON - 30 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      // the city's last towers, to the west
-      f.layer(A.towers, 0.8, { x: -40, y: FEET - 64 });
-
+      f.layer(A.farHills, 0.3, { y: 112 + s.track('drowned', n >= 20 ? 70 : 0, 5) });
+      f.layer(A.ground, 1, { y: 130 + s.track('sunk', n >= 20 ? 40 : 0, 5) });
+      if (n < 21) { f.layer(A.towers, 1, { x: -36, y: 84 + s.track('town', n >= 20 ? 90 : 0, 5) }); WOOD.forEach(([x, y], i) => D.place(f, A.wood[i], x, y + s.track('wood', n >= 20 ? 70 : 0, 5))); }
       // the water, rising over everything drawn so far
       const lift = clamp((236 - level) * 0.9, 0, 200);
-      if (level < 270) D.drawSea(f, t, level, raining ? [0x8a9aa4, 0x5a6e7e, 0x3e5262, 0x2a3a48] : [0xa8b4bc, 0x7a8c98, 0x586c7a, 0x3e5060], raining ? 1 : 0.3);
+      if (level < 270) swells(f, t, level, raining ? 1 : 0.35), D.drawSea(f, t, level + 2, raining ? [0x8a9aa4, 0x5a6e7e, 0x3e5262, 0x2a3a48] : [0xa8b4bc, 0x7a8c98, 0x586c7a, 0x3e5060], raining ? 1 : 0.3);
 
       // the ark: standing on its stocks, then lifted, rocking, drifting
       const afloat = clamp((236 - level) / 12, 0, 1);
       const rock = afloat * Math.sin(t * (raining ? 1.3 : 0.6)) * (raining ? 2 : 1);
       const drift = s.track('drift', n >= 18 ? 60 : 0, 6);
-      const ax = ARK_X + drift, ay = Math.round(FEET - D.ARK.h + 3 - lift + rock);
+      const ax = ARK_X + drift, ay = Math.round(FEET - D.ARK.h + 4 - lift + rock);
+      if (afloat < 1) f.at(1).shadow(ax + D.ARK.w / 2, FEET + 1, 112, 30);
       f.layer(A.ark, 1, { x: Math.round(ax), y: ay });
       const P = f.at(1);
       // the ramp to the door while they go in
       const ramp = s.track('ramp', n < 16 ? 1 : 0, 2);
-      if (ramp > 0.01) f.at(1, { reveal: ramp }).line(DOOR + 2, FEET - 9, DOOR + 26, FEET + 1, PAL.wood[2], 2);
+      if (ramp > 0.01) f.at(1, { reveal: ramp }).poly([[DOOR - 8, FEET - 7], [DOOR + 10, FEET - 7], [DOOR + 40, FEET + 10], [DOOR + 18, FEET + 11]], (x, y) => (y % 4 === 0 ? PAL.wood[2] : PAL.wood[1]));
       // the door: open (dark, a lamp inside) until the LORD shuts it (7:16)
       const shut = s.p('7:16', 2.5);
       const [dx, dy, dw, dh] = D.ARK.door;
-      if (shut < 1) for (let y = dy + 1; y < dy + dh; y++) for (let x = dx + 1; x < dx + dw - 1; x++)
+      if (shut < 1) for (let y = dy + 2; y < dy + dh; y++) for (let x = dx + 2; x < dx + dw - 2; x++)
         if ((y - dy) / dh > shut) P.put(Math.round(ax) + x, ay + y, (x + y) % 3 ? 0x1a1210 : 0x2a1a14);
       if (shut < 1) f.light(ax + dx + dw / 2, ay + dy + dh - 4, 16, 0.5 * (1 - shut), 1);
       // the window glows from within once they are in, and through the long days
       const lamp = s.p('7:13', 3);
-      if (lamp > 0) for (let x = 40; x < D.ARK.w - 40; x += 37) P.glow(Math.round(ax) + x, ay + 17, [1, 0.72, 0.36], lamp * (0.6 + 0.2 * Math.sin(t * 2 + x)));
-      if (n >= 23) f.light(ax + D.ARK.w / 2, ay + 16, 30, 0.6, 1);
+      if (lamp > 0) for (let x = 48; x < D.ARK.w - 48; x += 27) for (let j = 0; j < 5; j++) for (let i = 0; i < 2; i++) if ((x + j) % 9 > 1) P.glow(Math.round(ax) + x + j, ay + D.ARK.window + i, [1, 0.72, 0.36], lamp * (0.7 + 0.2 * Math.sin(t * 2 + x)));
+      if (n >= 23) f.light(ax + D.ARK.w / 2, ay + 24, 60, 0.6, 1);
       // a band of water in front of the keel, so the ark sits in the flood rather than on it
       if (level < FEET + 4) for (let y = Math.max(Math.round(level), ay + D.ARK.h - 6); y < ay + D.ARK.h + 2; y++)
-        for (let x = Math.round(ax); x < ax + D.ARK.w; x++) if ((x + y + Math.floor(t * 3)) % 5) P.put(x, y, raining ? 0x3e5262 : 0x586c7a);
+        for (let x = Math.round(ax) + 26; x < ax + D.ARK.w - 26; x++) if ((x + y + Math.floor(t * 3)) % 5) P.put(x, y, raining ? 0x3e5262 : 0x586c7a);
 
       // fountains of the great deep bursting from the ground (7:11)
       const burst = s.track('burst', n === 11 ? 1 : n === 12 ? 0.4 : 0, 1.5);
@@ -166,7 +171,7 @@
 
       // birds on the roof (7:3 until they go in at the window, 7:14), and circling over the flood (7:21)
       const perched = s.track('perched', n >= 3 && n < 14 ? 1 : 0, 2);
-      for (let i = 0; i < 7 && perched > 0.01; i++) D.bird(f.at(1, { reveal: perched }), Math.round(ax + 60 + i * 22), ay + 3, { perched: true, dir: i % 2 ? 1 : -1, color: i % 3 ? PAL.cream : PAL.honey[1] });
+      for (let i = 0; i < 7 && perched > 0.01; i++) D.bird(f.at(1, { reveal: perched }), Math.round(ax + 76 + i * 22), ay + 1, { perched: true, dir: i % 2 ? 1 : -1, color: i % 3 ? PAL.cream : PAL.honey[1] });
       const circling = s.track('circling', n === 21 ? 1 : 0, 2);
       for (let i = 0; i < 5 && circling > 0.01; i++) {
         const a = t * 0.7 + i * 1.3;
@@ -192,11 +197,11 @@
       going('7:14', [['rabbit', 0], ['lizard', 1], ['sheep', 2.2]], 10); going('7:15', [['deer', 0.3]], 12);
       if (s.is('7:14')) for (let i = 0; i < 4; i++) {
         const k = clamp((s.vt - i * 0.8) / 2.5, 0, 1);
-        if (k > 0 && k < 1) D.bird(P, Math.round(lerp(ax + 300, ax + 140, k)), Math.round(lerp(150, ay + 17, k)), { frame: t * 6 + i });
+        if (k > 0 && k < 1) D.bird(P, Math.round(lerp(ax + 300, ax + 140, k)), Math.round(lerp(96, ay + 23, k)), { frame: t * 6 + i });
       }
 
       // the household, and in 7:13 at the open door looking out
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: () => (n === 7 ? { pace: 60, min: 0.8, max: 4 } : {}) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 8, spread: n === 7 ? 0 : 16, walk: () => (n === 7 ? { pace: 60, min: 0.8, max: 4 } : {}) });
       // Noah at the door reaching out to guide the animals in (7:9)
       if (n === 9) D.person(P, Math.round(ax + dx + 7), ay + dy + dh, { who: 'noah', dir: 1, old: true, hand: [7, -14], blink: (t % 4) < 0.1 });
       if (n === 13) for (const [i, who] of ['noah', 'shem', 'noahwife'].entries())
@@ -213,18 +218,15 @@
       const t = s.now, c = s.cur, n = verseNo(c);
       if (A.voice > 0.01) {
         const [vx, vy] = A.door;
-        for (let y = 0; y < vy + 20; y++) {
-          const half = 6 + y * 0.04;
-          for (let x = Math.round(vx - half); x <= vx + half; x++) if ((1 - Math.abs(x - vx) / half) * A.voice * 0.8 > bayer(x, y)) f.blend(x, y, PAL.honey[0], 0.26);
-        }
+        D.shaft(f, t, vx, vy + 26, A.voice, { spread: 26, lean: 90 });
       }
       // rain: slanting, heavier in the deluge
       const rain = s.track('rain', A.raining ? (n <= 12 || (n >= 17 && n <= 20) ? 1 : 0.7) : n === 10 ? 0.25 : 0, 2);
       if (rain > 0.01)
-        for (let i = 0; i < 260 * rain; i++) {
+        for (let i = 0; i < 420 * rain; i++) {
           // streaks four or five pixels long, slanting with the wind
           const x = (h2(i, 1) * 520 + t * 90 + h2(i, 4) * 40) % 520 - 20, y = (h2(i, 2) * 300 + t * (240 + h2(i, 3) * 80)) % 300 - 20;
-          for (let j = 0; j < 5; j++) f.blend(x - j * 0.4, y - j, [0.72, 0.8, 0.88], (0.32 - j * 0.05) * rain);
+          for (let j = 0; j < 7; j++) f.blend(x - j * 0.5, y - j, [0.72, 0.8, 0.88], (0.32 - j * 0.05) * rain);
         }
       // lightning in the first fury (7:11-16)
       if (n >= 11 && n <= 16) {

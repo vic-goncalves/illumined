@@ -2,16 +2,18 @@
 // picture, a stony slope, and on a shelf of rock a thorn bush that burns and is not consumed. Moses
 // comes up with Jethro's flock in the afternoon, turns aside, answers, puts off his shoes and kneels
 // with his face hidden. The light goes down to evening and night while God speaks, and the bush is the
-// light of the scene. What God tells him rises faintly in the sky over the bush, like visions: the
+// light of the scene. What God tells him is thrown on the rock behind the bush, like visions: the
 // brick fields and the cry of the people, the land of milk and honey, Pharaoh who will not let them
 // go, the wonders, the fathers, the elders, and the women going out with silver and gold.
+// Its own: one fire. A granite wall stands right behind the bush and shuts out the sky, and the fire is
+// the only lamp. Everything God tells Moses is thrown up on that rock in firelight, larger than life.
 (function (D) {
   'use strict';
   const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
   const WORLD_W = 1000;
   const HORIZON = 156;
-  const BUSH = 720, SHELF = 214;
-  const feet = (x) => (x < 420 ? 236 : x < 580 ? Math.round(lerp(236, SHELF, (x - 420) / 160)) : SHELF);
+  const BUSH = 720, SHELF = 226;
+  const feet = (x) => (x < 420 ? 240 : x < 580 ? Math.round(lerp(240, SHELF, (x - 420) / 160)) : SHELF);
 
   const SKIES = {
     desert: { cols: [0x5a80b8, 0x98b0cc, 0xdcd0b8, 0xecd8b4, 0xf8e8cc], amb: [1.06, 1.0, 0.9] },
@@ -47,18 +49,18 @@
   }
 
   function drawVision(f, kind, a, t) {
-    const V = f.at(0.04, { sky: true, reveal: a });
-    const cx = 230, gy = 112; // ground line of the vision
-    // a low bank of cloud for them to stand on
-    V.ellipse(cx, gy + 2, 150, 4, (x, y) => (y <= gy ? 0xf2e6cc : 0xd8c8b0));
-    V.ellipse(cx - 70, gy, 50, 3, 0xf2e6cc); V.ellipse(cx + 80, gy, 60, 3, 0xf2e6cc);
-    const who = (w, x, o) => D.person(V, x, gy, Object.assign({ who: w, figure: 'vision', dir: 1 }, o));
+    // on the rock behind the bush, twice life size; (cx, gy) is the middle of the ground they stand on
+    const cx = BUSH - 34, gy = 168;
+    const wall = f.at(1, { reveal: a, shadow: false });
+    const V = D.scaled(wall, cx, gy, 2);
+    f.light(cx, gy - 40, 170, a * 0.5, 1);
+    const who = (w, x, o) => D.person(V, Math.round(cx + (x - cx) * 0.72), gy, Object.assign({ who: w, figure: 'vision', dir: 1 }, o));
     if (kind === 'bricks') { for (let i = 0; i < 18; i++) V.rect(cx - 20 + (i % 9) * 6, gy - 3 - Math.floor(i / 9) * 3, 5, 2, PAL.terra[2]); who('taskmaster', cx - 60, { pose: 'raise', hold: 'staff' }); who('son', cx - 36, { pose: 'work', dir: -1, frame: t * 3 }); who('son2', cx + 70, { pose: 'work', frame: t * 3 + 1 }); }
     if (kind === 'cry') ['son', 'daughter', 'son2', 'jochebed', 'shem'].forEach((w, i) => who(w, cx - 80 + i * 40, { pose: i % 2 ? 'raise' : 'kneel', look: 'up' }));
     if (kind === 'land' || kind === 'land2') {
-      V.ellipse(cx, gy + 2, 130, 10, PAL.green[2]); V.ellipse(cx - 60, gy, 50, 14, PAL.green[3]); V.ellipse(cx + 70, gy - 2, 60, 12, PAL.green[3]);
-      for (let i = 0; i < 4; i++) D.creature(V, kind === 'land' ? (i % 2 ? 'ox' : 'sheep') : 'sheep', cx - 70 + i * 40, gy + 2, { dir: i % 2 ? 1 : -1, pose: 'graze' });
-      if (kind === 'land2') { for (let i = 0; i < 12; i++) V.put(cx - 40 + Math.round(Math.sin(t * 2 + i) * 30), gy - 30 + Math.round(Math.cos(t * 3 + i * 2) * 8), PAL.honey[2]); who('daughter', cx + 100, { hold: 'jar', hand: [3, -15], smile: true }); }
+      V.ellipse(cx - 40, gy + 2, 60, 12, PAL.green[3]); V.ellipse(cx + 46, gy + 2, 56, 9, PAL.green[2]); V.rect(cx - 100, gy + 3, 206, 12, null);
+      for (let i = 0; i < 4; i++) D.creature(V, kind === 'land' ? (i % 2 ? 'ox' : 'sheep') : 'sheep', cx - 72 + i * 38, gy - 4 + (i % 2) * 4, { dir: i % 2 ? 1 : -1, pose: 'graze' });
+      if (kind === 'land2') { for (let i = 0; i < 12; i++) V.put(cx - 40 + Math.round(Math.sin(t * 2 + i) * 30), gy - 30 + Math.round(Math.cos(t * 3 + i * 2) * 8), PAL.honey[2]); who('daughter', cx + 128, { hold: 'jar', hand: [3, -15], smile: true }); }
     }
     if (kind === 'pharaoh' || kind === 'refuse' || kind === 'court') {
       V.rect(cx + 50, gy - 20, 10, 20, PAL.honey[2]);
@@ -69,9 +71,9 @@
     if (kind === 'worship') { V.poly([[cx - 40, gy], [cx, gy - 44], [cx + 40, gy]], 0x7a6a7a); for (let i = 0; i < 6; i++) who(['son', 'daughter', 'son2', 'daughter2', 'shem', 'ham'][i], cx - 120 + i * 18 + (i > 2 ? 140 : 0), { pose: 'kneel', look: 'up', dir: i > 2 ? -1 : 1 }); }
     if (kind === 'fathers') ['abram', 'isaac', 'jacob'].forEach((w, i) => who(w, cx - 40 + i * 40, { old: true, hold: 'staff', hand: [3, -13], dir: -1 }));
     if (kind === 'elders') ['enos', 'jared', 'enoch', 'methuselah', 'noah'].forEach((w, i) => who(w, cx - 80 + i * 40, { old: true, look: i === 2 ? 'up' : 'ahead', dir: i < 2 ? 1 : -1 }));
-    if (kind === 'wonders') { V.poly([[cx + 30, gy], [cx + 70, gy - 34], [cx + 110, gy]], 0xd8c8a0); for (let i = 0; i < 4; i++) { const x0 = cx - 90 + i * 40 + Math.round(Math.sin(t * 9 + i) * 3); V.line(x0, gy - 58, x0 + 6, gy - 40, PAL.honey[1]); V.line(x0 + 6, gy - 40, x0 - 2, gy - 22, PAL.honey[1]); } for (let i = 0; i < 30; i++) V.put(cx - 120 + Math.round(h2(i, 5) * 240), gy - 50 + Math.round(((t * 40 + h2(i, 6) * 50) % 50)), PAL.cream); }
+    if (kind === 'wonders') { V.poly([[cx + 20, gy], [cx + 56, gy - 34], [cx + 92, gy]], 0xd8c8a0); for (let i = 0; i < 4; i++) { const x0 = cx - 80 + i * 36 + Math.round(Math.sin(t * 9 + i) * 3); V.line(x0, gy - 48, x0 + 6, gy - 40, PAL.honey[1]); V.line(x0 + 6, gy - 40, x0 - 2, gy - 22, PAL.honey[1]); } for (let i = 0; i < 30; i++) V.put(cx - 90 + Math.round(h2(i, 5) * 180), gy - 50 + Math.round(((t * 40 + h2(i, 6) * 50) % 50)), PAL.cream); }
     if (kind === 'favour') { who('egyptian', cx + 30, { dir: -1, hold: 'jar', hand: [7, -12] }); who('daughter', cx, { hand: [7, -12], smile: true }); who('daughter2', cx - 60, { smile: true }); who('hamwife', cx + 70, { dir: -1 }); }
-    if (kind === 'silver') ['daughter', 'son2', 'daughter2', 'son'].forEach((w, i) => { who(w, cx - 70 + i * 46, { smile: true, dir: i % 2 ? -1 : 1 }); for (let j = 0; j < 3; j++) if (Math.sin(t * 4 + i * 2 + j) > 0.3) V.put(cx - 70 + i * 46 + j - 1, gy - 16 - j * 3, j % 2 ? PAL.cream : PAL.honey[1]); });
+    if (kind === 'silver') ['daughter', 'son2', 'daughter2', 'son'].forEach((w, i) => { who(w, cx - 70 + i * 46, { smile: true, dir: i % 2 ? -1 : 1 }); for (let j = 0; j < 3; j++) if (Math.sin(t * 4 + i * 2 + j) > 0.3) V.put(Math.round(cx + (-70 + i * 46) * 0.72) + j - 1, gy - 16 - j * 3, j % 2 ? PAL.cream : PAL.honey[1]); });
   }
 
   D.scene({
@@ -103,35 +105,27 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'dry', HORIZON - 4, HORIZON, {
-        seed: 501,
-        color(x, wy, d, n) {
-          if (d < 1) return 0xb8a090;
-          // grey stones scattered over pale brown, more of them up the slope
-          const rocky = x > 420;
-          if (h2(x, wy) < (rocky ? 0.04 : 0.015)) return PAL.stone[3];
-          if (h2(x + 9, wy) < 0.02) return PAL.stone[1];
-          return n > 0.5 ? 0xc8a888 : 0xb4967a;
-        },
+      const ground = k.layer(WORLD_W, 130);
+      D.paintLand(ground, {
+        top: 140, line: (x) => lerp(170 + Math.sin(x / 37) * 4, 190, clamp((x - 380) / 160, 0, 1)), seed: 501, cols: [0xdcc0a4, 0xc4a48c, 0xa48474, 0x84665f, 0x665052],
+        marks: [['stone', 5, [0xd0c0bc, 0x948488, 0x5c5058], (x) => x > 360], ['stone', 1.6, [0xf0d8c0, 0xb89c8c, 0x7c6460]], ['grass', 1.2, [0xb8b07c, 0x8c8658, 0x5c5840], (x) => x < 560]],
+        over: (x, y) => D.trail(x, y, feet(x) + 3, 6, [0xe4ccb4, 0xccb09c], 504),
       });
-      // Horeb: a dark granite mass with streaks
-      const mount = k.layer(640, 150);
-      for (let x = 0; x < 640; x++) {
-        const top = Math.round(150 - (1 - Math.abs(x - 340) / 340) ** 1.3 * 140 - vnoise(x * 0.05, 0, 502) * 14);
-        for (let y = Math.max(0, top); y < 150; y++) {
-          const streak = vnoise(x * 0.08, y * 0.02, 503) + (bayer(x, y) - 0.5) * 0.2;
-          const shade = (x - 340) / 300 + streak * 0.5;
-          mount.put(x, y, y < top + 2 ? 0x8a7a8a : shade > 0.75 ? 0x3e3446 : shade > 0.25 ? 0x544656 : 0x6a5a6a);
-        }
+      // Horeb seen from the desert (3:1): one dark mountain, alone
+      const GRANITE = [0xb08c94, 0x806478, 0x58465e, 0x382e46];
+      const mount = k.layer(420, 170); D.paintRange(mount, { ridge: (x) => 168 - 150 * Math.max(0, 1 - Math.abs(x - 230) / 220) ** 0.8 + D.ridge(502, 20, 34, 22, 0.9)(x) * 0.6, cols: GRANITE, grain: 13, seed: 502 });
+      // and the foot of it from below: a wall of rock, split by long cracks
+      const wall = k.layer(520, 232);
+      const lip = (x) => 40 - 36 * D.smooth(clamp((x - 30) / 130, 0, 1)) + 180 * (1 - D.smooth(clamp(x / 70, 0, 1))) + D.ridge(505, 10, 14, 16, 1)(x) * 0.5;
+      for (let x = 0; x < wall.w; x++) for (let y = Math.max(0, Math.round(lip(x))); y < wall.h; y++) {
+        const pillar = x / 46 + vnoise(x / 60, 1, 506) * 1.2 + vnoise(x / 80, y / 60, 516) * 0.22, c = D.mod(pillar, 1), slab = Math.floor(pillar);
+        const ledge = D.mod(y + h2(slab, 3) * 130 + vnoise(x / 9, 1, 507) * 5, 112);
+        let tone = 0.7 + h2(slab, 1) * 0.9 + c * 0.9 + (vnoise(x / 7, y / 12, 508) - 0.5) * 1.1 + (c < 0.05 ? 1.4 : c < 0.13 ? -0.8 : 0) + (ledge < 2 ? -0.9 : ledge < 5 ? 1 : 0) + Math.max(0, 70 - y) / 80;
+        wall.put(x, y, GRANITE[clamp(Math.floor(tone + bayer(x, y) * 0.8), 0, 3)]);
       }
-      // the rock shelf the bush grows on, rising from the slope
-      const shelf = k.layer(460, 40);
-      for (let x = 0; x < 460; x++) { const top = x < 160 ? Math.round(40 - (x / 160) * 22) : 18; const face = top + 2 + Math.round(vnoise(x * 0.1, 0, 512) * 3); for (let y = top; y < 40; y++) shelf.put(x, y, y < face ? (h2(x, y) < 0.15 ? PAL.stone[2] : 0xb4967a) : h2(x, y) < 0.06 ? 0x5a4a48 : (x + y * 2) % 13 === 0 ? 0x7a6660 : 0x94807a); }
-      // the thorn bush
-      const bush = k.layer(40, 30);
-      for (let i = 0; i < 36; i++) { const x = 3 + h2(i, 510) * 34, y = 2 + h2(i, 511) * 22; bush.line(20, 29, x, y, i % 3 ? 0x4a3a30 : 0x2e2420); if (i % 4 === 0) bush.put(Math.round(x), Math.round(y), 0x6a7a4a); }
-      return { ground, mount, shelf, bush, stars: D.makeStars(300, 900, 150), mem: {} };
+      for (let i = 0; i < 46; i++) { const x = 40 + h2(i, 513) * 470, r = 3 + h2(i, 514) * 8; wall.ellipse(x, 230 - h2(i, 515) * 5, r * 1.5, r, (xx, y) => GRANITE[y < 230 - r * 0.4 ? (xx < x ? 0 : 1) : 2]); } // fallen blocks
+      const bush = D.paintPlant(k, 'thorn', 510, 1.9);
+      return { ground, mount, wall, bush, stars: D.makeStars(300, 900, 150), mem: {} };
     },
 
     frame(f, s, A) {
@@ -140,48 +134,47 @@
       f.camera(s.track('cam', CAM(n), 5));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 4);
-      if (night < 0.45) D.drawSun(f, sx, sy);
+      f.wash = 0.75;
+      if (night < 0.45) D.shine(f, sx, sy); else D.overcast(f);
       D.drawStars(f, t, A.stars, night);
 
-      f.layer(A.mount, 0.6, { x: 330, y: HORIZON - 146 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.shelf, 1, { x: 420, y: SHELF - 18 });
-      f.layer(A.bush, 1, { x: BUSH - 20, y: SHELF - 29 });
+      f.layer(A.mount, 0.4, { x: 120, y: 14 });
+      f.layer(A.wall, 1, { x: 500, y: -20 });
+      f.layer(A.ground, 1, { y: 140 });
+      // what the voice tells him, thrown on the rock by the fire
+      for (const key of Object.keys(VISION)) {
+        const a = s.track(`v${key}`, n === Number(key) ? 1 : 0, 1.2);
+        if (a > 0.01) drawVision(f, VISION[key], a * 0.88, t);
+      }
+      D.place(f, A.bush, BUSH, SHELF + 2);
       const P = f.at(1);
 
       // Jethro's flock, left grazing at the foot of the slope
-      for (let i = 0; i < 9; i++) { const walk = n === 1; const x = Math.round((walk ? lerp(20, 250, clamp(v / 6, 0, 1)) - 20 : 300) - i * 18 + (i % 3) * 5); D.creature(P, 'sheep', x, feet(x) + 2 + (i % 2) * 4, { dir: walk ? 1 : i % 2 ? 1 : -1, pose: walk ? undefined : 'graze', frame: t * 5 + i }); }
+      for (let i = 0; i < 9; i++) { const walk = n === 1; const x = Math.round((walk ? lerp(20, 250, clamp(v / 6, 0, 1)) - 20 : 300) - i * 21 + (i % 3) * 7); D.creature(P, 'sheep', x, feet(x) + 2 + (i % 3) * 7, { dir: walk ? 1 : i % 2 ? 1 : -1, pose: walk ? undefined : 'graze', frame: t * 5 + i }); }
       // his shoes, put off (3:5 on)
-      if (n >= 6 || n === 5 && v > 2.5) for (const dx of [-14, -10]) P.rect(660 + dx, SHELF - 2, 3, 2, PAL.wood[3]);
+      if (n >= 6 || n === 5 && v > 2.5) for (const dx of [-14, -10]) P.rect(652 + dx * 1.5, SHELF + 5, 5, 2, PAL.wood[2]);
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => feet(x), walk: () => (n === 3 ? { pace: 50, max: 5 } : {}) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => feet(x) + 4, walk: () => (n === 3 ? { pace: 50, max: 5 } : {}) });
 
       // the fire in the bush, that does not consume it
       const fire = s.track('fire', n >= 2 ? 1 : 0, 2), blaze = s.track('blaze', n === 14 ? 1 : 0, 1.5);
       if (fire > 0.01) {
         const F = f.at(1, { reveal: fire }).as('fire');
-        for (let i = 0; i < 70; i++) {
+        D.fire(F, t, BUSH, SHELF - 2, 26, 50 + blaze * 40, 0.95); D.fire(F, t + 9, BUSH - 10, SHELF - 14, 12, 44 + blaze * 30, 0.9); D.fire(F, t + 5, BUSH + 13, SHELF - 10, 11, 40 + blaze * 34, 0.9);
+        // its twigs stay whole and dark inside the flame
+        f.layer(A.bush, 1, { x: BUSH - A.bush.w / 2, y: SHELF + 2 - A.bush.h + 1, reveal: 0.5 * fire, seed: 3 });
+        for (let i = 0; i < 24; i++) {
           const k = (t * (0.9 + h2(i, 1) * 0.6) + h2(i, 2)) % 1, x = BUSH - 14 + h2(i, 3) * 28 + Math.sin(t * 5 + i) * 2, y = SHELF - 4 - h2(i, 4) * 18 - k * (14 + blaze * 16);
           F.put(Math.round(x), Math.round(y), k < 0.3 ? PAL.cream : k < 0.6 ? PAL.honey[1] : k < 0.85 ? PAL.honey[3] : 0xc8482a);
         }
-        f.light(BUSH, SHELF - 16, 90 + blaze * 80, fire * (0.9 + blaze * 0.6) + Math.sin(t * 7) * 0.05, 1);
+        f.light(BUSH, SHELF - 22, 190 + blaze * 90, fire * (0.9 + blaze * 0.6) + Math.sin(t * 7) * 0.05, 1);
       }
       A.fire = fire; A.blaze = blaze; A.n = n;
-
-      // the visions over the fire
-      A.visA = 0;
-      for (const key of Object.keys(VISION)) {
-        const a = s.track(`v${key}`, n === Number(key) ? 1 : 0, 1.2);
-        if (a > 0.01) drawVision(f, VISION[key], a * 0.6, t);
-        A.visA = Math.max(A.visA, a);
-      }
     },
 
     post(f, s, A) {
       const t = s.now;
       // sparks rising from the bush
-      // the glow the visions hang in
-      if (A.visA > 0.01) for (let y = 40; y < 130; y += 1) for (let x = 60; x < 400; x += 1) { const d = ((x - 230) / 170) ** 2 + ((y - 92) / 46) ** 2; if (d < 1) { const g = (1 - d) * 0.12 * A.visA; f.add(x, y, g, g * 0.92, g * 0.74); } }
       if (A.fire > 0.01) for (let i = 0; i < 24 + A.blaze * 30; i++) { const k = (t * 0.4 + h2(i, 7)) % 1; f.add(f.sx(BUSH + (h2(i, 8) - 0.5) * 30 + Math.sin(t * 2 + i) * 4, 1), SHELF - 20 - k * (60 + A.blaze * 60), 0.5 * A.fire * (1 - k), 0.36 * A.fire * (1 - k), 0.14 * A.fire * (1 - k)); }
     },
   });

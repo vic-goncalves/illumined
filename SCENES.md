@@ -10,147 +10,147 @@ A checked story has its own diorama. Under it is what happens in the scene at ea
 
 - [x] **In the Beginning** (Genesis 1:1–2:3): God creates the heavens, the earth and every living thing in six days, and rests on the seventh.
   - 1:1: Darkness. Only the faintest stirring, before anything has a shape.
-  - 1:2: A dark sea appears; a breath of light moves over the face of the waters, rippling them.
-  - 1:3: Light breaks from above: honey-gold floods the sky and spills across the water.
-  - 1:4: Darkness draws back to one side as the light is divided from it.
-  - 1:5: Evening falls, night passes, and morning returns: the first day.
-  - 1:6: Mist rises from the sea, lifting the upper waters away from the lower.
-  - 1:7: The mist settles into clouds high above; open blue sky appears between.
-  - 1:8: Another evening and morning pass over the open sky: the second day.
-  - 1:9: The waters draw back and dry land rises out of the sea, water streaming from its slopes.
-  - 1:10: The camera finds the new coast; the sea glitters below the hills.
-  - 1:11: Grass spreads across the bare earth, and trees grow up from the ground.
-  - 1:12: Flowers open and fruit ripens on the branches.
-  - 1:13: Evening and morning over the green land: the third day.
-  - 1:14: The sun appears in the sky for the first time.
-  - 1:15: Sunbeams slant across the land and light the leaves.
-  - 1:16: The sun sets; the moon rises and the stars come out.
-  - 1:17: The stars brighten and fill the sky.
-  - 1:18: Dawn returns: the night gives way to day.
-  - 1:19: Morning settles: the fourth day.
-  - 1:20: Fish leap from the water and the first birds lift into the sky.
-  - 1:21: A great whale breaches far out at sea; more creatures fill the water and the air.
-  - 1:22: Flocks multiply overhead and birds settle in the trees.
-  - 1:23: Evening and morning pass over the living sea: the fifth day.
-  - 1:24: On the land, animals appear one by one: cattle, sheep, deer, a lion, a rabbit, a lizard.
-  - 1:25: The animals begin to move: walking, grazing, resting.
-  - 1:26: A hush. Golden light gathers beneath the great fig tree.
-  - 1:27: Within the light, a man and a woman are there.
-  - 1:28: They raise their arms and look out over the sea, the sky and the living things.
-  - 1:29: The man reaches up into the tree and gathers fruit to share.
-  - 1:30: The animals graze on the green herbs around them.
-  - 1:31: The whole world glows in golden evening light. It is very good.
-  - 2:1: Night: the full host of heaven shines over the finished world.
-  - 2:2: Dawn on the seventh day. Everything is still; the man and woman rest.
-  - 2:3: The quiet morning lingers in warm light, blessed and set apart.
+  - 1:2: A black sea heaves without a shore; a breath of light moves over the face of the waters.
+  - 1:3: Light breaks over the deep, and every swell turns to gold.
+  - 1:4: The darkness is drawn to one side, and the light stands divided from it.
+  - 1:5: Night passes right across the waters, and morning follows it: the first day.
+  - 1:6: The waters part. One sea lifts away from the other, and a band of bright air opens between them.
+  - 1:7: The upper waters rise higher and thin into a whole sky of cloud.
+  - 1:8: Evening, night and morning pass between the two waters: the second day.
+  - 1:9: The sea draws back. Bare mountains come up out of it, water pouring from their sides.
+  - 1:10: The falls run dry. A red shore stands out of the water below the peaks.
+  - 1:11: Green climbs the mountains from the waterline, and trees grow up along the shore.
+  - 1:12: The meadow breaks into flower, and the trees hang with fruit.
+  - 1:13: Evening, night and morning over the green land: the third day.
+  - 1:14: Over an open sea with a few far islands, the sun is lit, and doubled in the water.
+  - 1:15: Its light pours down in shafts onto the sea.
+  - 1:16: The sun goes down. A great moon climbs, and the first stars come out round it.
+  - 1:17: The whole sky fills: stars past counting, in a river from edge to edge.
+  - 1:18: Dawn. The moon sinks on one side as the sun comes up on the other.
+  - 1:19: High morning: the fourth day.
+  - 1:20: Beneath the surface of the sea, shoals of fish turn in the light; above it the first birds fly.
+  - 1:21: A great whale goes by, as long as a ship.
+  - 1:22: The shoals multiply until the water glitters with them, and flocks fill the air.
+  - 1:23: The light goes out of the water and returns: the fifth day.
+  - 1:24: On the high meadows the beasts appear: cattle, camels, deer, sheep, a lion in the grass.
+  - 1:25: They begin to move: walking, grazing, resting.
+  - 1:26: A hush. Under a great spreading tree, golden light gathers over the grass.
+  - 1:27: In the light a man and a woman are standing.
+  - 1:28: They hold out their hands and look out over the sea, the birds and the living things.
+  - 1:29: The man reaches up into the tree, takes down its fruit, and gives it to her.
+  - 1:30: They watch the beasts graze on every green herb.
+  - 1:31: The whole world stands in golden evening light. It is very good.
+  - 2:1: Night: the full host of heaven shines over the finished world, and the two sit looking up.
+  - 2:2: Dawn on the seventh day. Nothing stirs; the man and the woman are at rest, and so are the beasts.
+  - 2:3: The sun stands over the quiet water, and the light stays.
 - [x] **The Garden of Eden** (Genesis 2:4–25): God forms the man from the dust, plants a garden in Eden for him, and makes the woman from his side.
-  - 2:4: The new earth again, seen closer: a wide plain beneath low hills.
-  - 2:5: Nothing grows yet. The ground is dry and cracked; dust drifts in the hot light.
-  - 2:6: A mist rises out of the earth and drifts across it, darkening the dry ground.
-  - 2:7: Dust gathers into the shape of a man lying on the ground. Breath of light enters him; he sits up, then stands.
-  - 2:8: Trees spring up all around him and the ground turns green. He looks about at the garden.
-  - 2:9: Two trees stand apart in the middle: one glowing with golden fruit, one heavy with red.
-  - 2:10: A spring wells up and a river runs out through the garden, parting into four streams.
-  - 2:11: The first stream, Pison, glints with gold along its bed.
-  - 2:12: Pale bdellium and dark onyx stones gleam beside the water.
-  - 2:13: The second stream, Gihon, shimmers as the light passes over it.
-  - 2:14: The third and fourth, Hiddekel and Euphrates, catch the sun as the view moves east.
-  - 2:15: The man kneels and works the soil, tending a young plant.
-  - 2:16: He looks up toward a voice; warm light falls on him.
-  - 2:17: He turns toward the tree of knowledge. The light cools and the garden goes quiet.
-  - 2:18: Evening. The man sits alone by the river.
-  - 2:19: Animals come to him from both sides, and birds settle in the branches.
-  - 2:20: He names them one by one, raising his hand to each. They stand in pairs; he stands alone.
-  - 2:21: Night falls. He lies down beneath the tree of life and sleeps deeply under a soft light.
-  - 2:22: At dawn, the light gathers beside him and the woman is there.
-  - 2:23: He wakes, rises, and turns to her with joy. Birds lift into the air.
-  - 2:24: They take each other by the hand and walk together.
-  - 2:25: They stand together in the golden light by the river, unashamed.
+  - 2:4: A plain of red clay under a pale sky, cracked and empty to the edge of sight.
+  - 2:5: Not a plant, not a blade. The heat whitens the sky and dust lifts off the ground.
+  - 2:6: Mist comes up out of the cracks and spreads over the plain, and the clay darkens, wet.
+  - 2:7: The clay draws together into the shape of a man. Breath goes into him as light; he sits up, and stands.
+  - 2:8: Grass, ferns and great trees grow up around him until their leaves close over his head.
+  - 2:9: Deep in the garden stand two trees: one shining with gold, and beyond it one hung with dark red fruit.
+  - 2:10: From high above: a river runs out of the garden’s trees and parts into four across the whole land.
+  - 2:11: The first, Pison, lights up along its length; gold glitters in its bed.
+  - 2:12: Pale bdellium and dark onyx shine on its banks.
+  - 2:13: The second, Gihon, winds away shining to the south.
+  - 2:14: Hiddekel and Euphrates catch the sun, running east.
+  - 2:15: Back among the trees the man kneels in the good soil, and a seedling opens its leaves under his hands.
+  - 2:16: A shaft of light comes down through the leaves. He looks up into it.
+  - 2:17: He turns to the tree with the dark fruit. The light goes cold, and nothing moves.
+  - 2:18: Evening gold at a still pool. The man sits by himself, and his reflection with him.
+  - 2:19: The beasts come down to the water to him, from both sides, and birds settle.
+  - 2:20: He lifts his hand to each and names it. They stand two by two; he has no one beside him.
+  - 2:21: Night in the garden. He lies asleep beneath the shining tree.
+  - 2:22: At first light the brightness gathers beside him, and the woman is there.
+  - 2:23: He wakes and gets up, and sees her. Birds go up through the leaves.
+  - 2:24: They take each other’s hand.
+  - 2:25: They walk together under the trees in the gold of the morning, unashamed.
 - [x] **The Fall** (Genesis 3): The serpent tempts the woman; she and the man eat the forbidden fruit and are sent out of the garden.
-  - 3:1: Afternoon under the tree in the midst of the garden. A serpent lies along a low branch, its head turned toward the woman.
-  - 3:2: She steps closer and answers it, gesturing up at the trees.
-  - 3:3: She steps back from the fruit glinting above her, hands at her sides.
-  - 3:4: The serpent slides lower, its head close to hers.
-  - 3:5: The fruit glows in the light. She moves toward it, and the man comes nearer.
-  - 3:6: She reaches up, takes the fruit and eats, then turns and gives it to the man beside her, and he eats.
-  - 3:7: The light dims. They look down at themselves, and fig leaves cover them.
-  - 3:8: In the cool of the day a wind moves through the garden, and with it a presence of light. They hide among the fig bushes.
-  - 3:9: The light comes near the thicket. The man looks up.
-  - 3:10: He stands, head bowed.
-  - 3:11: He stays still, looking at the ground.
+  - 3:1: Close under the tree in the midst of the garden. A serpent lies wound along its great bough, and its head comes down beside the woman.
+  - 3:2: She answers it, her hand held out to all the trees around them.
+  - 3:3: She draws back from the red fruit hanging over her.
+  - 3:4: The serpent slides lower, close by her face.
+  - 3:5: The fruit shines as if lit from inside. She comes back to it, and the man comes up behind her.
+  - 3:6: She reaches up, takes it and eats; then she turns and gives it to him, and he eats.
+  - 3:7: The gold goes out of the light. They look down at themselves, and cover themselves with fig leaves.
+  - 3:8: The cool of the day, from inside a thicket. They crouch behind its leaves while a light walks between the trees outside.
+  - 3:9: The light stops in front of the leaves. The man lifts his head.
+  - 3:10: He stands up out of hiding, with his head bowed.
+  - 3:11: The light comes nearer. He does not look at it.
   - 3:12: He points to the woman.
-  - 3:13: She rises and points toward the serpent in the tree.
-  - 3:14: The serpent falls from the branch to the ground and crawls away through the dust.
-  - 3:15: It slides past the woman’s heel; she steps back, and it turns away.
-  - 3:16: The woman kneels, head bowed.
-  - 3:17: Around the man the ground darkens.
-  - 3:18: Thorns and thistles push up out of the earth at his feet.
-  - 3:19: He kneels; dust runs through his fingers back to the ground.
-  - 3:20: He turns to the woman and reaches toward her. She looks up at him.
-  - 3:21: Warm light surrounds them, and they are clothed in coats of skins.
-  - 3:22: Twilight. Far off, the tree of life glows; both of them look toward it.
-  - 3:23: Night falls as they walk east, out of the garden, onto bare ground.
-  - 3:24: At the garden’s edge stand cherubim with a flaming sword turning every way. Outside, the man and woman look back.
+  - 3:13: She stands, and points back toward the tree and the serpent.
+  - 3:14: A red clearing at sunset. The serpent drops to the ground and goes on its belly through the dust.
+  - 3:15: It passes by the woman’s heel; she draws back her foot, and it turns away.
+  - 3:16: The woman sinks to her knees, her head down.
+  - 3:17: The green goes out of the ground around the man, and leaves it dust.
+  - 3:18: Thorns and thistles push up through the dust on every side.
+  - 3:19: He kneels. Earth runs out between his fingers, back to the earth.
+  - 3:20: A softer light. He reaches out his hand to her, and gives her a name: Eve.
+  - 3:21: Warmth comes round them both, and they are clothed in coats of skins.
+  - 3:22: Dusk. Far back among the dark trunks the tree of life is still shining. They both look at it.
+  - 3:23: Night, from outside: a wall of rock and dark trees, one gate with the garden’s light behind it, and two people coming out onto bare ground.
+  - 3:24: Cherubim stand in the gate, and between them a sword of flame turns every way. Far out on the waste, the two look back.
 - [x] **Cain and Abel** (Genesis 4): Cain kills his brother Abel out of jealousy and is sent to wander the earth.
-  - 4:1: Rose dawn outside a brush shelter east of Eden. Eve holds her newborn son; Adam bends close.
-  - 4:2: Years on: Cain works the furrows of his field, and Abel stands with his sheep in the pasture beyond.
-  - 4:3: Amber afternoon. Cain kneels at his altar with sheaves of his grain and a small fire.
-  - 4:4: Abel kneels at his own altar. Light falls on his offering, and its fire rises bright.
-  - 4:5: Clouds cover the sky. Cain’s fire smoulders; he turns away, head down.
-  - 4:6: A light comes near Cain where he stands alone.
-  - 4:7: At his feet a shadow gathers and crouches.
-  - 4:8: Under a storm sky the brothers walk into the field, talking. Cain rises up against Abel, and Abel falls among the grain.
-  - 4:9: Ash-coloured dusk. The light returns; Cain stands apart, hands open.
-  - 4:10: He turns toward the field. Where Abel lies, the ground stirs and glows dully.
+  - 4:1: From inside a rock shelter east of Eden: rose dawn over empty country, and in the mouth of the cave Eve holds her newborn son up to the light.
+  - 4:2: Years on. Cain breaks the ground in long dark rows; across the slope, Abel watches his sheep in the high pasture.
+  - 4:3: A bare hilltop at evening. Cain lays sheaves of his grain on an altar of stones.
+  - 4:4: On the other altar, Abel’s offering burns up bright, and its smoke goes straight to heaven.
+  - 4:5: The sky closes over. Cain’s smoke crawls along the ground, and he turns his face away.
+  - 4:6: A light comes near to Cain where he stands.
+  - 4:7: At his heel a darkness is crouching, like a beast at a door.
+  - 4:8: Storm light on standing grain. The brothers wade out into it, talking. Cain’s arm goes up, and Abel goes down among the stalks and is not seen again.
+  - 4:9: The storm has gone by. The light comes over the field, and Cain stands in it alone.
+  - 4:10: From the hollow in the grain, something red stirs and rises from the ground.
   - 4:11: He looks at his hand.
-  - 4:12: He kneels at the edge of his field, and the grain withers.
-  - 4:13: He bows to the ground.
-  - 4:14: He stands and looks out east over the empty, thorny land.
-  - 4:15: He looks up into the light, and a mark is set on him: a small light on his brow.
-  - 4:16: Night. Cain walks east, alone, the mark faintly lit, into the land of Nod.
-  - 4:17: Firelight in Nod. Cain’s wife holds their son Enoch, and the first house of a city rises.
-  - 4:18: The generations pass: house after house goes up, each door warm with fire.
-  - 4:19: Lamech stands among the houses with his two wives, Adah and Zillah.
-  - 4:20: Beyond the houses, Jabal tends cattle by dark tents.
-  - 4:21: Jubal sits plucking a harp.
-  - 4:22: Tubal-cain hammers at a glowing forge, sparks flying; his sister Naamah watches.
-  - 4:23: Lamech turns to his wives and speaks; they look up at him.
-  - 4:24: He raises his arm in a boast, and the forge flares behind him.
-  - 4:25: Clear dawn back at the shelter. Eve holds another son, Seth, and looks out toward the field.
-  - 4:26: Seth, grown, holds his own son Enos. With Adam and Eve he kneels at a new altar, and light comes down on it.
+  - 4:12: The field dies around him, gold to grey.
+  - 4:13: He goes down on his knees among the dead stalks.
+  - 4:14: He gets up, and looks out over the empty earth.
+  - 4:15: He lifts his face, and a mark is set on him: a small light on his brow.
+  - 4:16: Night, and a road over bare hills. One small figure goes east with the mark upon him; far behind, the gate of Eden still burns.
+  - 4:17: Firelight in the land of Nod. Cain’s wife holds their son Enoch, and behind them the first house of a city goes up.
+  - 4:18: House after house rises along the street, and light after light on the hill behind: Irad, Mehujael, Methusael, Lamech.
+  - 4:19: Lamech stands in the street with his two wives, Adah and Zillah.
+  - 4:20: Beyond the last house, Jabal keeps his cattle among black tents.
+  - 4:21: Jubal sits against a wall, plucking the strings of a harp.
+  - 4:22: Tubal-cain hammers at a white-hot forge and the sparks fly over the roofs; his sister Naamah looks on.
+  - 4:23: Lamech calls his wives to him and speaks.
+  - 4:24: He flings up his arms in a boast, and the forge roars up red behind him.
+  - 4:25: The rock shelter again, in clear morning, with green outside it now. Eve holds another son, Seth.
+  - 4:26: Sunrise on the hilltop. Seth holds his own son Enos, and round a new altar people kneel and call upon the name of the LORD.
 - [x] **From Adam to Noah** (Genesis 5): The generations from Adam to Noah, including Enoch, who walked with God.
-  - 5:1: Dawn at a homestead, a young tree beside it. Adam stands alone, light about him.
-  - 5:2: Eve stands with him, and light comes down on them both.
-  - 5:3: Spring morning. Eve holds a newborn son, Seth; Adam bends to see him.
-  - 5:4: Summer noon. Seth is grown; a son of the family stands among the tents.
-  - 5:5: Autumn dusk. Adam, white-haired, lies down beneath the tree and is gone. A cairn rises on the ridge.
-  - 5:6: Spring again. Seth’s wife holds their son, Enos.
-  - 5:7: Summer. Enos is grown; a daughter of the house stands by the tents, and the tents multiply.
-  - 5:8: Autumn. Seth lies down and is gone; a second cairn stands on the ridge.
-  - 5:9: Spring. Enos’s wife holds Cainan.
-  - 5:10: Summer. Cainan is grown; more of the family sit among the tents.
-  - 5:11: Autumn. Enos is gone; a third cairn.
-  - 5:12: Spring. Cainan’s wife holds Mahalaleel. The tree has grown broad.
-  - 5:13: Summer. Mahalaleel is grown, and the homestead is full.
-  - 5:14: Autumn. Cainan is gone; a fourth cairn.
-  - 5:15: Spring. Mahalaleel’s wife holds Jared.
-  - 5:16: Summer. Jared is grown.
-  - 5:17: Autumn. Mahalaleel is gone; a fifth cairn.
-  - 5:18: Spring. Jared’s wife holds Enoch. The tree is old and wide now.
-  - 5:19: Summer. Enoch is grown.
-  - 5:20: Autumn. Jared is gone; a sixth cairn.
-  - 5:21: Spring. Enoch’s wife holds Methuselah.
-  - 5:22: Clear, bright day. Enoch walks up the ridge with a light beside him, past the cairns, while Methuselah watches from home.
-  - 5:23: Evening. Enoch stands near the top of the ridge, looking up, the light with him.
-  - 5:24: Light floods the summit; Enoch rises into it and is not there. No cairn is raised for him.
-  - 5:25: Spring. Methuselah’s wife holds Lamech.
-  - 5:26: Summer. Lamech is grown.
-  - 5:27: Autumn. Methuselah, oldest of all, lies down and is gone; a seventh cairn.
-  - 5:28: Spring. Lamech’s wife holds a son.
-  - 5:29: Dusty light. Lamech holds the child, Noah, at the edge of a stony field where his kin bend to the work.
-  - 5:30: Summer. Noah is grown.
-  - 5:31: Autumn. Lamech is gone; the eighth cairn completes the row.
-  - 5:32: Deep sunset. Noah, white-haired, stands with his three sons, Shem, Ham and Japheth.
+  - 5:1: Dawn on an empty hill with one young tree. Adam stands on it alone, and light comes down round him.
+  - 5:2: Eve stands beside him, and the light comes down on them both.
+  - 5:3: From inside a shelter of hides, looking out at spring: Eve holds a newborn son, Seth, and Adam bends to see him.
+  - 5:4: The valley from above in summer. A few tents stand by the river, and Seth is grown.
+  - 5:5: Evening on the hill. Adam, white-haired, lies down by the tree, and is gone; his son lays stones over the place.
+  - 5:6: Inside a goat-hair tent, at the time of the ripe grain: Seth’s wife holds their son Enos.
+  - 5:7: The valley again, under a white sky: more tents, and the first fields.
+  - 5:8: Rain on the hill. Seth is laid beside his father; a second cairn.
+  - 5:9: A striped tent, with blue hills beyond its door: Enos’s wife holds Cainan.
+  - 5:10: The valley in the evening of harvest, the herds coming down to the river.
+  - 5:11: A red, windy dusk, leaves blowing. Enos is gone; a third cairn.
+  - 5:12: A house of reeds, with snow in the doorway: Cainan’s wife holds Mahalaleel.
+  - 5:13: The valley white with snow, smoke going up from many roofs.
+  - 5:14: A snowy evening on the hill. Cainan is gone; a fourth cairn.
+  - 5:15: A brick house now: Mahalaleel’s wife holds Jared in its doorway.
+  - 5:16: The valley in spring, green fields over both slopes.
+  - 5:17: Night, under a thin moon. Mahalaleel is gone; a fifth cairn.
+  - 5:18: A larger house of brick: Jared’s wife holds Enoch. The tree outside is old.
+  - 5:19: The valley in high summer, a town grown up along the river.
+  - 5:20: A smoky dusk. Jared is gone; a sixth cairn.
+  - 5:21: A plastered room with an arched door: Enoch’s wife holds Methuselah.
+  - 5:22: A clear, bright day on the hill. Enoch walks up past the cairns with a light beside him, and his son watches him go.
+  - 5:23: Evening. Enoch stands near the top of the hill, the light with him.
+  - 5:24: The light floods the summit. Enoch goes up into it and is not there; no cairn is raised for him.
+  - 5:25: A new room, its door onto blossom: Methuselah’s wife holds Lamech.
+  - 5:26: The valley full of houses and orchards.
+  - 5:27: Pale blossom blowing over the hill at dusk. Methuselah, oldest of all, is gone; a seventh cairn.
+  - 5:28: A wide plastered house: Lamech’s wife holds a son.
+  - 5:29: Hot noon on a stony field where his kin toil. Lamech holds up the child and names him Noah: this one shall comfort us.
+  - 5:30: The valley below, the river shining, Noah grown.
+  - 5:31: Night, under every star. Lamech is gone; the eighth cairn completes the row.
+  - 5:32: Deep sunset on the hill. Noah, white-haired, stands at the end of the row with his three sons, Shem, Ham and Japheth.
 - [x] **Noah Builds the Ark** (Genesis 6): The earth fills with violence; God tells Noah, who found grace, to build an ark for his family and the animals.
   - 6:1: Hot hazy noon over a crowded city. People fill the street; women carry newborn daughters.
   - 6:2: Men go to the women they choose and stand with them.
@@ -165,7 +165,7 @@ A checked story has its own diorama. Under it is what happens in the scene at ea
   - 6:11: Red dusk over the city: fires on the roofs, and fighting in the street.
   - 6:12: A searching light sweeps slowly across the city.
   - 6:13: Noah kneels in his field as the light comes close; his sons stand behind him.
-  - 6:14: Bright morning. Noah and his sons work timber; the keel and ribs of the ark rise.
+  - 6:14: Bright morning. The cypress grove comes down around them; the keel and ribs of the ark rise.
   - 6:15: Japheth holds a cord at one end of the frame while Noah walks its whole length.
   - 6:16: Boards cover the ribs; a door takes shape in the side, a window under the roof.
   - 6:17: Dark clouds gather far off on the horizon. Noah and his sons stop and look up.
@@ -645,7 +645,7 @@ A checked story has its own diorama. Under it is what happens in the scene at ea
   - 1:22: A red evening on the terrace above the river. Pharaoh points to the Nile and gives his charge.
 - [x] **The Birth of Moses** (Exodus 2): Moses is saved from the Nile, raised in Pharaoh’s house, and flees to Midian.
   - 2:1: Rose morning by the Nile. At a reed-roofed hut, a man of Levi takes a daughter of Levi by the hand.
-  - 2:2: Night. She sits at the door with her goodly son, hidden by lamplight, under three moons.
+  - 2:2: Night. She sits at the door with her goodly son, hidden by lamplight, as the moon wastes and fills again.
   - 2:3: Day. She carries him to the river and lays the little ark of bulrushes in the flags.
   - 2:4: His sister stands afar off, watching it rock among the reeds.
   - 2:5: Pharaoh’s daughter comes down the white steps to wash; she sees the ark, and her maid wades to fetch it.

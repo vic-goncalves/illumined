@@ -6,13 +6,15 @@
 // a well shines where she had not seen it. Back at Beersheba, a clear morning for the oath with
 // Abimelech: the flocks given, seven ewe lambs penned apart, hands raised over the well. Last, a grove
 // of tamarisks grows up by the well, and Abraham calls on the everlasting God.
+// Its own: the well. A great stone curb stands close to us in rose-coloured loess, and everything at
+// Beersheba happens around it. The wilderness is the opposite: white, flat, shimmering, with nothing in it.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
-  const WORLD_W = 1320;
-  const HORIZON = 178;
+  const { PAL, vnoise, bayer, clamp, lerp } = D;
+  const WORLD_W = 1400;
+  const HORIZON = 146;
   const FEET = 236;
-  const TENT_S = 80, FEAST = 210, WELL = 400, PEN = 340, SHRUB = 900, SPRING = 990, HAGAR_SIT = 1050, GROVE = 470;
+  const TENT_S = 80, FEAST = 210, WELL = 400, PEN = 340, SHRUB = 900, SPRING = 990, HAGAR_SIT = 1050, GROVE = 448;
 
   const SKIES = {
     rose: { cols: [0x5a5a8c, 0xa088a8, 0xeab0a8, 0xfcd0b0, 0xfff0dc], amb: [1.0, 0.88, 0.84] },
@@ -29,7 +31,7 @@
   const n_ = (c) => Number(c.split(':')[1]);
   const skyName = (n) => (n <= 7 ? (n === 4 || n === 5 ? 'morning' : 'rose') : n <= 10 ? 'feast' : n === 11 ? 'dusk' : n <= 13 ? 'night' : n === 14 ? 'early' : n <= 19 ? 'glare' : n <= 21 ? 'paran' : n <= 32 ? 'clear' : n === 33 ? 'evening' : 'night');
   const SUN = { rose: [60, 170], morning: [140, 90], feast: [380, 110], dusk: [480, 200], night: [300, 320], early: [500, 175], glare: [700, 20], paran: [1100, 175], clear: [300, 40], evening: [560, 180] };
-  const CAM = (n) => (n <= 13 ? 30 : n === 14 ? 240 : n <= 19 ? 820 : n <= 21 ? 860 : n <= 32 ? 200 : n === 33 ? 140 : 40);
+  const CAM = (n) => (n <= 13 ? 30 : n === 14 ? 240 : n <= 19 ? 820 : n <= 21 ? 860 : n <= 32 ? 200 : n === 33 ? 170 : 66);
 
   const START = { abraham: TENT_S + 40, sarah: TENT_S + 18, hagar: TENT_S + 160, ishmael: TENT_S + 176, g1: FEAST + 40, g2: FEAST + 56, g3: FEAST + 80, king: WELL + 140, phichol: WELL + 158, wife: 1000 };
   function castFor(s) {
@@ -96,17 +98,17 @@
     at(1, -10, 0x24161a); at(2, -5, C[1]);
   }
 
+  // The well: a curb of great stones, worn by ropes, with a beam on forked posts and a trough beside it.
   function paintWell(k) {
-    const L = k.layer(34, 30);
-    L.rect(4, 16, 26, 14, (x, y) => ((x + (y >> 1) * 3) % 6 === 0 ? PAL.stone[3] : y === 16 ? PAL.stone[0] : x > 25 ? PAL.stone[3] : PAL.stone[1]));
-    L.rect(6, 15, 22, 2, PAL.ink);
-    for (const x of [6, 26]) L.rect(x, 0, 2, 16, PAL.wood[2]);
-    L.rect(6, 1, 22, 2, PAL.wood[1]);
-    L.line(17, 3, 17, 12, PAL.stone[3]);
-    L.rect(15, 12, 4, 3, PAL.wood[2]);
+    const L = k.layer(112, 76), C = [0xfcecd4, 0xdcc0a4, 0xb08c7c, 0x7c5c58];
+    for (const x of [16, 66]) { L.rect(x, 8, 4, 50, (xx) => (xx === x ? PAL.wood[0] : PAL.wood[2])); L.line(x + 1, 8, x - 3, 1, PAL.wood[1]); L.line(x + 2, 8, x + 6, 1, PAL.wood[2]); }
+    L.rect(10, 4, 66, 4, (x, y) => (y === 4 ? PAL.wood[0] : PAL.wood[2])); L.ellipse(43, 6, 5, 4, PAL.wood[3]);
+    L.line(43, 8, 43, 34, PAL.sand[1]); L.poly([[37, 32], [49, 32], [47, 43], [39, 43]], (x) => (x < 41 ? 0xa06c48 : 0x74482f)); // rope and skin bucket
+    for (let d = -38; d <= 38; d++) { const rim = 9 * Math.sqrt(1 - (d / 38.5) ** 2); for (let y = 50 - rim; y < 50 + rim; y++) { const inner = Math.hypot(d / 29, (y - 50) / 6); L.put(43 + d, y, inner < 1 ? (y < 49 ? 0x50403f : 0x1c1620) : (d * 7 + 99) % 13 < 1 ? C[2] : d < 8 ? C[0] : C[1]); }
+      for (let y = 50 + rim; y < 64 + rim; y++) { const row = Math.floor((y - 50 - rim) / 7), j = D.mod(d + row * 8, 17) < 1 || (y - 50 - rim) % 7 < 1; L.put(43 + d, y, j ? C[3] : C[clamp(Math.floor(0.5 + (d + 38) / 34 + vnoise(d / 4, y / 3, 6) * 0.8), 0, 3)]); } }
+    L.rect(84, 60, 26, 12, (x, y) => (y < 63 ? (y === 60 ? C[0] : x > 86 && x < 108 ? 0x7ca8bc : C[1]) : x > 103 ? C[3] : C[(x + y) % 9 ? 1 : 2]));
     return L;
   }
-
   D.scene({
     id: 'isaac',
     textArea: 'top',
@@ -148,26 +150,24 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'dry', HORIZON - 4, HORIZON, {
-        seed: 211,
-        color(x, wy, d, n) {
-          if (d < 1) return PAL.sand[0];
-          // stony desert eastward, sparse grass by the camp and well
-          // pale stony desert eastward, sparse grass by the camp and well
-          const east = (x - 560) / 120 > vnoise(x * 0.05, wy * 0.2, 216) * 0.6 + bayer(x, wy) * 0.4;
-          if (east) return h2(x, wy) < 0.07 ? PAL.stone[2] : n > 0.5 ? PAL.sand[0] : PAL.sand[1];
-          return h2(x, wy) < 0.09 ? PAL.green[3] : h2(x + 3, wy) < 0.04 ? PAL.green[2] : n > 0.5 ? PAL.sand[1] : PAL.sand[2];
-        },
+      const ground = k.layer(WORLD_W, 130);
+      const LOESS = [0xf0cdb4, 0xe4b498, 0xcc947c, 0xac7464, 0x8c5c54], WHITE = [0xfffcf0, 0xfcf2dc, 0xf4e2c2, 0xe4cca6, 0xccae88];
+      const east = (x, y) => (x - 570) / 130 > vnoise(x / 24, y / 8, 216) * 0.7 + bayer(x, y) * 0.3;
+      const wadi = (x) => 186 + Math.sin(x / 48) * 9 + Math.sin(x / 19) * 3;
+      D.paintLand(ground, {
+        top: 140, line: (x) => lerp(160 + Math.sin(x / 44) * 5, 150, clamp((x - 480) / 160, 0, 1)), seed: 211, cols: (x, y) => (east(x, y) ? WHITE : LOESS),
+        marks: [['grass', 2.6, [0xc4b07c, 0x94885c, 0x605c44], (x, y) => !east(x, y)], ['stone', 1, [0xfce8d4, 0xc8a090, 0x84605c], (x, y) => !east(x, y)], ['crack', 1.6, [0, 0, 0xc4a480], east], ['stone', 0.5, [0xffffff, 0xd8c4a8, 0xa08c78], east]],
+        // a dry watercourse cut into the loess, its far bank in shade
+        over: (x, y) => { const d = y - wadi(x), w = 8 * clamp((620 - x) / 160, 0, 1); return w > 1 && d > -2 && d < w ? (d < w * 0.45 ? 0x8c5450 : bayer(x, y) < 0.4 ? 0xf0d8bc : 0xe4c4a4) : null; },
       });
-      const far = k.layer(1600, 30); D.paintHills(far, true, { phase: 4.6, ripple: 0.022 });
-      const hills = k.layer(1400, 24); D.paintHills(hills, false, { phase: 0.6, ripple: 0.04, height: 14, color: (x, y) => (vnoise(x * 0.06, y * 0.2, 212) > 0.5 ? PAL.terra[1] : PAL.terra[2]) });
-      const tents = [0, 1, 2].map((i) => { const L = k.layer(40, 24); for (let y = 0; y < L.h; y++) { const half = 4 + (y / L.h) * 16; for (let x = Math.round(20 - half); x <= 20 + half; x++) L.put(x, y, i === 0 ? ((x >> 2) % 2 ? PAL.terra[3] : PAL.terra[2]) : (x >> 2) % 2 ? 0x3a302c : 0x4a3e36); } L.rect(17, L.h - 9, 6, 9, PAL.ink); return L; });
+      const far = k.layer(760, 80); D.paintRange(far, { ridge: (x) => Math.max(D.ridge(212, 66, 38, 90, 0.3)(x), 16 + D.ridge(213, 30, 20, 26, 0.8)(x) * 0.4), cols: [0xf0c4b4, 0xd4a0a0, 0xb08090, 0x8c6880], foot: 0xf0d0bc, strata: 8, grain: 12, seed: 212 });
+      const weave = [0x8c5c58, 0x643c44, 0x402a34], dark = [0x64544c, 0x463a38, 0x2c2428];
+      const tents = [D.paintTent(k, { w: 112, h: 58, poles: 4, cols: weave, stripe: 0xd89c70, open: [0.14, 0.7] }), D.paintTent(k, { w: 76, h: 42, poles: 3, cols: dark, stripe: 0x8c7460, shut: true }), D.paintTent(k, { w: 84, h: 46, poles: 3, cols: dark, stripe: 0x6c7c8c, open: [0.3, 0.8] })];
       const well = paintWell(k);
-      const shrub = k.layer(30, 12);
-      for (let i = 0; i < 40; i++) { const x = 3 + h2(i, 213) * 24, y = 2 + h2(i, 214) * 9; shrub.line(15, 11, x, y, i % 3 ? 0x7a7a54 : 0x5a5a40); }
-      const grove = [0, 1, 2].map((i) => D.paintTree(k, 'olive', 215 + i, 0.8 + i * 0.15, [0xb0b898, 0x8a9878, 0x6a7a5e, 0x4a5a46]));
-      return { ground, far, hills, tents, well, shrub, grove, stars: D.makeStars(300, 900, 170), mem: {} };
+      const shrub = D.paintPlant(k, 'broom', 214, 1.5);
+      const grove = [1.5, 1.9, 1.3].map((size, i) => D.paintPlant(k, 'tamarisk', 215 + i, size));
+      const cloud = k.layer(900, 70); D.paintCloud(cloud, 'scales', 218, [0xfff4e8, 0xf4ccbc, 0xd4a4ac], 0.5);
+      return { ground, far, tents, well, shrub, grove, cloud, stars: D.makeStars(380, 900, 170), mem: {} };
     },
 
     frame(f, s, A) {
@@ -176,26 +176,29 @@
       f.camera(s.track('cam', CAM(n), n === 15 ? 6 : 5));
       f.haze = sky === 'glare' ? 0.14 : 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (night < 0.45) D.drawSun(f, sx, sy);
+      f.wash = sky === 'glare' ? 0.35 : 0.7;
+      const glare = s.track('glare', sky === 'glare' ? 1 : 0, 3);
+      if (night < 0.45) D.shine(f, sx - f.camX * 0.04, sy, glare > 0.5 ? { r: 14, halo: 120, cols: [0xffffff, 0xfffbe8] } : undefined); else D.overcast(f);
+      D.drift(f, t, A.cloud, 0.06, 0.7, { y: 40, reveal: s.track('scales', n <= 10 || n === 33 ? 1 : 0, 3) });
       // the stars Abraham is shown (21:13) and the long nights (21:34)
       D.drawStars(f, t, A.stars, night * (n === 13 ? 1.6 : 1));
 
-      f.layer(A.far, 0.3, { y: HORIZON - 28 });
-      f.layer(A.hills, 0.55, { y: HORIZON - 18 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.tents[1], 1, { x: TENT_S - 62, y: FEET - 23 });
-      f.layer(A.tents[0], 1, { x: TENT_S - 20, y: FEET - 23 });
-      f.layer(A.tents[2], 1, { x: TENT_S + 140, y: FEET - 23 });
+      f.layer(A.far, 0.25, { y: HORIZON - 56, reveal: 1 - glare });
+      f.layer(A.ground, 1, { y: 140 });
+      D.place(f, A.tents[1], TENT_S + 78, 196);
+      D.place(f, A.tents[2], TENT_S + 196, 204);
+      D.place(f, A.tents[0], TENT_S + 16, 228);
       // the tamarisk grove, planted (21:33) and grown (21:34)
       const grow = s.track('grove', n >= 34 ? 1 : n === 33 ? 0.25 : 0, n === 33 ? 4 : 3);
-      if (grow > 0.01) A.grove.forEach((L, i) => f.layer(L, 1, { x: GROVE + i * 34 - L.w / 2, y: FEET - L.h + 2, grow: i === 0 ? grow : clamp(grow * 1.4 - 0.4, 0, 1) }));
-      f.layer(A.well, 1, { x: WELL - 17, y: FEET - A.well.h + 2 });
-      f.layer(A.shrub, 1, { x: SHRUB - 15, y: FEET - 11 });
+      if (grow > 0.01) [GROVE, 330, 520].forEach((x, i) => D.place(f, A.grove[i], x, i ? 210 : 226, { reveal: i ? clamp(grow * 1.4 - 0.4, 0, 1) : clamp((grow - 0.3) * 2, 0, 1) }));
+      if (grow > 0.01 && n === 33) for (let j = 0; j < 22 * Math.min(1, grow * 4); j++) { const S = f.at(1).as('sapling'), w = Math.sin((j / 22) * 3) * 5; S.put(GROVE, FEET - j, PAL.wood[2]); if (j > 7 && j % 2) { S.line(GROVE, FEET - j, GROVE + w, FEET - j - 5, 0x8c9c74); S.line(GROVE, FEET - j, GROVE - w, FEET - j - 5, 0x6c8060); } }
+      D.place(f, A.well, WELL + 12, FEET + 2, { flat: true });
+      D.place(f, A.shrub, SHRUB, FEET - 2);
       const P = f.at(1);
 
       // the feast (21:8-10): a long cloth with bread, a jar and lamps
       const feast = s.track('feast', n >= 8 && n <= 10 ? 1 : 0, 1.5);
-      if (feast > 0.01) { const M = f.at(1, { reveal: feast }); M.rect(FEAST + 20, FEET - 1, 90, 2, (x, y) => (y === FEET - 1 ? PAL.cream : PAL.sand[0])); for (let i = 0; i < 9; i++) { const c = [PAL.honey[2], PAL.terra[2], PAL.cream][i % 3]; M.put(FEAST + 26 + i * 10, FEET - 2, c); M.put(FEAST + 27 + i * 10, FEET - 2, c); } }
+      if (feast > 0.01) { const M = f.at(1, { reveal: feast }); M.poly([[FEAST + 22, FEET + 3], [FEAST + 116, FEET + 3], [FEAST + 124, FEET + 13], [FEAST + 14, FEET + 13]], (x, y) => (y > FEET + 10 ? 0xb04c48 : (x >> 2) % 7 === 0 ? 0xe4a878 : PAL.cream)); for (let i = 0; i < 9; i++) { const c = [PAL.honey[2], PAL.terra[2], PAL.cream][i % 3]; M.ellipse(FEAST + 28 + i * 10, FEET + 7 + (i % 2) * 2, 4, 2, 0x8c5844); M.ellipse(FEAST + 28 + i * 10, FEET + 6 + (i % 2) * 2, 3, 1.8, c); } }
       // the little boy at the feast (21:8-10), and at his father's side (21:34)
       if (n >= 8 && n <= 10) child(P, Math.round(FEAST + 20 + Math.sin(s.vt * 0.6) * 14), FEET, Math.cos(s.vt * 0.6) > 0 ? 1 : -1, t, true);
       if (n === 34) child(P, TENT_S + 56, FEET, -1, t, false);
@@ -205,24 +208,24 @@
       // flocks at the camp; the gift of sheep and oxen (21:27) and the seven ewe lambs (21:28-31)
       const gift = s.track('gift', n >= 27 && n <= 32 ? 1 : 0, 3), away = n === 32 ? clamp(s.vt / 5, 0, 1) : 0;
       for (let i = 0; i < 6; i++) {
-        let x = TENT_S + 250 + i * 14, moving = false;
+        let x = TENT_S + 236 + i * 17, moving = false;
         // four of them go over to Abimelech (21:27) and leave with him (21:32)
         if (n >= 22 && n <= 32 && i < 4) { x = Math.round(lerp(WELL - 110 + i * 12, WELL + 76 + i * 14, gift) + away * 380); moving = (gift > 0.02 && gift < 0.98) || (away > 0 && away < 1); }
-        D.creature(P, i % 3 === 2 ? 'ox' : 'sheep', x, FEET + 4 + (i % 2) * 4, { dir: n === 32 || moving ? 1 : -1, pose: moving ? undefined : 'graze', frame: t * 5 + i });
+        D.creature(P, i % 3 === 2 ? 'ox' : 'sheep', x, (n >= 22 && n <= 32 && i < 4 ? FEET + 10 : 208) + (i % 3) * 6, { dir: n === 32 || moving ? 1 : -1, pose: moving ? undefined : 'graze', frame: t * 5 + i });
       }
       const pen = s.track('pen', n >= 28 && n <= 31 ? 1 : 0, 2);
-      if (pen > 0.01) { const M = f.at(1, { reveal: pen }); for (let x = PEN - 26; x <= PEN + 26; x += 4) M.rect(x, FEET - 6, 1, 7, PAL.wood[2]); M.rect(PEN - 26, FEET - 5, 53, 1, PAL.wood[1]); for (let i = 0; i < 7; i++) D.creature(f.at(1, { reveal: pen }), 'sheep', PEN - 20 + i * 7, FEET + 1 + (i % 2) * 2, { dir: i % 2 ? 1 : -1, pose: 'graze' }); }
+      if (pen > 0.01) { const M = f.at(1, { reveal: pen }); const rail = (y, w) => { for (let x = PEN - w; x <= PEN + w; x += 9) M.rect(x, y - 10, 2, 11, PAL.wood[2]); M.line(PEN - w, y - 8, PEN + w, y - 7, PAL.wood[1]); M.line(PEN - w, y - 4, PEN + w, y - 5, PAL.wood[1]); }; rail(206, 44); for (let i = 0; i < 7; i++) D.creature(f.at(1, { reveal: pen }), 'sheep', PEN - 36 + i * 12, 212 + (i % 3) * 5, { dir: i % 2 ? 1 : -1, pose: i % 3 ? 'graze' : undefined }); rail(226, 52); }
 
       // a gazelle running before Ishmael's bow (21:20)
       if (n === 20) { const k = clamp(s.vt / 5, 0, 1); D.creature(P, 'deer', Math.round(1060 + k * 140), FEET + 2, { dir: 1, frame: t * 8 }); P.line(986, FEET - 22, 986, FEET - 10, PAL.wood[1]); }
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: (k) => (n === 14 ? { pace: 60, max: 5 } : n === 32 ? { pace: 60, max: 6 } : {}) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 2, spread: n >= 2 && n <= 14 ? 7 : 0, walk: (k) => (n === 14 ? { pace: 60, max: 5 } : n === 32 ? { pace: 60, max: 6 } : {}) });
 
       // light: on Sarah (21:1), on Abraham at night (21:12), from heaven on Hagar (21:17-19), on the oath (21:31) and on the grove (21:33)
       const L = (key, on, x, r, k) => { const a = s.track(key, on ? 1 : 0, 2); if (a > 0.01) f.light(x, FEET - 20, r, a * k, 1); return a; };
       L('lSarah', n === 1, TENT_S + 18, 50, 0.7);
       A.voice = L('lNight', n === 12, TENT_S + 100, 60, 0.9);
-      A.angel = L('lHagar', n >= 17 && n <= 18, HAGAR_SIT - 30, 80, 0.9);
+      A.oath = s.track('oath', n === 24 ? 1 : 0, 1.5); A.angel = L('lHagar', n >= 17 && n <= 18, HAGAR_SIT - 30, 80, 0.9);
       L('lOath', n === 31, WELL, 70, 0.7);
       L('lGrove', n === 33, GROVE, 60, 0.6);
       // lamps in the tents at night
@@ -232,10 +235,11 @@
 
     post(f, s, A) {
       const t = s.now, n = A.n;
-      if (A.angel > 0.01) for (let i = 0; i < 30; i++) { const k = (t * 0.2 + h2(i, 1)) % 1; f.add(f.sx(HAGAR_SIT - 30, 1) + (h2(i, 2) - 0.5) * 60, k * 200, 0.4 * A.angel * (1 - k), 0.38 * A.angel * (1 - k), 0.26 * A.angel * (1 - k)); }
+      if (A.oath > 0.01) D.shaft(f, t, f.sx(WELL - 40, 1), FEET, A.oath * 0.6, { spread: 26, lean: 40 }); // I will swear (21:24)
+      if (A.angel > 0.01) D.shaft(f, t, f.sx(HAGAR_SIT - 24, 1), FEET, A.angel, { spread: 44, lean: 60, color: 0xffffff });
       if (A.voice > 0.01) for (let i = 0; i < 16; i++) { const a = t * 0.5 + i * 0.8; f.add(f.sx(TENT_S + 100, 1) + Math.cos(a) * 18, FEET - 40 + Math.sin(a * 1.3) * 10, 0.4 * A.voice, 0.38 * A.voice, 0.26 * A.voice); }
       // heat shimmer in the wilderness
-      if (n >= 15 && n <= 19) for (let i = 0; i < 50; i++) f.blend(((h2(i, 1) * 520 + t * 12) % 520) - 20, HORIZON + 4 + h2(i, 3) * 40 + Math.sin(t * 3 + i) * 1.5, PAL.cream, 0.3);
+      if (n >= 15 && n <= 19) for (let y = 148; y < 172; y++) for (let x = 0; x < f.W; x++) { const a = vnoise(x / 60 + t * 0.15, y / 2.2 + Math.sin(t * 2 + y) * 0.3, 219) * Math.sin(((y - 148) / 24) * Math.PI); if (a > 0.36 + bayer(x, y) * 0.4) f.blend(x, y, 0xc4d8e8, 0.6); }
     },
   });
 })(globalThis.Diorama);

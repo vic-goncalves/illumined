@@ -3,12 +3,15 @@
 // course of one long day, from Shem at dawn to Terah's sons at sunset, and on to Ur of the Chaldees,
 // a walled city with a stepped temple under a crescent moon. There Haran dies; Abram and Nahor marry;
 // Sarai has no child. At dawn Terah takes his household back up the river to Haran, and dies there.
+// Its own: the only scene where half the frame is water. A long level reach of the Euphrates slides by,
+// every camp and palm doubled in it, reeds passing close in front; the land goes from alpine foothills to
+// bare silt as the river runs down to Ur.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth } = D;
+  const { h2, vnoise, bayer, clamp } = D;
   const HORIZON = 186;
-  const FEET = 228; // the far bank, where the camps stand; the river runs in front of it
-  const RIVER = [234, 252];
+  const FEET = 214; // the far bank, where the camps stand; the river runs in front of it
+  const RIVER = [221, 270];
   const STEP = 250;
   const campX = (g) => 300 + g * STEP;
   const UR = campX(9) + 60;
@@ -80,28 +83,33 @@
   const START = { father: 300, mother: 282, son: 320, kin: 260, terah: campX(8), abram: campX(8) + 20, nahor: campX(8) + 34, haran: campX(8) + 48, lot: UR + 36, sarai: UR - 26, milcah: UR + 8,
     terahH: HARAN + 40, abramH: HARAN + 66, saraiH: HARAN + 80, lotH: HARAN + 94 };
 
-  function paintCamp(L, seed) {
-    for (const [x, w, h] of [[0, 22, 14], [24, 18, 12], [44, 20, 13]]) {
-      for (let y = 0; y < h; y++) { const half = 2 + (y / h) * (w / 2 - 2); for (let i = Math.round(w / 2 - half); i <= w / 2 + half; i++) L.put(x + i, L.h - h + y, Math.floor((i + seed) / 3) % 2 ? PAL.wood[3] : PAL.wood[4]); }
-      for (let y = L.h - 5; y < L.h; y++) L.put(x + Math.floor(w / 2), y, PAL.ink);
-    }
-  }
-  function paintUr(L) {
-    const T = PAL.terra, S = PAL.sand;
-    for (let x = 0; x < L.w; x++)
-      for (let y = 30; y < L.h; y++) {
-        const merlon = y < 33 && x % 6 > 2;
-        if (y < 33 && !merlon) continue;
-        L.put(x, y, x % 40 === 39 ? T[3] : y % 4 === 3 ? T[2] : vnoise(x * 0.3, y * 0.3, 7) > 0.6 ? S[1] : T[1]);
-      }
-    // the stepped temple behind the walls
-    for (let step = 0; step < 3; step++) {
-      const w = 90 - step * 26, x0 = 150 + step * 13, top = 30 - step * 10;
-      for (let y = top; y < top + 10; y++) for (let x = x0; x < x0 + w; x++) L.put(x, y, y === top ? S[0] : x === x0 + w - 1 ? T[3] : (x + y) % 5 ? S[1] : T[2]);
-    }
-    for (let y = L.h - 12; y < L.h; y++) for (let x = 120; x < 128; x++) L.put(x, y, PAL.ink); // gate
-  }
+  const bank = (x) => 222 + Math.sin(x / 70) * 2.5 + (vnoise(x / 13, 3, 9) - 0.5) * 5;
+  const south = (x) => clamp((x - 900) / (UR - 900), 0, 1); // how far down the river: green at the top, silt at Ur
+  const CLOTH = [[0xb08a70, 0x80604e, 0x54403a], [0x9c5a48, 0x744038, 0x4c2c2c], [0xd8c4a4, 0xb09a7c, 0x7c6854], [0x8c8478, 0x645e58, 0x423e3c]];
 
+  // Ur: whitewashed and brick houses stepping back to the ziggurat of the moon, and the quay below
+  function paintUr(L) {
+    const B = [0xf0c898, 0xd4a074, 0xac7650, 0x784c3c];
+    for (let step = 0, w = 170, x0 = 120; step < 4; step++, x0 += 16, w -= 34) {
+      const top = 92 - (step + 1) * 20;
+      for (let y = top; y < 100; y++) for (let x = 0; x < w; x++) {
+        const side = x > w * 0.74, batter = (y - top) * 0.1;
+        if (x < 3 - batter) continue;
+        L.put(x0 + x, y, y === top ? 0xfce8c4 : side ? (y % 3 === 2 ? 0x583838 : 0x74483e) : y % 3 === 2 ? B[2] : x % 12 > 8 ? B[2] : B[1]);
+      }
+      for (let x = 2; x < w; x++) if (x % 10 < 5) L.put(x0 + x, top - 1, 0x5c7a48); // the terraces are planted
+    }
+    for (let y = 14; y < 100; y++) { const half = 3 + y * 0.05; for (let d = -half; d <= half; d++) L.put(178 + d, y, y % 2 ? B[0] : B[3]); }
+    D.paintTown(L, { rise: (x) => 16 + 8 * Math.sin(x / 50), rows: 3, seed: 77, cols: [0xf4d8ac, 0xdcac7c, 0xb47e58, 0x7c5040], haze: 0.15 });
+    for (let x = 0; x < L.w; x++) for (let y = L.h - 7; y < L.h; y++) L.put(x, y, y === L.h - 7 ? B[0] : (x + (y >> 1) * 4) % 9 === 0 || y % 3 === 0 ? B[3] : B[2]);
+  }
+  // beehive houses of mud: Haran
+  function paintHives(L) {
+    for (let i = 0; i < 6; i++) {
+      const cx = 14 + i * 19, w = 9 + h2(i, 4) * 2, h = 20 + h2(i, 5) * 8, y0 = L.h - 1 - (i % 2) * 4;
+      for (let j = 0; j < h; j++) { const half = w * Math.sqrt(1 - (j / h) ** 1.7); for (let d = -half; d <= half; d++) L.put(cx + d, y0 - j, j < 8 && Math.abs(d) < 2.4 ? 0x2a1a18 : [0xe0b88c, 0xc49870, 0xa07856, 0x785844][clamp(Math.floor(d / half * 1.3 + 1.3 + bayer(Math.round(cx + d), j) * 0.9), 0, 3)]); }
+    }
+  }
   D.scene({
     id: 'terah',
     textArea: 'top',
@@ -132,23 +140,24 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'grass', HORIZON - 4, HORIZON, {
-        seed: 71,
-        color(x, wy, d, n) {
-          if (wy >= RIVER[0] && wy < RIVER[1]) return wy === RIVER[0] ? PAL.blue[1] : (x + wy * 3) % 11 === 0 ? PAL.blue[2] : wy < RIVER[0] + 6 ? PAL.blue[3] : PAL.blue[4];
-          if (wy >= RIVER[1] && wy < RIVER[1] + 2) return PAL.green[4];
-          // drier toward Ur
-          if (x > UR - 700 && vnoise(x * 0.04, wy * 0.1, 3) > 0.5 - (x - UR + 700) / 1400) return n > 0.5 ? PAL.sand[1] : PAL.sand[2];
-          return null;
-        },
+      const line = (x) => 190 - 14 * Math.exp(-(((x - 350) / 260) ** 2)) - 7 * Math.sin(x / 110) * (1 - south(x));
+      const ground = k.layer(WORLD_W, 80);
+      const UP = [0xb8d098, 0x98b874, 0x789c56, 0x5c8044], MID = [0xd0cc98, 0xb4b478, 0x949858, 0x787c48], DOWN = [0xf0dcb0, 0xe0c08c, 0xcca470, 0xb08858];
+      D.paintLand(ground, {
+        top: 160, bottom: 232, line, seed: 71,
+        cols: (x, y) => { const d = south(x) + (vnoise(x / 40, y / 10, 5) - 0.5) * 0.4 + (bayer(x, y) - 0.5) * 0.2; return d < 0.25 ? UP : d < 0.7 ? MID : DOWN; },
+        marks: [['grass', 12, [0xb8c880, 0x88a058, 0x4c6c3c], (x, y) => h2(x, 3) > south(x) * 0.8], ['stone', 1.5, [0xe8e0d0, 0xb0a898, 0x746c64]]],
+        over: (x, y) => { const b = y - bank(x); return b > 0 ? false : b > -4 ? (b > -1 ? 0x5c4638 : h2(x, y) < 0.6 - south(x) * 0.3 ? 0x6c9048 : 0x8c7050) : null; },
       });
-      const far = k.layer(WORLD_W, 30); D.paintHills(far, true, { phase: 2.5, ripple: 0.03 });
-      const camps = GENS.map((_, g) => { const L = k.layer(64, 16); paintCamp(L, g); return L; });
-      const ur = k.layer(320, 62); paintUr(ur);
-      const harans = k.layer(64, 16); paintCamp(harans, 11);
-      const palms = [D.paintTree(k, 'palm', 151, 0.6), D.paintTree(k, 'palm', 152, 0.75)];
-      return { ground, far, camps, ur, harans, palms, mem: {} };
+      const far = k.layer(1600, 110);
+      D.paintRange(far, { ridge: (x) => 96 - Math.max(0, 1 - x / 760) * D.ridge(78, 0, -120, 64, 0.8)(x) - 4 * Math.sin(x / 60), cols: [0xc8d0dc, 0xa4b0c8, 0x8494b4, 0x6c7ca0], foot: 0xd0d0cc, snow: 9, grain: 15, seed: 78 });
+      const camps = GENS.map((_, g) => [D.paintTent(k, { w: 56 + (g % 3) * 10, h: 30, poles: 2 + (g % 2), cols: CLOTH[g % 4], stripe: g % 2 ? 0xd0a070 : null }), D.paintTent(k, { w: 36, h: 21, poles: 2, cols: CLOTH[(g + 1) % 4] })]);
+      const ur = k.layer(400, 108); paintUr(ur);
+      const hives = k.layer(130, 36); paintHives(hives);
+      const trees = [['cypress', 0.9], ['oak', 0.62], ['cypress', 0.75], ['tamarisk', 0.8], ['date', 0.75], ['tamarisk', 0.7], ['date', 0.9], ['date', 0.7], ['date', 1]].map(([kind, size], i) => D.paintPlant(k, kind, 151 + i, size));
+      const reeds = [0, 1, 2].map((i) => D.paintPlant(k, 'papyrus', 161 + i, 0.8 + i * 0.15, [0xb0a058, 0x5c7c44, 0x446038, 0x2c4430]));
+      const cloud = k.layer(900, 60); D.paintCloud(cloud, 'cirrus', 79, [0xfff8ec, 0xf0dcd0], 0.6);
+      return { ground, far, camps, ur, hives, trees, reeds, cloud, line, mem: {} };
     },
 
     frame(f, s, A) {
@@ -157,31 +166,35 @@
       f.camera(s.track('cam', cameraFor(n), 5));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN(n), 3);
-      if (sky !== 'night') D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      if (sky !== 'night') D.shine(f, sx, sy, { r: 9 }); else D.overcast(f);
+      if (night < 0.9) D.drift(f, t, A.cloud, 0.12, 2, { x: -40, y: 70, reveal: 1 - night });
       D.drawStars(f, t, A.stars || (A.stars = D.makeStars(220, 560, 160)), night);
       // the crescent moon over Ur
-      const moon = s.track('moon', n >= 27 && n <= 30 ? 1 : n === 32 ? 0.6 : 0, 3);
-      if (moon > 0.01) { const sk = f.at(0.04, { sky: true, reveal: moon }); for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (Math.hypot(x, y) <= 7 && Math.hypot(x - 3, y - 2) > 6) sk.put(f.camX * 0.04 + 360 + x, 54 + y, PAL.blue[0]); }
-
-      f.layer(A.far, 0.4, { y: HORIZON - 26 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
+      if (n === 32 || (n >= 27 && n <= 30)) D.moon(f, 352, 50, 0.45, 9);
+      f.layer(A.far, 0.4, { y: 90 });
+      D.drawSea(f, t, 217, [0xd8e8ec, 0x8cb4c8, 0x5c88a8, 0x3c6488], 0.06);
+      f.layer(A.ground, 1, { y: 160 });
+      f.layer(A.ur, 1, { x: UR - 110, y: 216 - A.ur.h });
       // each generation's camp: still there behind them as the line moves on
       GENS.forEach(([, a], g) => {
         const up = s.track(`camp${g}`, s.reached(a) ? 1 : 0, 2);
-        if (up > 0.01) f.layer(A.camps[g], 1, { x: campX(g) + 16, y: FEET - 15, reveal: up, seed: g });
-        if (g % 2 === 0) f.layer(A.palms[g % 4 ? 1 : 0], 1, { x: campX(g) + 96, y: FEET - A.palms[0].h + 2 });
+        if (g !== 8) D.place(f, A.trees[g], campX(g) + 116, 206 + (g % 3) * 3);
+        D.place(f, A.trees[(g + 2) % 9], campX(g) - 76, 203);
+        if (up > 0.01) { D.place(f, A.camps[g][1], campX(g) + 92 - (g % 2) * 170, 204, { reveal: up, seed: g + 20 }); D.place(f, A.camps[g][0], campX(g) + 46, 209, { reveal: up, seed: g }); }
         // a fire at each camp after dark
-        if (up > 0.5 && night > 0.2) { f.at(1).glow(campX(g) + 8, FEET - 1, [1, 0.6, 0.25], night * 1.5); f.light(campX(g) + 8, FEET - 3, 24, 0.6 * night, 1); }
+        if (up > 0.5 && night > 0.2) { D.fire(f.at(1), t + g, campX(g) + 8, FEET + 2, 3, 9, 1); f.light(campX(g) + 8, FEET - 3, 46, 0.7 * night, 1); }
       });
       // Ur, and Haran
-      f.layer(A.ur, 1, { x: UR - 100, y: FEET - 61 });
       const P = f.at(1);
-      if (night > 0.2) for (let i = 0; i < 6; i++) { P.glow(UR - 60 + i * 44, FEET - 18, [1, 0.7, 0.35], night * 1.4); f.light(UR - 60 + i * 44, FEET - 18, 22, 0.5 * night, 1); }
+      if (night > 0.2) for (let i = 0; i < 9; i++) { const lx = UR - 92 + i * 41, ly = 184 + Math.round(h2(i, 8) * 16); P.rect(lx, ly, 2, 4, 0x2a1a18); for (let j = 0; j < 3; j++) { P.glow(lx, ly + j, [1, 0.72, 0.35], night * 1.5); P.glow(lx + 1, ly + j, [1, 0.72, 0.35], night * 1.5); } f.light(lx, ly, 26, 0.5 * night, 1); }
+      if (n >= 27 && n <= 30) f.light(UR - 10, FEET - 12, 110, 0.4 * night, 1);
       const haran = s.track('haranCamp', n >= 31 ? 1 : 0, 2);
-      if (haran > 0.01) f.layer(A.harans, 1, { x: HARAN - 40, y: FEET - 15, reveal: haran, seed: 2 });
-      if (n === 32) { P.glow(HARAN - 50, FEET - 1, [1, 0.6, 0.25], 1); f.light(HARAN - 50, FEET - 3, 30, 0.7, 1); }
-
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: () => (n === 31 ? { pace: 60, max: 6 } : {}) });
+      if (haran > 0.01) { D.place(f, A.hives, HARAN + 4, 207, { reveal: haran, seed: 2 }); D.place(f, A.hives, HARAN + 190, 202, { reveal: haran, seed: 3 }); }
+      if (n === 32) { D.fire(P, t, HARAN + 20, FEET + 3, 4, 11, 1); f.light(HARAN + 20, FEET - 3, 60, 0.75, 1); }
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 2, spread: 8, walk: () => (n === 31 ? { pace: 60, max: 6 } : {}) });
+      // reeds close by on the near bank, sliding past faster than the land
+      for (let i = 0; i < 16; i++) { const R = A.reeds[i % 3]; f.layer(R, 1.4, { x: 180 + i * 340 + h2(i, 6) * 140, y: 282 - R.h + (i % 2) * 8 }); }
     },
 
     post(f, s) {

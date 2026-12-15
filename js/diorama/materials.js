@@ -28,59 +28,6 @@
     }
   };
 
-  // A plain sun disc in the sky.
-  D.drawSun = function (f, x, y) {
-    const sk = f.at(0.04, { sky: true });
-    for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) if (Math.hypot(dx, dy) <= 8.5) sk.put(x + dx, y + dy, Math.hypot(dx, dy) < 6.5 ? PAL.honey[0] : PAL.honey[1]);
-  };
-
-  // Ground seen from the side, filling layer L whose top row sits at world row `top`, with the
-  // horizon at world row `horizon`. kind: 'grass', 'dry' (cracked earth) or 'damp'.
-  // opts.seed changes the pattern; opts.color(x, worldY, d, n) may return a colour to use instead.
-  D.paintTerrain = function (L, kind, top, horizon, opts) {
-    opts = opts || {};
-    const [t0, t1, t2, t3] = PAL.terra, G = PAL.green, seed = opts.seed || 0;
-    for (let x = 0; x < L.w; x++)
-      for (let y = 0; y < L.h; y++) {
-        const wy = y + top, d = wy - horizon;
-        if (d < 0) continue;
-        const n = vnoise(x * 0.14, wy * 0.3, (kind === 'grass' ? 9 : 3) + seed) * 0.6 + vnoise(x * 0.04, wy * 0.08, 4 + seed) * 0.4 + bayer(x, wy) * 0.08;
-        let c = opts.color && opts.color(x, wy, d, n);
-        if (c === undefined || c === null) {
-          if (kind === 'dry') {
-            c = n > 0.62 ? t1 : n > 0.4 ? t2 : t3;
-            if (Math.abs(vnoise(x * 0.09, wy * 0.22, 31 + seed) - 0.5) < 0.025 && d > 6) c = PAL.terra[4]; // cracks
-            if (d < 1) c = t0;
-          } else if (kind === 'damp') {
-            c = n > 0.55 ? t2 : t3;
-            if (h2(x, wy) < 0.04) c = G[4];
-          } else {
-            c = n > 0.6 ? G[2] : n > 0.33 ? G[3] : G[4];
-            if (d < 2) c = G[1];
-            else if (h2(x, wy) < 0.06) c = G[1];
-            else if (h2(x, wy + 1) < 0.06) c = G[2];
-            else if (h2(x + 1, wy) < 0.03) c = G[5];
-          }
-        }
-        L.put(x, y, c);
-      }
-  };
-
-  // A band of hills along the top of layer L. far: hazy blue distance. opts.phase and opts.ripple
-  // shape the skyline; opts.color(x, y) colours near hills (green by default).
-  D.paintHills = function (L, far, opts) {
-    opts = opts || {};
-    const phase = opts.phase || 0, ripple = opts.ripple || (far ? 0.037 : 0.06);
-    for (let x = 0; x < L.w; x++) {
-      const top = far
-        ? Math.round(30 - 14 * Math.max(0, Math.sin(x * 0.01 + phase)) - 6 * Math.sin(x * ripple))
-        : Math.round((opts.height || 26) - 8 * Math.sin(x * 0.018 + phase) - 4 * Math.sin(x * ripple));
-      for (let y = top; y < L.h; y++)
-        L.put(x, y, far ? (y < top + 2 ? PAL.blue[1] : PAL.blue[2])
-          : opts.color ? opts.color(x, y) : vnoise(x * 0.08, y * 0.2, 5) > 0.55 ? PAL.green[3] : PAL.green[4]);
-    }
-  };
-
   // Moves someone toward world x = target, at a walking pace (distance / pace seconds, within
   // [min, max]). mem keeps their last position between frames. Returns { x, walking, dir }.
   D.walk = function (s, mem, key, target, opts) {
@@ -101,17 +48,20 @@
   // headed for, so nothing slides). A cast entry may set `person` (a D.PEOPLE name, when several people
   // share one look), `scale` (drawn that many times larger), `y` (feet row, overriding o.feet) and
   // `backward` (keeps facing `dir` while walking the other way).
-  // o: feet(x) (ground row at x), walk(key) (D.walk options), fade (seconds). Returns where each is.
+  // o: feet(x) (ground row at x), walk(key) (D.walk options), fade (seconds), spread (how many rows
+  // people stand apart from front to back, so a group is a group and not a line). Returns where each is.
   D.drawCast = function (f, s, mem, cast, start, o) {
     o = o || {};
     const t = s.now, at = {};
-    const keys = Object.keys(start).sort((a, b) => (cast[a]?.z ?? cast[a]?.x ?? 0) - (cast[b]?.z ?? cast[b]?.x ?? 0));
+    const apart = (key) => (o.spread ? Math.round((D.h2(key.length * 31 + key.charCodeAt(0), key.charCodeAt(key.length - 1)) - 0.5) * o.spread) : 0);
+    const order = (key) => cast[key]?.z ?? (o.spread ? (cast[key]?.y ?? 240) * 10000 + apart(key) * 10000 : 0) + (cast[key]?.x ?? 0);
+    const keys = Object.keys(start).sort((a, b) => order(a) - order(b));
     for (const key of keys) {
       const want = cast[key];
       const shown = s.track(`${key}Shown`, want ? 1 : 0, (want && want.fade) || o.fade || 1.6);
       const step = D.walk(s, mem, key, want ? want.x : mem[`${key}Target`] ?? start[key], (o.walk && o.walk(key)) || {});
       if (!want || shown <= 0.01) continue;
-      const who = want.person || key, x = Math.round(step.x), y = want.y ?? (o.feet ? o.feet(x) : 240);
+      const who = want.person || key, x = Math.round(step.x), y = want.y ?? (o.feet ? o.feet(x) : 240) + apart(key);
       const pose = step.walking ? 'walk' : want.pose || 'stand';
       const opts = { ...want, who, pose, dir: step.walking && !want.backward ? step.dir || want.dir : want.dir, frame: t * 4 + key.length,
         blink: want.blink || ((t + key.length * 0.7) % 4.6) < 0.12, wind: Math.sin(t * 0.9) * (o.wind ?? 0.6) };
@@ -126,49 +76,58 @@
   // A painter that draws k times larger around the anchor (ax, ay), which stays put.
   D.scaled = function (P, ax, ay, k) {
     const S = {
-      put(x, y, c) { for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) P.put(ax + (x - ax) * k + i, ay + (y - ay) * k + j - (k - 1), c); },
+      put(x, y, c) { if (typeof c === 'function') c = c(Math.round(x), Math.round(y)); for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) P.put(ax + (x - ax) * k + i, ay + (y - ay) * k + j - (k - 1), c); },
       glow(x, y, c, a) { for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) P.glow(ax + (x - ax) * k + i, ay + (y - ay) * k + j - (k - 1), c, a); },
     };
     if (P.as) S.as = (name) => D.scaled(P.as(name), ax, ay, k);
+    if (P.shadow) S.shadow = (x, y, half, tall) => P.shadow(ax + (x - ax) * k, ay + (y - ay) * k, half * k, tall * k);
     return D.shapes(S);
   };
 
   // ---- shared props and water
 
-  // The ark (Genesis 6:14-16): about two and a half people tall and 280 pixels long, so it dwarfs the
-  // family while keeping a barge's shape. Keel along the bottom row. stage: 'frame' (keel, ribs and
-  // scaffold), 'planked' (bare gopher-wood boards) or 'pitched' (finished: pitch within and without,
-  // roof, a window a cubit high under it, a door in the side, three storeys). D.ARK.door is the door's
-  // rectangle within the layer, for scenes that open and shut it.
-  D.ARK = { w: 280, h: 64, door: [176, 32, 14, 22] };
+  // The ark (Genesis 6:14-16): a great round-bellied hull, four people high, its planks sweeping up at
+  // bow and stern. Keel along the bottom row. stage: 'frame' (keel, curved ribs and scaffold), 'planked'
+  // (bare gopher-wood boards) or 'pitched' (finished: pitch within and without, a roofed house on the
+  // deck, a window a cubit high under its eaves, a door in the side, three storeys). D.ARK.door is the
+  // door's rectangle within the layer and D.ARK.window the window's row, for scenes that use them.
+  D.ARK = { w: 290, h: 100, door: [184, 58, 18, 32], window: 23 };
   D.paintArk = function (L, stage) {
-    const W = PAL.wood, Wd = L.w, keel = L.h - 1, hullTop = 20;
-    const inside = (x, y) => x >= 8 - (y - hullTop) * 0.25 + 6 && x <= Wd - 6 - (y - hullTop) * 0.12;
+    const W = PAL.wood, w = L.w, keel = L.h - 1, deck = 30, mid = w / 2;
+    const sheer = (x) => ((x - mid) / mid) ** 2 * 9; // how far the planks rise toward bow and stern
+    const top = (x) => Math.round(deck - sheer(x)), half = (y) => mid - 3 - 30 * clamp((y - deck + 9) / (keel - deck + 9), 0, 1) ** 2.4;
+    const inside = (x, y) => y >= top(x) && Math.abs(x - mid) <= half(y);
     if (stage === 'frame') {
-      for (let x = 10; x < Wd - 6; x++) { L.put(x, keel, W[3]); L.put(x, keel - 1, W[2]); }
-      for (let x = 14; x < Wd - 10; x += 12) for (let y = hullTop; y < keel; y++) L.put(x + Math.round((y - hullTop) * 0.1), y, (y + x) % 7 ? W[1] : W[2]);
-      for (let x = 14; x < Wd - 10; x++) { L.put(x, hullTop, W[2]); L.put(x, hullTop + 15, W[2]); }
-      for (let x = 4; x < Wd; x += 34) for (let y = 6; y < keel; y++) L.put(x, y, W[3]); // scaffold poles
-      for (let x = 4; x < Wd - 30; x += 34) for (let k = 0; k < 30; k++) L.put(x + k, 6 + (k % 2), W[3]);
+      for (let x = 34; x < w - 34; x++) for (let j = 0; j < 4; j++) L.put(x, keel - j, j === 3 ? W[0] : W[2]);
+      for (let i = -11; i <= 11; i++) for (let y = deck - 8; y < keel; y++) {
+        const x = mid + (i / 11) * half(y);
+        if (y >= top(x)) { L.put(x, y, i < 0 ? W[1] : W[2]); L.put(x + 1, y, W[0]); L.put(x + 2, y, W[3]); }
+      }
+      for (const dy of [0, 26, 48]) for (let x = 4; x < w - 4; x++) if (inside(x, deck + dy)) { L.put(x, deck + dy - Math.round(sheer(x)), W[0]); L.put(x, deck + dy - Math.round(sheer(x)) + 1, W[2]); }
+      for (let x = 10; x < w; x += 45) { for (let y = 8; y < keel; y++) { L.put(x, y, W[3]); L.put(x + 1, y, W[2]); } for (const y of [24, 50, 74]) for (let j = 0; j < 38 && x + j < w; j++) L.put(x + j, y, W[2]); L.line(x, 74, x + 38, 50, W[3]); }
       return;
     }
-    const pitched = stage === 'pitched', storeys = [hullTop + 14, hullTop + 29];
-    for (let y = hullTop; y <= keel; y++)
-      for (let x = 0; x < Wd; x++) {
-        if (!inside(x, y)) continue;
-        const board = (y - hullTop) % 4 === 3, storey = storeys.includes(y), n = vnoise(x * 0.25, y * 0.5, 61);
-        L.put(x, y, pitched ? (storey ? 0x4a3a30 : board ? 0x241c1c : n > 0.62 ? 0x4a3a30 : 0x362a26) : storey ? W[2] : board ? W[1] : n > 0.6 ? W[0] : W[1]);
-      }
-    if (!pitched) return;
-    // roof, and the window band beneath it
-    for (let y = 4; y < hullTop; y++) {
-      const inset = 16 + (hullTop - y) * 1.8;
-      for (let x = Math.round(inset); x < Wd - inset + 6; x++) L.put(x, y, y >= hullTop - 3 ? (x % 5 ? 0x1a1414 : W[2]) : y === 4 ? W[1] : (x + y) % 6 ? W[2] : W[3]);
+    const cols = stage === 'pitched' ? [0x7a5c48, 0x5a4236, 0x40302c, 0x2c2022, 0x1e171a] : [0xe8c89c, 0xd0a67a, 0xb0865e, 0x8e6a4a, 0x6a4e3c];
+    for (let y = 0; y <= keel; y++) for (let x = 0; x < w; x++) {
+      if (!inside(x, y)) continue;
+      const row = y + sheer(x) * (1 - (y - deck) / (keel - deck) * 0.6), plank = Math.floor(row / 5), u = (y - deck) / (keel - deck), side = (x - mid) / half(y);
+      // light on the swell of the side, shadow under the belly and toward the stern
+      let tone = 0.8 + Math.abs(u - 0.22) * 2.4 + Math.max(0, side) * 0.9 + (vnoise(x / 9 + plank * 5, plank, 61) - 0.5) * 1.1;
+      if (Math.floor(row) % 5 === 4) tone += 1.2; // seams
+      if ((x + plank * 37) % 58 === 0) tone += 1;
+      if (Math.abs(row - deck - 26) < 1.2 || Math.abs(row - deck - 49) < 1.2) tone = 0.2 + Math.max(0, side); // the storeys' wales
+      if (y - top(x) < 3) tone = 0;
+      L.put(x, y, cols[clamp(Math.floor(tone + bayer(x, y) * 0.8), 0, 4)]);
+    }
+    if (stage !== 'pitched') return;
+    for (let y = 2; y < deck; y++) {
+      const ridge = 62 - (y - 2) * 1.5;
+      if (y < 20) for (let x = Math.round(ridge); x < w - ridge; x++) L.put(x, y, y === 2 ? 0xb89470 : (x + y * 0.7) % 8 < 1 ? cols[2] : y > 17 ? cols[3] : bayer(x, y) * 0.9 + (y - 2) / 22 > 0.9 ? cols[1] : cols[0]);
+      else for (let x = 42; x < w - 42; x++) if (y < top(x)) L.put(x, y, y >= 22 && y <= 25 && x % 9 > 1 ? 0x140e10 : x % 9 === 0 ? cols[0] : cols[2]);
     }
     const [dx, dy, dw, dh] = D.ARK.door;
-    for (let y = dy; y < dy + dh; y++) for (let x = dx; x < dx + dw; x++) L.put(x, y, x === dx || x === dx + dw - 1 || y === dy ? W[1] : (x - dx) % 4 === 0 ? W[3] : W[2]);
+    for (let y = dy; y < dy + dh; y++) for (let x = dx; x < dx + dw; x++) L.put(x, y, x < dx + 2 || x > dx + dw - 3 || y < dy + 2 ? 0xa07c5c : (y - dy) % 10 === 5 ? cols[3] : (x - dx) % 5 === 0 ? cols[2] : 0x7e6048);
   };
-
   // Heavy clouds: a bank of billows, lit on top and dark beneath, transparent around them.
   D.paintClouds = function (L, seed, cols) {
     cols = cols || [PAL.stone[2], PAL.stone[3], PAL.stone[4], 0x3a3440];

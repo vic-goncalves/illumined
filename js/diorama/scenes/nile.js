@@ -6,15 +6,18 @@
 // mountains of Midian: a well with stone troughs, the priest's daughters and their flock, his tent, a
 // wife and a son for the stranger. Last, night by the river, the people crying out, and a light from
 // heaven coming down to them.
+// Its own: the water. We look from the river itself, through papyrus taller than anyone, and whatever
+// happens on the bank happens again upside down below it. Midian has none: rose sand, and great bare
+// rocks standing up out of it like ships.
 (function (D) {
   'use strict';
   const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
-  const WORLD_W = 1720;
+  const WORLD_W = 1740;
   const HORIZON = 150;
-  const FEET = 202;
-  const SHORE = 208; // the river runs from here to the bottom of the picture
-  const RIVER_END = 900;
-  const HUT = 90, ARK = 304, STEPS = 600, YARD = 780, WELL = 1250, TENT = 1490;
+  const FEET = 204;
+  const SHORE = 212; // the river runs from here to the bottom of the picture
+  const RIVER_END = 1070;
+  const HUT = 90, ARK = 304, STEPS = 600, YARD = 860, WELL = 1250, TENT = 1490;
 
   const SKIES = {
     rose: { cols: [0x4c5a8c, 0x9a90b0, 0xe4b4a8, 0xf8d4b4, 0xfff0dc], amb: [1.0, 0.9, 0.86] },
@@ -30,9 +33,9 @@
   const n_ = (c) => Number(c.split(':')[1]);
   const skyName = (n) => (n === 1 ? 'rose' : n === 2 ? 'lamp' : n <= 10 ? 'river' : n <= 14 ? 'heat' : n === 15 ? 'flight' : n <= 20 ? 'midian' : n <= 22 ? 'dusk' : n === 23 ? 'night' : 'mercy');
   const SUN = { rose: [60, 140], lamp: [300, 320], river: [400, 40], heat: [700, 20], flight: [1300, 140], midian: [1200, 50], dusk: [1500, 150], night: [300, 320], mercy: [240, 150] };
-  const CAM = (n) => (n <= 2 ? 0 : n <= 4 ? 110 : n <= 10 ? 260 : n <= 14 ? 480 : n === 15 ? 1040 : n <= 17 ? 1040 : n <= 22 ? 1220 : 60);
+  const CAM = (n) => (n <= 2 ? 0 : n <= 4 ? 110 : n <= 10 ? 260 : n <= 14 ? 600 : n === 15 ? 1080 : n <= 17 ? 1080 : n <= 22 ? 1220 : 60);
 
-  const START = { amram: HUT + 30, mother: HUT + 14, miriam: 210, princess: STEPS + 40, maid1: STEPS + 64, maid2: STEPS + 84, moses: 700, egyptian: YARD + 20, heb1: YARD + 40, heb2: YARD + 60, reuel: TENT, zipporah: TENT - 40, sh1: 1120, sh2: 1140, sh3: 1160 };
+  const START = { amram: HUT + 30, mother: HUT + 14, miriam: 210, princess: STEPS + 40, maid1: STEPS + 64, maid2: STEPS + 84, moses: 780, egyptian: YARD + 20, heb1: YARD + 40, heb2: YARD + 60, reuel: TENT, zipporah: TENT - 40, sh1: 1120, sh2: 1140, sh3: 1160 };
   const DAUGHTERS = ['zipporah', 'daughter', 'daughter2', 'milcah', 'shemwife', 'hamwife', 'japhethwife'];
 
   function castFor(s) {
@@ -49,10 +52,10 @@
     }
     if (n >= 8 && n <= 10) at.mother = { person: 'jochebed', x: n === 8 ? (v < 2 ? HUT + 14 : HUT + 30) : n === 9 ? ARK + 10 : STEPS - 36, dir: n === 8 ? -1 : 1, hold: n === 9 ? 'baby' : null, hand: n === 9 ? [3, -15] : null, smile: n === 9 };
     if (n >= 11 && n <= 15) {
-      at.moses = { x: n === 11 ? 700 : n === 12 ? (v < 2.6 ? 740 : YARD + 22) : n <= 14 ? 720 : 1232, dir: n === 12 && v < 2.6 ? (Math.sin(s.now * 2) > 0 ? 1 : -1) : 1, look: n === 11 ? 'ahead' : n === 14 ? 'down' : 'ahead', pose: n === 12 && v >= 2.6 ? 'work' : n === 15 ? 'sit' : 'stand', hand: n === 13 ? [8, -14] : null, frame: s.now * 3 };
+      at.moses = { x: n === 11 ? 790 : n === 12 ? (v < 2.6 ? 830 : YARD + 22) : n <= 14 ? 810 : 1232, dir: n === 12 && v < 2.6 ? (Math.sin(s.now * 2) > 0 ? 1 : -1) : 1, look: n === 11 ? 'ahead' : n === 14 ? 'down' : 'ahead', pose: n === 12 && v >= 2.6 ? 'work' : n === 15 ? 'sit' : 'stand', hand: n === 13 ? [8, -14] : null, frame: s.now * 3 };
       if (n === 11 || n === 12 && v < 2.6) at.egyptian = { person: 'taskmaster', x: YARD + 20, dir: 1, pose: n === 11 ? 'raise' : 'stand', hold: 'staff' };
       if (n === 11) at.heb1 = { person: 'son', x: YARD + 42, dir: -1, pose: 'kneel', look: 'down' };
-      if (n === 13 || n === 14) { at.heb1 = { person: 'son', x: 760, dir: 1, pose: n === 13 ? 'raise' : 'stand', hand: n === 14 ? [8, -14] : null, look: n === 14 ? 'ahead' : 'down' }; at.heb2 = { person: 'son2', x: 776, dir: -1, pose: n === 13 ? 'kneel' : 'stand', look: 'down' }; if (n === 14) at.heb1.dir = -1; }
+      if (n === 13 || n === 14) { at.heb1 = { person: 'son', x: 850, dir: 1, pose: n === 13 ? 'raise' : 'stand', hand: n === 14 ? [8, -14] : null, look: n === 14 ? 'ahead' : 'down' }; at.heb2 = { person: 'son2', x: 868, dir: -1, pose: n === 13 ? 'kneel' : 'stand', look: 'down' }; if (n === 14) at.heb1.dir = -1; }
     }
     if (n >= 16) {
       const atWell = n <= 17, atTent = n >= 18 && n <= 22;
@@ -88,45 +91,36 @@
     at(1, -10, 0x24161a); at(2, -5, C[1]);
   }
 
-  // the white bathing steps and a canopy on four posts
+  // the palace landing: white stairs going down into the river under a painted pavilion
   function paintSteps(k) {
-    const L = k.layer(130, 70);
-    for (let i = 0; i < 6; i++) L.rect(10 + i * 6, 44 + i * 4, 120 - i * 12, 4, (x, y) => (y === 44 + i * 4 ? PAL.cream : PAL.stone[1]));
-    L.rect(14, 4, 104, 6, (x, y) => (y < 6 ? (x % 6 < 3 ? 0x7ac0c0 : PAL.cream) : (x % 4 < 2 ? PAL.honey[2] : 0xa83a2a)));
-    for (const cx of [20, 46, 86, 112]) L.rect(cx - 2, 10, 4, 34, (x, y) => (x > cx ? PAL.stone[2] : PAL.cream));
+    const L = k.layer(190, 140), W = [0xfffaf0, 0xe8dccc, 0xc0b0a8, 0x94868c];
+    for (let y = 22; y < 92; y++) for (let x = 24; x < 166; x++) if (y < 84 || x % 30 < 15) L.put(x, y, [0x4c8c98, 0x3c7484, 0x2c5c70][clamp(Math.floor(vnoise(x / 14, y / 10, 431) * 2 + bayer(x, y) * 0.7), 0, 2)]); // a blue hanging
+    L.rect(10, 4, 170, 5, (x, y) => (y === 4 ? 0xfff0c0 : 0xd8a850)); L.rect(14, 9, 162, 10, (x) => ((x >> 2) % 3 === 0 ? 0xc04c3c : (x >> 2) % 3 === 1 ? 0xf4e8d0 : 0x2c7c80)); L.rect(10, 19, 170, 3, 0xd8a850);
+    for (const cx of [22, 64, 126, 168]) { for (let y = 22; y < 92; y++) { const w = 5 + (y < 34 ? (34 - y) * 0.5 : 0); for (let d = -w; d <= w; d++) L.put(cx + d, y, y < 34 ? (D.mod(d, 3) < 1 ? 0x2c6c4c : 0x64a878) : W[d < -1 ? 0 : d < 2 ? 1 : d < 4 ? 2 : 3]); } L.rect(cx - 7, 88, 14, 4, W[1]); }
+    for (let i = 0; i < 11; i++) L.rect(i * 2, 92 + i * 5, 190 - i * 4, 5, (x, y) => (y === 92 + i * 5 ? W[0] : x > 182 - i * 4 ? W[2] : W[1]));
     return L;
   }
 
   function paintHut(k) {
-    const L = k.layer(44, 26);
-    L.rect(2, 6, 40, 20, (x, y) => (h2(x, y + 50) < 0.06 ? PAL.wood[2] : x > 37 || y === 6 ? PAL.wood[1] : PAL.wood[0]));
-    L.rect(0, 3, 44, 3, (x, y) => (x % 3 === 0 ? PAL.green[4] : PAL.sand[2]));
-    L.rect(12, 13, 7, 13, PAL.ink);
+    const L = k.layer(82, 62);
+    D.paintHouse(L, 4, 61, { w: 60, h: 40, cols: [0xe8cca4, 0xc8a480, 0xa07c60, 0x705448], side: 12, windows: [[48, 10]], door: 14, doorH: 25, beams: false, seed: 432 });
+    for (let x = 0; x < 80; x++) for (let y = 0; y < 13 - Math.abs(x - 40) * 0.12; y++) L.put(x, 22 - y, h2(x, y >> 1) < 0.3 ? 0x8c8450 : (x * 3 + y) % 7 < 2 ? 0xe0cc88 : 0xb8a464); // thatch
     return L;
   }
 
   function paintWell(k) {
-    const L = k.layer(90, 22);
-    L.rect(2, 8, 22, 14, (x, y) => ((x + (y >> 1) * 3) % 6 === 0 ? PAL.stone[3] : y === 8 ? PAL.stone[0] : PAL.stone[1]));
-    L.rect(4, 7, 18, 2, PAL.ink);
-    // the long troughs
-    for (const tx of [30, 62]) { L.rect(tx, 15, 26, 6, (x, y) => (y === 15 ? PAL.stone[0] : PAL.stone[2])); L.rect(tx + 2, 16, 22, 2, PAL.blue[3]); }
+    const L = k.layer(150, 34), C = [0xfce0cc, 0xd8ac98, 0xa87c74, 0x745058];
+    const rough = (x0, y0, w, h) => L.rect(x0, y0, w, h, (x, y) => (y === y0 ? C[0] : (y - y0) % 6 === 5 || (x + Math.floor((y - y0) / 6) * 5) % 11 === 0 ? C[3] : C[clamp(Math.floor(0.6 + ((x - x0) / w) * 1.5 + vnoise(x / 3, y / 3, 433) * 0.8), 0, 3)]));
+    rough(4, 12, 40, 21); L.ellipse(24, 12, 20, 5, C[0]); L.ellipse(24, 12, 15, 3, 0x2c2028);
+    for (const x of [56, 106]) { rough(x, 22, 40, 10); L.rect(x + 3, 22, 34, 4, (xx, y) => (y === 22 ? 0xbcdce4 : 0x5c94a8)); }
     return L;
   }
-
-  function paintTent(k) {
-    const L = k.layer(80, 32);
-    for (let y = 0; y < 32; y++) { const half = 14 + y * 0.9; for (let x = Math.round(40 - half); x <= 40 + half; x++) L.put(x, y, (x >> 2) % 2 ? 0xb88a5a : 0x9a6e46); }
-    L.rect(34, 16, 12, 16, PAL.ink);
-    return L;
-  }
-
   D.scene({
     id: 'nile',
     textArea: 'top',
     verses: {
       '2:1': 'Rose morning by the Nile. At a reed-roofed hut, a man of Levi takes a daughter of Levi by the hand.',
-      '2:2': 'Night. She sits at the door with her goodly son, hidden by lamplight, under three moons.',
+      '2:2': 'Night. She sits at the door with her goodly son, hidden by lamplight, as the moon wastes and fills again.',
       '2:3': 'Day. She carries him to the river and lays the little ark of bulrushes in the flags.',
       '2:4': 'His sister stands afar off, watching it rock among the reeds.',
       '2:5': 'Pharaoh’s daughter comes down the white steps to wash; she sees the ark, and her maid wades to fetch it.',
@@ -153,38 +147,26 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'dry', HORIZON - 4, HORIZON, {
-        seed: 401,
-        color(x, wy, d, n) {
-          if (d < 1) return PAL.sand[0];
-          const edge = RIVER_END + (vnoise(wy * 0.1, 1, 402) - 0.5) * 40;
-          if (x < edge && wy >= SHORE + Math.round(Math.sin(x * 0.05) * 1.5)) return (wy + (x >> 3)) % 7 === 0 && h2(x, wy) < 0.4 ? 0x7aa098 : n > 0.5 ? 0x4e7a74 : 0x3e6660;
-          if (x < edge && wy >= SHORE - 2) return PAL.wood[1];
-          // the green bank of the Nile, then the red sand of Midian
-          const east = (x - 960) / 140 > vnoise(x * 0.05, wy * 0.2, 403) * 0.5 + bayer(x, wy) * 0.5;
-          if (east) return h2(x, wy) < 0.02 ? PAL.terra[3] : h2(x + 3, wy) < 0.04 ? PAL.terra[1] : n > 0.5 ? PAL.terra[0] : PAL.sand[1];
-          // the trodden yard by the brick stacks
-          if ((x - 690) / 50 > vnoise(x * 0.05, wy * 0.2, 406) * 0.5 + bayer(x, wy) * 0.5) return h2(x, wy) < 0.05 ? PAL.wood[1] : n > 0.5 ? PAL.sand[1] : PAL.sand[2];
-          return h2(x, wy) < 0.07 ? PAL.green[4] : h2(x + 7, wy) < 0.05 ? PAL.sand[1] : n > 0.5 ? PAL.green[2] : PAL.green[3];
-        },
+      const ground = k.layer(WORLD_W, 126);
+      const BANK = [0xc0cc88, 0x94b05c, 0x6c9048, 0x4c7040], YARD = [0xe4cca0, 0xccac80, 0xac8c68], ROSE = [0xf4d0b8, 0xe8b498, 0xd4947c, 0xb87468, 0x945858];
+      const shore = (x) => SHORE + Math.sin(x / 33) * 2 + Math.sin(x / 13) * 1.3 + Math.max(0, x - RIVER_END + 70) ** 1.6 * 0.12;
+      const edge = (x, y) => (vnoise(x / 20, y / 7, 403) - 0.5) * 70 + (bayer(x, y) - 0.5) * 20;
+      D.paintLand(ground, {
+        top: 144, line: (x) => (x < 980 ? 160 : 160 - Math.sin(clamp((x - 980) / 240, 0, 1) * 1.57) * 6 + Math.sin(x / 50) * 2), seed: 401,
+        cols: (x, y) => { const e = x + edge(x, y); return e > 1010 ? ROSE : e > 735 ? YARD : BANK; },
+        marks: [['grass', 8, [0xc8d488, 0x80a04c, 0x405c38], (x) => x < 740], ['clod', 2, [0xf0dcb4, 0, 0x94785c], (x) => x > 760 && x < 1000], ['ripple', 2.5, [0xfce4d0, 0, 0xb87868], (x) => x > 1040]],
+        over: (x, y) => { const d = y - shore(x); return x < RIVER_END + 60 && d > 0 ? false : x < RIVER_END + 40 && d > -4 ? (d > -2 ? 0x4c4034 : 0x84684c) : null; },
       });
-      // the red mountains of Midian, low and far over the delta
-      const far = k.layer(1300, 70);
-      for (let x = 0; x < 1300; x++) {
-        const rise = clamp((x - 420) / 200, 0, 1);
-        const h = 4 + rise * (34 + 26 * Math.abs(Math.sin(x * 0.011 + 1.3)) + 8 * vnoise(x * 0.06, 0, 404));
-        for (let y = Math.round(70 - h); y < 70; y++) far.put(x, y, rise < 0.05 ? 0x9aa890 : y < 70 - h + 3 ? 0xd89078 : vnoise(x * 0.12, y * 0.25, 405) + (bayer(x, y) - 0.5) * 0.3 > 0.58 ? 0xa45a5a : 0xb86a62);
-      }
-      const palms = [0, 1, 2, 3, 4].map((i) => D.paintTree(k, 'palm', 410 + i, 0.85 + (i % 3) * 0.12));
-      const reeds = k.layer(RIVER_END, 30);
-      for (let i = 0; i < 420; i++) {
-        const x = h2(i, 420) * (RIVER_END - 20), hh = 8 + h2(i, 421) * 20;
-        if (x > STEPS - 10 && x < STEPS + 140) continue; // the steps run down into the water
-        reeds.line(x, 30, x + (h2(i, 422) - 0.5) * 4, 30 - hh, i % 3 ? PAL.green[3] : PAL.green[4]);
-        if (i % 4 === 0) reeds.put(Math.round(x + (h2(i, 422) - 0.5) * 4), Math.round(30 - hh), PAL.green[1]);
-      }
-      return { ground, far, palms, reeds, hut: paintHut(k), steps: paintSteps(k), well: paintWell(k), tent: paintTent(k), stars: D.makeStars(300, 900, 140), mem: {} };
+      // the far bank's palms and the desert edge; then the rocks of Midian, sheer sided
+      const delta = k.layer(520, 40);
+      for (let x = 0; x < delta.w; x++) { const top = 18 + Math.sin(x / 34) * 4 + Math.sin(x / 11); for (let y = Math.round(top); y < 40; y++) delta.put(x, y, y < top + 6 ? (y < top + 1 ? 0xf8e4c0 : 0xe4ccac) : vnoise(x / 4, 2, 434) * 14 + 22 > y ? 0xd4c498 : bayer(x, y) < 0.5 ? 0x8ca478 : 0x7c986c); }
+      const jebel = (seed, base, tall, len) => (x) => { const n = vnoise(x / len, 1, seed), m = vnoise(x / (len * 0.35), 2, seed + 1); return base - tall * D.smooth(clamp((n - 0.42) * 7, 0, 1)) * (0.7 + m * 0.4) - vnoise(x / 7, 3, seed) * 3; };
+      const rocksFar = k.layer(760, 110); D.paintRange(rocksFar, { ridge: jebel(435, 106, 66, 46), cols: [0xe8b8ac, 0xcc9498, 0xac7888, 0x8c6078], grain: 8, foot: 0xe8c0b0, seed: 435 });
+      const rocks = k.layer(1200, 140); D.paintRange(rocks, { ridge: (x) => (x < 560 ? 140 : jebel(436, 137, 112, 58)(x)), cols: [0xf0a888, 0xcc7864, 0x9c5458, 0x6c3c50], grain: 10, seed: 436 });
+      const palms = [1.35, 1.1, 1.25, 0.8, 1.15].map((size, i) => D.paintPlant(k, 'date', 410 + i, size));
+      const reeds = [0, 1, 2].map((i) => D.paintPlant(k, 'papyrus', 440 + i, 1.1 + i * 0.35));
+      const tent = D.paintTent(k, { w: 120, h: 56, poles: 4, cols: [0xb48c64, 0x8c6448, 0x644434], stripe: 0xe8d0a8, open: [0.3, 0.78] });
+      return { ground, delta, rocksFar, rocks, palms, reeds, hut: paintHut(k), steps: paintSteps(k), well: paintWell(k), tent, stars: D.makeStars(300, 900, 140), mem: {} };
     },
 
     frame(f, s, A) {
@@ -193,21 +175,27 @@
       f.camera(s.track('cam', CAM(n), n === 15 ? 7 : 4));
       f.haze = sky === 'heat' ? 0.15 : 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (night < 0.45) D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      const red = s.track('red', n >= 15 && n <= 22 ? 1 : 0, 3);
+      if (night < 0.45) D.shine(f, sx - f.camX * 0.04, sy); else D.overcast(f);
       D.drawStars(f, t, A.stars, night);
-      // three moons for the three months she hid him (2:2)
-      if (n === 2) { const P = f.at(0, { sky: true }); [[120, 50], [220, 36], [330, 50]].forEach(([x, y], i) => P.ellipse(x, y, 5, 5, (px, py) => ((px - x) * (i - 1) > 1 ? 0x1a2040 : PAL.cream))); }
+      // the moon, wasting and filling again through the three months she hid him (2:2)
+      if (n === 2) D.moon(f, 320, 46, 0.55 + 0.45 * Math.cos(v * 0.5), 10);
 
-      f.layer(A.far, 0.45, { y: HORIZON - 66 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      [30, 170, 430, 1010, 1600].forEach((x, i) => f.layer(A.palms[i], 0.95, { x: x - A.palms[i].w / 2, y: FEET - 10 - A.palms[i].h }));
-      f.layer(A.hut, 1, { x: HUT - 22, y: FEET - 26 });
-      f.layer(A.steps, 1, { x: STEPS - 10, y: FEET + 24 - A.steps.h });
-      f.layer(A.well, 1, { x: WELL - 13, y: FEET - 20 });
-      f.layer(A.tent, 1, { x: TENT - 40, y: FEET - 31 });
+      f.layer(A.delta, 0.2, { y: HORIZON - 26, reveal: 1 - red });
+      f.layer(A.rocksFar, 0.25, { y: HORIZON - 88, reveal: red });
+      f.layer(A.rocks, 0.6, { y: HORIZON - 116, reveal: red });
+      const onRiver = f.camX < RIVER_END;
+      if (onRiver) D.drawSea(f, t, SHORE - 4, [0xc4dcc8, 0x6c9c90, 0x44786c, 0x2c5850], 0.1);
+      f.layer(A.ground, 1, { y: 144 });
+      [[24, 192], [184, 186], [470, 190], [1046, 184], [1640, 180]].forEach(([x, y], i) => D.place(f, A.palms[i], x, y));
+      D.place(f, A.hut, HUT - 6, FEET - 6);
+      f.layer(A.steps, 1, { x: STEPS - 36, y: SHORE + 4 - 112, clipBottom: 262 });
+      D.place(f, A.well, WELL + 50, FEET - 4);
+      D.place(f, A.tent, TENT + 10, FEET - 8);
       const P = f.at(1);
       // bricks stacked in the yard, and the mound of sand (2:12 on)
-      for (let i = 0; i < 6; i++) P.rect(YARD + 56 + i * 9, FEET - 6 - (i % 2) * 3, 7, 6 + (i % 2) * 3, (x, y) => ((x + y) % 4 === 0 ? PAL.terra[3] : PAL.terra[1]));
+      for (let r = 0; r < 6; r++) for (let i = 0; i < 12 - r; i++) { const bx = YARD + 66 + i * 9 + r * 5, by = FEET - 16 - r * 5; P.rect(bx, by, 9, 5, (x, y) => (y === by ? 0xe8bc90 : x === bx || y === by + 4 ? 0x885440 : i === 11 - r ? 0x9c6850 : 0xc08c68)); }
       const mound = s.track('mound', n === 12 && v > 3 || n >= 13 && n <= 14 ? 1 : 0, 2);
       if (mound > 0.01) P.ellipse(YARD + 30, FEET, Math.round(12 * mound), Math.max(1, Math.round(4 * mound)), (x, y) => (y < FEET - 2 ? PAL.sand[0] : PAL.sand[1]));
 
@@ -216,28 +204,31 @@
       if (n === 5 && v > 4) {} else if (ark > 0.01) {
         const bob = Math.round(Math.sin(t * 1.5)), ax = ARK + (n === 5 ? Math.round(clamp((v - 3.4) / 0.6, 0, 1) * 6) : 0), ay = SHORE + 6 + bob;
         const M = f.at(1, { reveal: ark }).as('ark');
-        M.ellipse(ax, ay, 9, 3, (x, y) => ((x + y) % 3 === 0 ? PAL.honey[4] : y < ay ? PAL.honey[2] : PAL.honey[3]));
-        M.rect(ax - 7, ay - 4, 14, 2, (x, y) => (x % 2 ? PAL.honey[3] : PAL.honey[2]));
+        M.ellipse(ax, ay, 12, 5, (x, y) => ((x + y) % 3 === 0 ? PAL.honey[4] : y < ay ? PAL.honey[2] : PAL.honey[3]));
+        M.ellipse(ax + 2, ay - 4, 8, 4, (x, y) => ((x + y) % 4 === 0 ? PAL.honey[4] : PAL.honey[1]));
       }
       if (n >= 6 && n <= 10) { const M = f.at(1); M.ellipse(ARK + 20, FEET + 2, 8, 2, PAL.honey[3]); M.rect(ARK + 14, FEET - 1, 12, 1, PAL.wood[3]); }
 
-      f.layer(A.reeds, 1, { x: 0, y: SHORE - 20 });
+      // papyrus in the shallows; the nearest stands close enough to look through
+      if (onRiver) {
+        for (const [x, y, i] of [[254, 224, 0], [352, 230, 0], [446, 226, 1], [530, 230, 0], [30, 230, 1], [778, 232, 0], [970, 230, 1]]) D.place(f, A.reeds[i], x, y, { flat: true });
+        for (const x of [20, 600, 1010]) D.place(f, A.reeds[2], x, 290, { flat: true, depth: 1.25 });
+      }
 
       // the flock at the well (2:16-20) and the people crying in the night (2:23-25)
-      if (n >= 16 && n <= 22) for (let i = 0; i < 8; i++) { const near = n <= 17; D.creature(P, 'sheep', (near ? WELL + 40 : TENT + 30) + i * 11, FEET + 6 + (i % 2) * 5, { dir: i % 2 ? 1 : -1, pose: 'graze', frame: t * 4 + i }); }
-      if (n >= 23) for (let i = 0; i < 16; i++) { const x = 40 + i * 24 + Math.round(h2(i, 430) * 10); D.person(f.at(1), x, FEET - (i % 2) * 3, { who: ['son', 'daughter', 'son2', 'jochebed', 'shem', 'daughter2', 'ham', 'shemwife'][i % 8], figure: 'crowd', dir: i % 2 ? 1 : -1, pose: n === 23 ? (i % 3 ? 'kneel' : 'raise') : n === 24 ? 'raise' : i % 3 === 0 ? 'kneel' : 'stand', look: 'up' }); }
+      if (n >= 16 && n <= 22) for (let i = 0; i < 8; i++) { const near = n <= 17; D.creature(P, 'sheep', (near ? WELL + 30 : TENT + 40) + i * 19, FEET + 14 + (i % 3) * 9, { dir: i % 2 ? 1 : -1, pose: 'graze', frame: t * 4 + i }); }
+      if (n >= 23) for (let i = 0; i < 16; i++) { const x = 70 + i * 27 + Math.round(h2(i, 430) * 14); D.person(f.at(1), x, FEET + 2 - (i % 3) * 8, { who: ['son', 'daughter', 'son2', 'jochebed', 'shem', 'daughter2', 'ham', 'shemwife'][i % 8], figure: 'crowd', dir: i % 2 ? 1 : -1, pose: n === 23 ? (i % 3 ? 'kneel' : 'raise') : n === 24 ? 'raise' : i % 3 === 0 ? 'kneel' : 'stand', look: 'up' }); }
 
       // the boy Moses (2:10)
       if (n === 10) child(P, STEPS - 24, FEET, 1);
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: () => (n === 15 ? { pace: 70, max: 7 } : n === 8 ? { pace: 60, max: 3 } : {}) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + (n >= 15 && n <= 22 ? 4 : 0), spread: n >= 15 && n <= 22 ? 14 : 5, walk: () => (n === 15 ? { pace: 70, max: 7 } : n === 8 ? { pace: 60, max: 3 } : {}) });
 
-      f.water(0, SHORE, RIVER_END, 270, SHORE, 1);
       // light: the lamp at the hut (2:2), the naming (2:10), and the mercy of God (2:24-25)
-      if (n === 2) { P.glow(HUT + 12, FEET - 6, [1, 0.62, 0.28], 0.7); f.light(HUT + 16, FEET - 10, 40, 0.8, 1); }
+      if (n === 2) { D.fire(P, t, HUT + 44, FEET, 2, 8); f.light(HUT + 36, FEET - 10, 84, 0.8, 1); }
       if (n === 1) f.light(HUT + 26, FEET - 16, 40, 0.5, 1);
       if (n === 10) f.light(STEPS - 20, FEET - 10, 50, 0.6, 1);
-      if (n === 21 || n === 22) { P.glow(TENT, FEET - 8, [1, 0.62, 0.3], 0.6); f.light(TENT - 30, FEET - 14, 50, 0.6, 1); }
+      if (n === 21 || n === 22) { D.fire(P, t, TENT - 22, FEET + 14, 5, 16); f.light(TENT - 24, FEET + 4, 90, 0.7, 1); }
       A.mercy = s.track('mercy', n >= 24 ? 1 : 0, 3);
       if (A.mercy > 0.01) f.light(240, FEET - 30, 180, A.mercy * 0.7, 1);
       A.n = n;
@@ -247,7 +238,7 @@
       const t = s.now, n = A.n;
       // the cry going up (2:23), and the light coming down (2:24-25)
       if (n === 23) for (let i = 0; i < 30; i++) { const k = (t * 0.15 + h2(i, 1)) % 1; f.add(f.sx(40 + h2(i, 2) * 380, 1), FEET - 30 - k * 160, 0.12 * (1 - k), 0.14 * (1 - k), 0.22 * (1 - k)); }
-      if (A.mercy > 0.01) for (let i = 0; i < 40; i++) { const k = (t * 0.2 + h2(i, 3)) % 1; f.add(f.sx(240, 1) + (h2(i, 4) - 0.5) * 360, k * (FEET - 20), 0.4 * A.mercy * (1 - k * 0.6), 0.36 * A.mercy * (1 - k * 0.6), 0.24 * A.mercy * (1 - k * 0.6)); }
+      D.shaft(f, t, f.sx(260, 1), FEET, A.mercy, { spread: 170, lean: 70 });
       // heat shimmer in the brickyard
       if (n >= 11 && n <= 14) for (let i = 0; i < 40; i++) f.blend(((h2(i, 5) * 520 + t * 10) % 520) - 20, HORIZON + 4 + h2(i, 6) * 40 + Math.sin(t * 3 + i) * 1.5, PAL.cream, 0.25);
     },

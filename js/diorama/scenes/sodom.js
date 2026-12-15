@@ -5,9 +5,11 @@
 // a sky gone red, and the wife who looks back stands as a pillar of white salt on the road. In the
 // morning Abraham looks down on the smoke from a rock above the plain. The cave is told with a lamp, a
 // wine jar, a man asleep, and at last two children: nothing more.
+// Its own: a street like a canyon, walls on every side and torches at the bottom of it. Only when the
+// family gets out does the frame open, and then the sky itself is what comes down.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
+  const { PAL, h2, vnoise, bayer, clamp, mixc } = D;
   const WORLD_W = 1720;
   const HORIZON = 164;
   const FEET = 230;
@@ -99,58 +101,59 @@
     const P = f.at(1, { reveal: mob });
     const looks = ['son', 'son2', 'lamech', 'jabal', 'tubalcain', 'cainan', 'jared', 'ham', 'nahor', 'haran', 'egyptian', 'sodomking', 'enos', 'methuselah'];
     for (let i = 0; i < looks.length; i++) {
-      const row = i % 2, base = HOUSE - 150 + i * 16 + row * 6;
+      const row = i % 3, base = HOUSE - 160 + i * 15 + row * 5;
       const press = n === 9 ? 18 : n >= 5 && n <= 8 ? 8 : 0;
       const blind = n === 11;
       // blinded, they grope about and wander, unable to find the door
       const x = Math.round(base + press * (1 - Math.abs(i - 9) / 10) + (blind ? Math.sin(t * 0.7 + i * 1.9) * 10 : Math.sin(t * 0.5 + i) * 1.5));
       const opts = { who: looks[i], figure: 'crowd', dir: blind ? (Math.sin(t * 0.7 + i * 1.9 + 0.4) > 0 ? 1 : -1) : 1, frame: t * 3 + i, pose: blind && Math.cos(t * 0.7 + i * 1.9) > 0.2 ? 'walk' : 'stand', look: blind ? 'ahead' : n === 5 || n === 9 ? 'up' : 'ahead', hand: blind ? [7, -14] : (n === 5 || n === 9) && i % 3 === 0 ? [6, -18] : null };
-      D.person(P, x, FEET + 2 + row * 3, opts);
+      D.person(P, x, FEET + 2 + row * 7, opts);
       // torches: a stick and a flame, fallen dark when they are struck blind
       if (i % 3 === 1 && !blind) {
-        const hx = x + 3, hy = FEET + 2 + row * 3 - 18;
-        P.line(hx, hy, hx, hy + 6, PAL.wood[3]);
-        P.glow(hx, hy - 1, [1, 0.6, 0.25], 0.9); P.glow(hx, hy - 2 - ((t * 9 + i) & 1), [1, 0.82, 0.4], 0.8);
-        f.light(hx, hy - 2, 26, 0.45 * mob, 1);
+        const hx = x + 3, hy = FEET + 2 + row * 7 - 24;
+        P.line(hx, hy, hx, hy + 9, PAL.wood[3]);
+        D.fire(P, t + i * 3, hx, hy, 2, 9, 1);
+        f.light(hx, hy - 2, 62, 0.5 * mob, 1);
       }
     }
   }
 
+  const BRICK = [0xe8c098, 0xc89870, 0xa0704e, 0x6c4a3c];
   function paintCity(k) {
-    // flat-roofed houses of mud brick behind the street
-    const back = k.layer(WALL_END - 30, 60);
-    for (let i = 0; i < 18; i++) {
-      const x = i * 24 + Math.floor(h2(i, 191) * 8), w = 18 + Math.floor(h2(i, 192) * 12), h = 22 + Math.floor(h2(i, 193) * 30);
-      for (let y = back.h - h; y < back.h; y++) for (let xx = x; xx < x + w; xx++) back.put(xx, y, y === back.h - h ? PAL.sand[0] : xx === x + w - 1 ? PAL.terra[2] : vnoise(xx * 0.3, y * 0.3, i) > 0.6 ? PAL.sand[2] : PAL.terra[1]);
-      for (let j = 0; j < 2; j++) back.rect(x + 4 + j * 8, back.h - h + 6, 3, 4, 0x2a1c1c);
-    }
-    // the gate tower and the street front, with Lot's house and its door
-    const front = k.layer(WALL_END + 20, 58);
-    const B = (x, y) => { const n = vnoise(x * 0.4, y * 0.5, 194); return (y % 5 === 0 || (x + (Math.floor(y / 5) % 2) * 4) % 8 === 0) && n > 0.3 ? PAL.terra[2] : n > 0.6 ? PAL.sand[1] : PAL.sand[2]; };
-    front.rect(GATE - 70, 0, 50, front.h, B); // tower
-    for (let x = GATE - 70; x < GATE - 20; x += 6) front.rect(x, 0, 3, 2, PAL.sand[0]);
-    front.rect(GATE - 20, 14, 60, front.h - 14, B); // the gateway's wall
-    front.ellipse(GATE + 10, front.h - 12, 12, 16, 0x1c1418); front.rect(GATE - 2, front.h - 14, 25, 14, 0x1c1418); // the arch
-    for (let y = front.h - 4; y < front.h; y++) front.rect(GATE - 4, y, 4, 1, PAL.stone[3]); // the bench Lot sits on
-    front.rect(HOUSE - 40, 20, 90, front.h - 20, B); // Lot's house
-    front.rect(HOUSE - 34, 16, 78, 4, PAL.wood[2]); // its roof beam
-    front.rect(HOUSE - 5, front.h - 22, 12, 22, PAL.wood[2]); front.rect(HOUSE - 4, front.h - 21, 10, 21, (x, y) => ((x - HOUSE) % 3 === 0 ? PAL.wood[3] : PAL.wood[1])); // the door
-    front.rect(HOUSE + 20, front.h - 34, 6, 6, 0x2a1c1c); // a window
-    front.rect(WALL_END - 30, 8, 30, front.h - 8, B); // the far wall
+    const back = k.layer(WALL_END - 20, 190);
+    D.paintTown(back, { rise: (x) => 78 + 22 * Math.sin(x / 60), rows: 6, seed: 191, cols: BRICK, haze: 0.2, hazeCol: 0xc09888, lit: 0.12, x1: WALL_END - 44 });
+    // the street front: the gate and its tower, Lot's house, the far wall
+    const front = k.layer(WALL_END + 24, 138), base = front.h - 1;
+    const wall = (x0, w, h, side) => {
+      for (let y = base - h; y <= base; y++) for (let x = 0; x < w; x++) { const n = vnoise((x0 + x) / 7, y / 4, 194), j = (y % 5 === 4 || (x + (Math.floor(y / 5) % 2) * 5) % 10 === 9); let tone = 0.35 + n * 1.1 + (y - base + h) / h * 0.5 + (j ? 0.8 : 0) + (x > w - side ? 1.4 : 0); if (y - base + h < 2) tone = 0; front.put(x0 + x, y, BRICK[clamp(Math.floor(tone + bayer(x, y) * 0.8), 0, 3)]); }
+      for (let x = 0; x < w; x += 10) front.rect(x0 + x, base - h - 5, 6, 5, (xx, y) => (y === base - h - 5 ? BRICK[0] : BRICK[1]));
+    };
+    const arch = (cx, w, h, c) => { for (let y = 0; y < h; y++) { const half = y < h - w / 2 ? w / 2 : Math.sqrt(Math.max(0, (w / 2) ** 2 - (y - h + w / 2) ** 2)); for (let d = -half - 3; d <= half + 3; d++) front.put(cx + d, base - y, Math.abs(d) > half ? BRICK[0] : c(d, y)); } };
+    wall(GATE - 84, 58, 124, 12); wall(GATE - 26, 84, 84, 0); wall(GATE + 58, 36, 112, 10);
+    arch(GATE + 12, 34, 56, () => 0x1c1418);
+    front.rect(GATE - 18, base - 7, 14, 3, PAL.stone[1]); front.rect(GATE - 16, base - 4, 3, 5, PAL.stone[3]); front.rect(GATE - 8, base - 4, 3, 5, PAL.stone[3]); // the bench Lot sits on
+    // Lot's house: two storeys, an outside stair, a balcony on beams
+    const X = HOUSE - 50;
+    wall(X, 124, 92, 22);
+    front.rect(X + 8, base - 56, 96, 4, PAL.wood[2]); for (let x = X + 10; x < X + 104; x += 8) front.rect(x, base - 52, 3, 4, PAL.wood[3]);
+    for (let x = X + 8; x < X + 104; x += 4) front.rect(x, base - 66, 1, 10, PAL.wood[1]); front.rect(X + 8, base - 67, 96, 2, PAL.wood[0]);
+    for (const x of [X + 22, X + 78]) front.rect(x, base - 82, 9, 12, (xx, y) => (xx === x || y === base - 82 ? PAL.wood[1] : 0x2a1c1c));
+    front.rect(HOUSE - 11, base - 36, 24, 36, PAL.wood[0]); front.rect(HOUSE - 8, base - 33, 18, 34, (x, y) => ((y - base) % 14 === 0 ? PAL.wood[3] : (x - HOUSE) % 4 === 0 ? PAL.wood[3] : PAL.wood[2])); front.put(HOUSE + 6, base - 14, PAL.honey[2]);
+    front.rect(HOUSE + 22, base - 34, 14, 12, PAL.wood[1]); front.rect(HOUSE + 24, base - 32, 10, 9, 0x2a1c1c); // the window
+    wall(X + 124, 46, 66, 0); wall(WALL_END - 50, 56, 104, 14);
+    for (const [x, c] of [[GATE + 78, 0xa84c3c], [X + 128, 0x4c6c88]]) for (let j = 0; j < 9; j++) for (let i = 0; i < 34; i++) front.put(x + i + j * 0.5, base - 46 + j, (i >> 2) % 2 ? c : PAL.cream); // awnings
     return { back, front };
   }
 
-  // the cave mouth in the mountain, and the mountain itself rising on the right
+  // the mountain above Zoar, filling the frame, and the cave mouth in its side
+  const MX = 1120, FACE = [0xe0b090, 0xb88468, 0x8c5c50, 0x603e42];
   function paintMountain(k) {
-    const L = k.layer(560, 120);
-    for (let x = 0; x < L.w; x++) {
-      const top = Math.round(110 - Math.min(1, x / 140) * 90 + Math.sin(x * 0.05) * 4);
-      for (let y = top; y < L.h; y++) { const n = vnoise(x * 0.3, y * 0.6, 195) * 0.6 + vnoise(x * 0.05, y * 0.25, 199) * 0.4 + bayer(x, y) * 0.12; const strata = (y + Math.round(Math.sin(x * 0.04) * 3)) % 9 === 0; L.put(x, y, y < top + 2 ? PAL.stone[1] : strata ? 0x5e423c : n > 0.62 ? PAL.terra[1] : n > 0.42 ? PAL.terra[2] : PAL.terra[3]); }
-    }
-    L.ellipse(CAVE - 1180 + 10, L.h - 14, 26, 18, 0x140c10); L.rect(CAVE - 1180 - 16, L.h - 14, 52, 14, 0x140c10);
+    const L = k.layer(600, 232);
+    D.paintRange(L, { ridge: (x) => 234 - 228 * clamp(x / 290, 0, 1) ** 0.75 + D.ridge(195, 10, 22, 30, 0.8)(x) * 0.5, cols: FACE, strata: 17, grain: 24, seed: 195 });
+    const cx = CAVE - MX + 8, base = L.h - 1;
+    for (let y = 0; y < 66; y++) { const half = 54 * Math.sqrt(1 - (y / 66) ** 2) * (1 + (vnoise(y / 6, 3, 6) - 0.5) * 0.24); for (let d = -half - 5; d <= half + 5; d++) { const rim = Math.abs(d) > half; L.put(cx + d, base - y, rim ? FACE[d < 0 ? 0 : 3] : mixc(0x120c14, 0x583e3e, clamp((Math.abs(d) / half) ** 3 + (y / 66) ** 5 + (vnoise(d / 8, y / 5, 8) - 0.5) * 0.3, 0, 1))); } }
     return L;
   }
-
   D.scene({
     id: 'sodom',
     textArea: 'top',
@@ -196,27 +199,25 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'grass', HORIZON - 4, HORIZON, {
-        seed: 191,
-        color(x, wy, d, n) {
-          if (x < WALL_END + 10) return n > 0.55 ? PAL.sand[1] : n > 0.3 ? PAL.sand[2] : PAL.stone[2]; // the packed street
-          if (Math.abs(wy - FEET - 1) < 3 && vnoise(x * 0.1, wy, 9) > 0.3) return PAL.sand[0]; // the road
-          // the well-watered plain (13:10) gives way to dry ground at both ends
-          const dry = Math.max(0, (WALL_END + 120 - x) / 100, (x - 1200) / 90) - (vnoise(x * 0.05, wy * 0.15, 192) * 0.6 + bayer(x, wy) * 0.4);
-          if (dry > 0) return n > 0.55 ? PAL.sand[1] : h2(x, wy) < 0.08 ? PAL.terra[2] : PAL.sand[2];
-          return null;
+      const ground = k.layer(WORLD_W, 110);
+      const PAVE = [0xd8bc98, 0xbc9c7c, 0x9c7c64, 0x7c6050], GREEN = [0xccd89c, 0xa4b870, 0x7c9850, 0x5c7c40, 0x445e34], DRY = [0xecd8b0, 0xd4b88c, 0xb8986c, 0x98784f];
+      const land = (x) => (x < WALL_END + 40 ? 190 : 182 + Math.sin(x / 60) * 4 + Math.sin(x / 22) - 8 * Math.exp(-(((x - ZOAR) / 70) ** 2)));
+      D.paintLand(ground, {
+        top: 160, line: land, seed: 191,
+        cols: (x, y) => { const e = x + (vnoise(x / 26, y / 9, 8) - 0.5) * 90 + (bayer(x, y) - 0.5) * 40; return x < WALL_END + 4 ? PAVE : e < 620 ? DRY : e < 960 ? GREEN : DRY; },
+        marks: [['grass', 8, [0xc0cc80, 0x8ca458, 0x4c6838], (x) => x > 600 && x < 980], ['stone', 2, [0xf4e8d0, 0xbca88c, 0x7c6c5c], (x) => x > WALL_END + 20]],
+        over: (x, y, p) => {
+          if (x < WALL_END + 4 + (y - 214) * 0.8 + (vnoise(x / 9, y / 4, 11) - 0.5) * 40) { const r = Math.floor(Math.log(y - 180) * 6), w = 8 + (y - 190) * 0.22, j = (x + r * 13) % w; return j < 1 || Math.floor(Math.log(y - 179) * 6) !== r ? 0x6c5448 : h2(Math.floor((x + r * 13) / w), r) > 0.7 ? (bayer(x, y) < 0.5 ? 0xc8a888 : 0xb08c70) : null; } // paving
+          return D.trail(x, y, 236 + Math.sin(x / 57) * 4, 8, [0xf0dcb8, 0xdcc498], 9); // the road
         },
       });
-      const far = k.layer(1500, 34); D.paintHills(far, true, { phase: 2.4, ripple: 0.03 });
-      const hills = k.layer(1500, 30); D.paintHills(hills, false, { phase: 5.1, ripple: 0.05, height: 20, color: (x, y) => (vnoise(x * 0.08, y * 0.2, 196) > 0.5 ? PAL.terra[2] : PAL.terra[3]) });
+      const far = k.layer(1100, 90); D.paintRange(far, { ridge: (x) => D.ridge(192, 62, 46, 80, 0.5)(x), cols: [0xd4bcb8, 0xb49ca4, 0x948090, 0x74687c], foot: 0xd8c4b4, strata: 10, grain: 17, seed: 192 });
       const city = paintCity(k);
-      const zoar = k.layer(110, 34);
-      for (let i = 0; i < 7; i++) { const x = i * 15, h = 12 + Math.floor(h2(i, 197) * 16); zoar.rect(x, zoar.h - h, 13, h, (xx, y) => (y === zoar.h - h ? PAL.sand[0] : xx === x + 12 ? PAL.terra[2] : PAL.sand[1])); zoar.rect(x + 4, zoar.h - h + 4, 3, 3, 0x2a1c1c); }
+      const zoar = k.layer(150, 58); D.paintTown(zoar, { rise: (x) => 18 * Math.sin((x / 150) * Math.PI), rows: 3, seed: 197, cols: [0xf8e4c0, 0xdcc098, 0xb49470, 0x80685a], haze: 0.2 });
       const mountain = paintMountain(k);
-      const ledge = k.layer(140, 40); // the rock Abraham stands on (19:27-28), in the foreground
-      ledge.poly([[0, 40], [0, 10], [30, 4], [80, 8], [120, 20], [140, 40]], (x, y) => (y < 10 + x * 0.05 ? PAL.stone[2] : vnoise(x * 0.2, y * 0.2, 198) > 0.5 ? PAL.stone[3] : PAL.stone[4]));
-      return { ground, far, hills, ...city, zoar, mountain, ledge, stars: D.makeStars(260, 900, 170), mem: {} };
+      const ledge = k.layer(230, 76); // the rock Abraham stands on (19:27-28), in the foreground
+      D.paintRange(ledge, { ridge: (x) => 6 + (x / 230) ** 3 * 60 + vnoise(x / 9, 1, 198) * 5, cols: [0xd8c8b4, 0x9c8c84, 0x685c60, 0x40383e], grain: 12, strata: 14, seed: 198 });
+      return { ground, far, ...city, zoar, mountain, ledge, stars: D.makeStars(260, 900, 170), mem: {} };
     },
 
     frame(f, s, A) {
@@ -225,36 +226,36 @@
       f.camera(s.track('cam', CAM(n), n === 26 ? 5 : 6));
       f.haze = sky === 'fire' ? 0.16 : 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (night < 0.45 && sky !== 'smoke' && sky !== 'fire') D.drawSun(f, sx, sy);
+      f.wash = 0.6;
+      if (night < 0.45 && sky !== 'smoke' && sky !== 'fire') D.shine(f, sx, sy); else D.overcast(f);
       D.drawStars(f, t, A.stars, night * (sky === 'cave' || sky === 'night' ? 1 : 0.5));
 
-      f.layer(A.far, 0.3, { y: HORIZON - 30 });
-      f.layer(A.hills, 0.6, { y: HORIZON - 24 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
+      f.layer(A.far, 0.4, { y: 112 });
+      f.layer(A.ground, 1, { y: 160 });
       // the city: whole until the fire, then burnt (19:24 on)
       const burnt = s.track('burnt', n >= 25 ? 1 : 0, 4);
       const ruin = burnt > 0.01 ? [1 - burnt * 0.62, 1 - burnt * 0.68, 1 - burnt * 0.66] : null;
-      f.layer(A.back, 0.85, { y: FEET - A.back.h - 14 + Math.round(burnt * 10), tint: ruin });
-      f.layer(A.front, 1, { y: FEET - A.front.h + 1, tint: ruin });
-      f.layer(A.zoar, 1, { x: ZOAR - 20, y: FEET - A.zoar.h - 6 });
-      f.layer(A.mountain, 1, { x: 1180, y: FEET - A.mountain.h + 2 });
+      f.layer(A.back, 0.94, { y: FEET - A.back.h - 22 + Math.round(burnt * 46), tint: ruin, clipBottom: FEET - 6 });
+      f.layer(A.front, 1, { y: FEET - 6 - A.front.h + Math.round(burnt * 12), tint: ruin, clipBottom: FEET - 6 });
+      D.place(f, A.zoar, ZOAR + 26, 206);
+      f.layer(A.mountain, 1, { x: MX, y: 0 });
       const P = f.at(1);
       // lamplight: in Lot's window at night, and in the cave (19:31-35)
-      if (n >= 3 && n <= 13) { for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) P.glow(HOUSE + 20 + x, FEET - 57 + 24 + y, [1, 0.7, 0.35], 0.7); f.light(HOUSE + 23, FEET - 30, 24, 0.5, 1); }
+      if (n >= 3 && n <= 13) { for (let y = 0; y < 9; y++) for (let x = 0; x < 10; x++) if (x !== 5) P.glow(HOUSE + 24 + x, FEET - 39 + y, [1, 0.7, 0.35], 0.7); f.light(HOUSE + 29, FEET - 34, 50, 0.5, 1); }
       const lamp = s.track('lamp', n === 31 || n === 32 || n === 33 || n === 35 ? 1 : 0, 2);
-      if (lamp > 0.01) { P.glow(CAVE + 20, FEET - 2, [1, 0.6, 0.25], lamp); P.glow(CAVE + 20, FEET - 3, [1, 0.84, 0.45], lamp * (0.8 + 0.2 * Math.sin(t * 7))); f.light(CAVE + 20, FEET - 4, 36, lamp * 0.8, 1); }
+      if (lamp > 0.01) { P.ellipse(CAVE + 20, FEET - 1, 4, 1.8, PAL.terra[2]); D.fire(P, t, CAVE + 23, FEET - 2, 1, 7, lamp); f.light(CAVE + 20, FEET - 6, 84, lamp * 0.85, 1); }
       // the wine jar (19:32-35)
-      if (n >= 32 && n <= 35) { P.ellipse(CAVE + 30, FEET - 3, 3, 4, PAL.terra[2]); P.rect(CAVE + 29, FEET - 9, 3, 2, PAL.terra[3]); }
+      if (n >= 32 && n <= 35) { P.ellipse(CAVE + 34, FEET - 4, 5, 6, PAL.terra[2]); P.ellipse(CAVE + 33, FEET - 5, 2.5, 4, PAL.terra[1]); P.rect(CAVE + 32, FEET - 13, 5, 4, PAL.terra[3]); }
 
       // the angels carry a faint light of their own through the night
       const halo = s.track('halo', n >= 3 && n <= 16 ? 1 : 0, 2);
       if (halo > 0.01) for (const key of ['a1', 'a2']) if (A.mem[key] !== undefined) f.light(A.mem[key], FEET - 14, 20, halo * 0.5, 1);
       drawCrowd(f, s, t, n, s.track('mob', n >= 4 && n <= 11 ? 1 : 0, n === 11 ? 4 : 1.6));
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: (k) => (n === 16 || n === 22 ? { pace: 70, max: 5 } : n === 23 ? { pace: 26, max: 8 } : {}) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 4, spread: n >= 4 && n <= 13 ? 0 : 6, walk: (k) => (n === 16 || n === 22 ? { pace: 70, max: 5 } : n === 23 ? { pace: 26, max: 8 } : {}) });
 
       // the pillar of salt where she stood (19:26)
       const salt = s.track('salt', n >= 26 ? 1 : 0, 3);
-      if (salt > 0.01) { const S = f.at(1, { reveal: salt }).as('pillar'); for (let y = 0; y < 26; y++) { const w = y < 4 ? 2 : y > 22 ? 4 : 3; for (let x = -w; x <= w; x++) S.put(PILLAR + x, FEET - y, x === w ? PAL.cream : x <= -w + 1 ? PAL.stone[1] : PAL.stone[0]); } }
+      if (salt > 0.01) { const S = f.at(1, { reveal: salt }).as('pillar'); for (let y = 0; y < 32; y++) { const w = y < 4 ? 7 - y * 0.5 : y > 27 ? 2 : y > 21 ? 3 : 4 + Math.sin(y * 0.9); for (let x = -w; x <= w; x++) S.put(PILLAR + x, FEET + 4 - y, x > w - 2 ? 0xffffff : x < -w + 2 ? 0xb4b4c0 : vnoise(x / 2, y / 3, 3) > 0.6 ? 0xf4f0ec : 0xd8d8dc); } }
       // blinding light at the door (19:11), and the light on Lot in Zoar (19:29)
       const flash = n === 11 ? Math.max(0, 1 - s.vt / 3) : 0;
       if (flash > 0.01) f.light(HOUSE + 10, FEET - 14, 120, flash * 2, 1);
@@ -262,13 +263,13 @@
       if (grace > 0.01) f.light(ZOAR - 20, FEET - 16, 60, grace * 0.7, 1);
       // the fire on the cities (19:24-25)
       A.fire = s.track('fire', n === 24 || n === 25 ? 1 : n >= 26 && n <= 28 ? 0.35 : 0, 2);
-      if (A.fire > 0.01) for (let i = 0; i < 6; i++) f.light(40 + i * 80, FEET - 20 - (i % 2) * 20, 70, A.fire * (0.7 + 0.3 * Math.sin(t * 5 + i)), 1);
+      if (A.fire > 0.01) for (let i = 0; i < 6; i++) { const fx = 40 + i * 80, fy = FEET - 30 - (i % 3) * 26; f.light(fx, fy, 90, A.fire * (0.7 + 0.3 * Math.sin(t * 5 + i)), 1); if (n === 24 || n === 25) D.fire(P, t + i * 5, fx, fy, 14 + (i % 2) * 6, 44 + (i % 3) * 14, A.fire); }
 
       // Abraham on his rock above the plain (19:27-28), close to us in the foreground
       const abe = s.track('abe', n === 27 || n === 28 ? 1 : 0, 2);
       if (abe > 0.01) {
-        f.layer(A.ledge, 1.25, { x: f.camX * 1.25 - 10, y: 270 - 30, reveal: abe });
-        D.person(f.at(1.25, { reveal: abe }), f.camX * 1.25 + 60, 270 - 24, { who: 'abram', old: true, dir: 1, look: n === 28 ? 'ahead' : 'down', hand: n === 28 ? [7, -16] : null, blink: (t % 4.6) < 0.12 });
+        f.layer(A.ledge, 1.25, { x: f.camX * 1.25 - 10, y: 270 - 68, reveal: abe });
+        D.person(f.at(1.25, { reveal: abe }), f.camX * 1.25 + 92, 270 - 54, { who: 'abram', old: true, dir: 1, look: n === 28 ? 'ahead' : 'down', hand: n === 28 ? [7, -16] : null, blink: (t % 4.6) < 0.12 });
       }
       A.n = n;
     },

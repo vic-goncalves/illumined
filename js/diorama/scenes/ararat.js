@@ -3,9 +3,11 @@
 // mountains appear, then the slopes, then dry ground going green. The raven goes to and fro, the dove
 // comes back to Noah's hand, comes back again at evening with an olive leaf, and then does not come
 // back. They come out, Noah builds an altar, and at the end the seasons turn, day and night.
+// Its own: an archipelago of jagged peaks coming up out of a flat bright sea, seen from the water and then
+// from the bare rock the ark sits on, high above everything.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth } = D;
+  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
   const WORLD_W = 900;
   const HORIZON = 214;
   const ARK_X = 170;
@@ -53,33 +55,7 @@
     return at;
   }
 
-  function paintMount(L) {
-    const S = PAL.stone;
-    for (let x = 0; x < L.w; x++) {
-      const top = mountTop(x) - 150;
-      for (let y = Math.max(0, top); y < L.h; y++) {
-        const n = vnoise(x * 0.06, y * 0.12, 91) * 0.6 + vnoise(x * 0.2, y * 0.3, 92) * 0.4 + (bayer(x, y) - 0.5) * 0.08;
-        L.put(x, y, y - top < 2 ? S[1] : n > 0.62 ? S[1] : n > 0.42 ? S[2] : n > 0.26 ? S[3] : S[4]);
-      }
-    }
-  }
-  function paintGrassOver(L) {
-    for (let x = 0; x < L.w; x++) {
-      const top = mountTop(x) - 150;
-      for (let y = Math.max(0, top); y < L.h; y++) {
-        if (vnoise(x * 0.05, y * 0.1, 93) < 0.42 - (y - top) * 0.004) continue;
-        const n = vnoise(x * 0.2, y * 0.4, 94);
-        L.put(x, y, y - top < 2 ? PAL.green[1] : n > 0.6 ? PAL.green[2] : n > 0.3 ? PAL.green[3] : PAL.green[4]);
-      }
-    }
-  }
-  function paintRange(L, seed, cols) {
-    for (let x = 0; x < L.w; x++) {
-      const top = Math.round(26 - 18 * Math.max(0, Math.sin(x * 0.012 + seed)) - 8 * Math.abs(Math.sin(x * 0.045 + seed * 2)));
-      for (let y = Math.max(0, top); y < L.h; y++) L.put(x, y, y - top < 2 ? cols[0] : vnoise(x * 0.1, y * 0.2, seed) > 0.55 ? cols[1] : cols[2]);
-    }
-  }
-
+  const rock = [0xd8ccc0, 0xb0a498, 0x8a7e7a, 0x665c60, 0x484048];
   D.scene({
     id: 'ararat',
     textArea: 'top',
@@ -109,16 +85,18 @@
     },
 
     setup(k) {
-      const far = k.layer(760, 60); paintRange(far, 1.7, [PAL.blue[1], PAL.blue[2], PAL.blue[3]]);
-      const near = k.layer(820, 110); paintRange(near, 3.1, [PAL.stone[1], PAL.stone[2], PAL.stone[3]]);
-      const mount = k.layer(WORLD_W, 220); paintMount(mount);
-      const grass = k.layer(WORLD_W, 220); paintGrassOver(grass);
+      const far = k.layer(760, 130); D.paintRange(far, { ridge: D.ridge(17, 84, 78, 58, 0.8), cols: [0xc8d4e0, 0xa4b6cc, 0x8498b6, 0x687ea0], seed: 17, snow: 12, grain: 14 });
+      const near = k.layer(860, 150); D.paintRange(near, { ridge: (x) => D.ridge(33, 118, 96, 84, 0.75)(x) + (x > 180 && x < 420 ? 26 : 0), cols: [0xc0b4b4, 0x968c96, 0x706a7c, 0x504c62], seed: 33, snow: 9, grain: 15 });
+      const shape = { top: 150, line: mountTop, bottom: 280, seed: 91 };
+      const mount = k.layer(WORLD_W, 120); D.paintLand(mount, { ...shape, cols: rock, swell: 1.8, marks: [['stone', 3.5, [0xe8dccc, 0xa89c94, 0x5c5258]], ['crack', 2, [0, 0, 0x584e54]]] });
+      const grass = k.layer(WORLD_W, 120); D.paintLand(grass, { ...shape, seed: 93, cols: [0xc8d88c, 0xa4c068, 0x80a450, 0x5e8642, 0x446a38], marks: [['grass', 16, [0xc0d878, 0x80a450, 0x3c6034]], ['stone', 1.2, [0xe8dccc, 0xa89c94, 0x5c5258]], ['grass', 1.6, [0xf4a8b0, 0xe8e0f0, 0x5c8440]]], over: (x, y) => (vnoise(x * 0.04, y * 0.09, 93) < 0.3 ? rock[vnoise(x * 0.2, y * 0.5, 4) > 0.5 ? 1 : 2] : null) });
       const ark = k.layer(D.ARK.w, D.ARK.h); D.paintArk(ark, 'pitched');
+      const fair = k.layer(700, 70); D.paintCloud(fair, 'cumulus', 12, [0xffffff, 0xf0f0f0, 0xd0d8e0, 0xa8b8cc], 0.6);
       const altar = k.layer(18, 12);
       for (const [x, y, rx, ry] of [[9, 9, 8, 3], [8, 5, 6, 2.5], [9, 2, 4, 2]]) altar.ellipse(x, y, rx, ry, (px, py) => (vnoise(px * 0.6, py * 0.6, 7) > 0.55 ? PAL.stone[1] : PAL.stone[2]));
-      const olive = D.paintTree(k, 'olive', 111, 0.55);
+      const olive = D.paintTree(k, 'olive', 111, 0.8);
       const clouds = k.layer(900, 60); D.paintClouds(clouds, 95, [0x8a929c, 0x6e7680, 0x565c66, 0x40444c]);
-      return { far, near, mount, grass, ark, altar, olive, clouds, mem: {} };
+      return { far, near, mount, grass, ark, altar, olive, clouds, fair, mem: {} };
     },
 
     frame(f, s, A) {
@@ -127,17 +105,21 @@
       f.camera(s.track('cam', n >= 18 ? 260 : n >= 13 ? 170 : 110, 5));
       f.haze = 0.08;
       const [sx, sy] = s.track('sun', SUN[sky], n === 22 ? 1.2 : 3);
-      if (sky !== 'night') D.drawSun(f, sx, sy);
+      f.wash = 0.6;
+      if (sky !== 'night') D.shine(f, sx, sy, { veil: s.track('veil', n <= 2 || sky === 'cold' ? 0.7 : 0, 2) }); else D.overcast(f);
+      const fair = s.track('fair', n >= 5 && n !== 11 && n < 20 ? 1 : 0, 3);
+      if (fair > 0.01) D.drift(f, t, A.fair, 0.12, 1.5, { y: 74, x: -60, reveal: fair });
       if (night > 0.2) for (let i = 0; i < 120; i++) f.blendSky(f.sx(h2(i, 1) * 560, 0.04), h2(i, 2) * 150, [1, 0.96, 0.86], night * h2(i, 3));
 
       // the storm clouds breaking up and drifting off
       const clouds = s.track('clouds', n <= 1 ? 1 : n === 2 ? 0.6 : n === 3 ? 0.25 : 0, 3);
-      if (clouds > 0.01) { f.layer(A.clouds, 0.1, { x: -100 + t * 8, y: -20, reveal: clouds, seed: 1 }); f.layer(A.clouds, 0.15, { x: -400 + t * 12, y: 4, reveal: clouds, seed: 2 }); }
+      if (clouds > 0.01) { D.drift(f, t, A.clouds, 0.1, 8, { x: -100, y: -20, reveal: clouds, seed: 1 }); D.drift(f, t, A.clouds, 0.15, 12, { x: -400, y: 4, reveal: clouds, seed: 2 }); }
 
       // the mountains, the water over them, and the ark
       const level = s.track('level', levelAt(n), 3.5);
-      f.layer(A.far, 0.35, { y: 170 });
-      f.layer(A.near, 0.6, { y: 186 });
+      const under = s.track('under', n < 4 ? 90 : n === 4 ? 62 : 0, 5); // peaks still beneath the water (8:1-4)
+      f.layer(A.far, 0.25, { y: 106 + under });
+      f.layer(A.near, 0.5, { y: 120 + under });
       f.layer(A.mount, 1, { y: 150 });
       const green = s.p('8:14', 4);
       if (green > 0) f.layer(A.grass, 1, { y: 150, reveal: green, seed: 9 });
@@ -147,40 +129,41 @@
 
       const keel = Math.min(level + 4, REST), floating = level + 4 < REST;
       const bob = floating ? Math.sin(t * 0.8) * 1.5 : 0;
-      const ax = ARK_X, ay = Math.round(keel - D.ARK.h + 1 + bob);
+      const ax = ARK_X, ay = Math.round(keel - D.ARK.h + 3 + bob);
+      if (level > 220) f.at(1).shadow(ax + D.ARK.w / 2, REST + 2, 110, 40);
       f.layer(A.ark, 1, { x: ax, y: ay });
       const P = f.at(1);
       if (floating || level < REST + 2) for (let y = Math.max(Math.round(level), ay + D.ARK.h - 5); y < ay + D.ARK.h + 1; y++)
-        for (let x = ax; x < ax + D.ARK.w; x++) if ((x + y + Math.floor(t * 2)) % 4) P.put(x, y, 0x5c7484);
+        for (let x = ax + 26; x < ax + D.ARK.w - 26; x++) if ((x + y + Math.floor(t * 2)) % 4) P.put(x, y, 0x5c7484);
 
       // the window opened (8:6 on), Noah at it, his hand reaching for the dove (8:9, 8:11)
       const open = s.p('8:6', 2);
-      const wx = ax + 60, wy = ay + 15;
+      const wx = ax + 80, wy = ay + 15;
       if (open > 0) {
         for (let y = wy - 2; y <= wy + 3; y++) for (let x = wx - 6; x <= wx + 6; x++) P.put(x, y, 0x120c0c);
         if (n >= 6 && n <= 12) {
           D.person(f.at(1, { reveal: open }), wx, wy + 18, { who: 'noah', old: true, dir: 1, look: n === 6 || n === 12 ? 'ahead' : 'up', hand: n === 9 || n === 11 ? [8, -16] : [3, -14], blink: (t % 4) < 0.1 });
           // the hull in front of him: only his head and shoulders show at the window
-          for (let y = wy + 4; y < wy + 20; y++) for (let x = wx - 8; x <= wx + 12; x++) P.put(x, y, (y - ay) % 4 === 3 ? 0x241c1c : 0x362a26);
+          for (let y = wy + 4; y < wy + 20; y++) for (let x = wx - 8; x <= wx + 12; x++) { const i = ((y - ay) * A.ark.w + x - ax) * 3; P.put(x, y, [A.ark.alb[i], A.ark.alb[i + 1], A.ark.alb[i + 2]]); }
         }
       }
       // the roof partly taken off (8:13 on), Noah up there looking out
       const roofOff = s.p('8:13', 2);
       if (roofOff > 0) for (let y = ay + 4; y < ay + 17; y++) for (let x = ax + 150; x < ax + 200; x++) if (bayer(x, y) < roofOff) P.put(x, y, 0x241818);
-      if (n === 13) D.person(P, ax + 174, ay + 6, { who: 'noah', old: true, dir: 1, look: 'ahead', blink: (t % 4) < 0.1 });
+      if (n === 13) D.person(P, ax + 174, ay + 4, { who: 'noah', old: true, dir: 1, look: 'ahead', blink: (t % 4) < 0.1 });
       // the door opens and a ramp goes down (8:16 on)
       const door = s.p('8:16', 2), [dx, dy, dw, dh] = D.ARK.door;
       if (door > 0) {
-        for (let y = ay + dy + 1; y < ay + dy + dh; y++) for (let x = ax + dx + 1; x < ax + dx + dw - 1; x++) if ((y - ay - dy) / dh < door) P.put(x, y, 0x1a1210);
-        f.at(1, { reveal: door }).line(ax + dx + dw, ay + dy + dh - 1, ax + dx + dw + 22, mountTop(ax + dx + dw + 22) - 1, PAL.wood[2], 2);
+        for (let y = ay + dy + 2; y < ay + dy + dh; y++) for (let x = ax + dx + 2; x < ax + dx + dw - 2; x++) if ((y - ay - dy) / dh < door) P.put(x, y, 0x1a1210);
+        f.at(1, { reveal: door }).poly([[ax + dx, ay + dy + dh - 1], [ax + dx + dw, ay + dy + dh - 1], [ax + dx + dw + 34, REST + 18], [ax + dx + dw + 8, REST + 20]], (x, y) => (y % 4 === 0 ? PAL.wood[2] : PAL.wood[1]));
         f.light(ax + dx + dw / 2, ay + dy + dh - 6, 18, 0.4 * door, 1);
       }
 
       // the altar (8:20 on)
       const altar = s.p('8:20', 2);
       if (altar > 0) {
-        f.layer(A.altar, 1, { x: ALTAR_X - 9, y: mountTop(ALTAR_X) - 11, reveal: altar, seed: 4 });
-        for (let i = 0; i < 6; i++) P.glow(ALTAR_X + Math.sin(i * 2.3 + t * 9) * 2, mountTop(ALTAR_X) - 11 - h2(i, Math.floor(t * 12)) * 6, i % 2 ? [1, 0.55, 0.2] : [1, 0.85, 0.45], altar);
+        f.layer(A.altar, 1, { x: ALTAR_X - 9, y: mountTop(ALTAR_X) + 1, reveal: altar, seed: 4 });
+        D.fire(P, t, ALTAR_X, mountTop(ALTAR_X) + 1, 5, 16, altar);
         f.light(ALTAR_X, mountTop(ALTAR_X) - 14, 50, 0.7 * altar, 1);
       }
 
@@ -210,12 +193,12 @@
         const kinds = ['ox', 'sheep', 'deer', 'lion', 'rabbit', 'sheep', 'deer', 'ox', 'rabbit', 'lizard'];
         kinds.forEach((kind, i) => {
           const dir = i % 2 ? 1 : -1, x = Math.round(ax + dx + dw + 20 + dir * out * (60 + i * 26) + (dir > 0 ? 40 : -10));
-          D.creature(f.at(1, { reveal: clamp(out * 3 - i * 0.2, 0, 1) }), kind, x, mountTop(x) + 4 + (i % 3) * 4, { dir, pose: out >= 1 && kind !== 'lion' ? 'graze' : null, frame: out < 1 ? t * 4 : 0 });
+          D.creature(f.at(1, { reveal: clamp(out * 3 - i * 0.2, 0, 1) }), kind, x, mountTop(x) + 16 + (i % 4) * 11, { dir, pose: out >= 1 && kind !== 'lion' ? 'graze' : null, frame: out < 1 ? t * 4 : 0 });
         });
       }
 
       // the household
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => mountTop(x) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => mountTop(x) + 14, spread: 18 });
 
       // the presence: at the ark (8:1, 8:15), and on the altar (8:21)
       const at = s.cur === '8:1' || s.cur === '8:15' ? ax + dx + dw / 2 : n === 21 ? ALTAR_X : null;
@@ -236,14 +219,11 @@
       if (A.voice > 0.01) {
         const vx = f.sx(A.voiceX, 1);
         const shaft = s.track('shaft', n === 21 ? 1 : 0, 2);
-        for (let y = 0; y < 210 && shaft > 0.01; y++) {
-          const half = 7 + y * 0.04;
-          for (let x = Math.round(vx - half); x <= vx + half; x++) if ((1 - Math.abs(x - vx) / half) * shaft * 0.8 > bayer(x, y)) f.blend(x, y, PAL.honey[0], 0.26);
-        }
+        D.shaft(f, t, vx, 214, shaft, { spread: 34, lean: -70 });
       }
       // altar smoke rising (8:20 on)
       const smoke = s.p('8:20', 2);
-      if (smoke > 0) D.particles(t, 0.12, 5, (i, age, k) => f.puff(f.sx(ALTAR_X, 1) + Math.sin(age + i) * 2, mountTop(ALTAR_X) - 16 - age * 10, 2 + k * 4, 0.3 * (1 - k) * smoke, PAL.stone[1]));
+      if (smoke > 0) D.particles(t, 0.12, 5, (i, age, k) => f.puff(f.sx(ALTAR_X, 1) + Math.sin(age + i) * 2, mountTop(ALTAR_X) - 12 - age * 14, 2 + k * 6, 0.3 * (1 - k) * smoke, PAL.stone[1]));
       // frost in the cold of 8:22
       if (n === 22 && ['cold'].includes(skyNameAt(s))) for (let i = 0; i < 120; i++) f.blend(h2(i, 5) * 480, (h2(i, 6) * 300 + t * 20) % 270, PAL.cream, 0.6);
     },

@@ -6,15 +6,17 @@
 // and the fire is lit with it instead. Stars shine in the day sky and the sand glitters as the promise is
 // sworn. Home at evening, Abraham hears of his brother's children, faint figures over the horizon, and
 // among them, lit, Rebekah.
+// Its own: height. The picture climbs. Ridge behind ridge in paler and paler blue, cypresses on a cold
+// grey mountain, and at the top nothing around them but air, with the valley drowned in cloud below.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
+  const { PAL, h2, vnoise, bayer, clamp } = D;
   const WORLD_W = 1260;
-  const HORIZON = 182;
+  const HORIZON = 176;
   const BASE = 236; // the plain
   const TENT = 70, FOOT = 700, SUMMIT = 940, ALTAR = 980, THICKET = 1030, CAMP = 640;
-  const TOP = 160; // the summit's ground row
-  const feet = (x) => (x < FOOT ? BASE : x < SUMMIT ? Math.round(BASE - (BASE - TOP) * D.smooth((x - FOOT) / (SUMMIT - FOOT))) : x < 1080 ? TOP : Math.round(TOP + (x - 1080) * 0.5));
+  const TOP = 96; // the summit's ground row
+  const feet = (x) => (x < FOOT ? BASE : x < SUMMIT ? Math.round(BASE - (BASE - TOP) * D.smooth((x - FOOT) / (SUMMIT - FOOT))) : x < 1090 ? TOP : Math.round(TOP + (x - 1090) * 0.9));
 
   const SKIES = {
     night: { cols: [0x060a1c, 0x0c1430, 0x16204a, 0x202c56, 0x2c385e], amb: [0.42, 0.44, 0.62] },
@@ -30,8 +32,8 @@
   const n_ = (c) => Number(c.split(':')[1]);
   const skyName = (n) => (n <= 2 ? 'night' : n === 3 ? 'cold' : n === 4 ? 'third' : n <= 8 ? 'hush' : n <= 10 ? 'summit' : n <= 12 ? 'break' : n <= 18 ? 'gold' : n === 19 ? 'sunset' : n <= 23 ? 'dusk' : 'night');
   const SUN = { night: [300, 330], cold: [500, 190], third: [420, 80], hush: [400, 330], summit: [400, 330], break: [300, 50], gold: [330, 60], sunset: [40, 180], dusk: [40, 240] };
-  const CAMX = (n) => (n <= 2 ? 0 : n === 3 ? 60 : n === 4 ? 330 : n === 5 ? 470 : n <= 8 ? 600 : n <= 18 ? 760 : n === 19 ? 380 : 0);
-  const CAMY = (n) => (n <= 5 || n >= 19 ? 0 : n <= 8 ? -34 : -66);
+  const CAMX = (n) => (n <= 2 ? 0 : n === 3 ? 60 : n === 4 ? 330 : n === 5 ? 470 : n <= 8 ? 520 + (n - 6) * 60 : n <= 18 ? 760 : n === 19 ? 380 : 0);
+  const CAMY = (n) => (n <= 5 || n >= 19 ? 0 : { 6: -18, 7: -56, 8: -100 }[n] || TOP - 228);
 
   const START = { abraham: TENT + 30, isaac: TENT + 50, y1: TENT + 80, y2: TENT + 96, messenger: 300 };
   function castFor(s) {
@@ -51,20 +53,20 @@
       if (n === 8) abe.hand = [8, -14];
     }
     if (n >= 9 && n <= 18) {
-      Object.assign(abe, { x: ALTAR - 26, dir: 1 });
+      Object.assign(abe, { x: ALTAR - 32, dir: 1 });
       if (n === 9) abe.hand = [9, -8];
       if (n === 10) Object.assign(abe, { pose: 'raise', look: 'down', hold: 'knife' });
       if (n === 11) Object.assign(abe, { pose: 'raise', look: 'up', hold: 'knife' });
       if (n === 12) Object.assign(abe, { pose: 'kneel', look: 'up' });
       if (n === 13) Object.assign(abe, { x: THICKET - 16, look: 'ahead', hand: [7, -10] });
-      if (n === 14) Object.assign(abe, { x: ALTAR - 30, hand: [6, -18], smile: true });
-      if (n === 15) Object.assign(abe, { x: ALTAR - 30, look: 'up' });
-      if (n === 16) Object.assign(abe, { x: ALTAR - 30, pose: 'kneel', look: 'down' });
-      if (n === 17 || n === 18) Object.assign(abe, { x: ALTAR - 30, pose: n === 17 ? 'kneel' : 'stand', look: 'up' });
+      if (n === 14) Object.assign(abe, { x: ALTAR - 36, hand: [6, -18], smile: true });
+      if (n === 15) Object.assign(abe, { x: ALTAR - 36, look: 'up' });
+      if (n === 16) Object.assign(abe, { x: ALTAR - 36, pose: 'kneel', look: 'down' });
+      if (n === 17 || n === 18) Object.assign(abe, { x: ALTAR - 36, pose: n === 17 ? 'kneel' : 'stand', look: 'up' });
       // Isaac: bound on the altar (9-11), sitting up (12), beside his father after
-      if (n <= 11) Object.assign(isaac, { x: ALTAR + 4, pose: 'lie', dir: 1, y: TOP - 8, blink: true });
-      else if (n === 12) Object.assign(isaac, { x: ALTAR + 18, pose: 'sit', dir: -1, y: TOP, look: 'ahead' });
-      else Object.assign(isaac, { x: ALTAR - 48, dir: 1, look: n === 15 || n === 17 ? 'up' : 'ahead', pose: n === 16 ? 'kneel' : 'stand' });
+      if (n <= 11) Object.assign(isaac, { x: ALTAR + 4, pose: 'lie', dir: 1, y: TOP - 21, blink: true });
+      else if (n === 12) Object.assign(isaac, { x: ALTAR + 34, pose: 'sit', dir: -1, y: TOP + 3, look: 'ahead' });
+      else Object.assign(isaac, { x: ALTAR - 58, dir: 1, look: n === 15 || n === 17 ? 'up' : 'ahead', pose: n === 16 ? 'kneel' : 'stand' });
     }
     if (n === 19) { Object.assign(abe, { x: 260, dir: -1 }); Object.assign(isaac, { x: 280, dir: -1 }); }
     if (n >= 20) { Object.assign(abe, { x: TENT + 40, dir: 1, look: n >= 21 ? 'up' : 'ahead', pose: n >= 22 ? 'sit' : 'stand' }); Object.assign(isaac, { x: TENT + 64, dir: -1, look: n === 23 ? 'up' : 'ahead' }); }
@@ -81,21 +83,19 @@
     return at;
   }
 
+  const ROCK = [0xe4e2dc, 0xb8b8bc, 0x8c8e9c, 0x646878];
   function paintMountain(k) {
-    const L = k.layer(WORLD_W - FOOT + 80, 270 - 120);
-    for (let x = 0; x < L.w; x++) {
-      const wx = x + FOOT - 80, top = Math.min(feet(wx), wx < FOOT ? 270 : feet(wx)) - 120;
-      for (let y = Math.max(0, top); y < L.h; y++) {
-        const wy = y + 120, d = wy - feet(wx), n = vnoise(wx * 0.25, wy * 0.4, 221) * 0.6 + vnoise(wx * 0.05, wy * 0.1, 222) * 0.4 + bayer(wx, wy) * 0.1;
-        let c = n > 0.62 ? PAL.stone[1] : n > 0.42 ? PAL.stone[2] : n > 0.3 ? PAL.terra[2] : PAL.stone[3];
-        if (d < 2) c = PAL.stone[0];
-        else if (h2(wx, wy) < 0.05) c = PAL.green[4];
-        L.put(x, y, c);
-      }
+    const L = k.layer(WORLD_W - FOOT + 60, 270 - 80), wx0 = FOOT - 60;
+    D.paintRange(L, { ridge: (x) => (x < 60 ? L.h : feet(x + wx0) - 80), cols: ROCK, grain: 20, seed: 221 });
+    // the ground they walk on, laid over the rock: thin along the climb, broad on the summit
+    const TURF = [0xd8d4c4, 0xbcb8a4, 0x9c9c88, 0x7c8070];
+    for (let x = 50; x < L.w; x++) {
+      const wx = x + wx0, top = feet(wx) - 80, deep = 9 + 40 * clamp(1 - Math.abs(wx - 1010) / 130, 0, 1) + vnoise(x / 9, 2, 222) * 12;
+      for (let d = 0; d < deep; d++) L.put(x, top + d, d < 1 ? 0xf4f0e4 : TURF[clamp(Math.floor(d / 16 + vnoise(x / 16, (d + x * 0.1) / 3, 223) * 2.4 - 0.4 + bayer(x, top + d)), 0, 3)]);
     }
+    for (let i = 0; i < 70; i++) { const x = 60 + h2(i, 230) * (L.w - 70), d = 3 + h2(i, 231) * 34, y = feet(x + wx0) - 80 + d, r = 1 + Math.floor(d / 11 + h2(i, 232) * 2); L.ellipse(x, y, r * 1.7, r, (xx, yy) => (yy < y ? ROCK[0] : ROCK[2])); }
     return L;
   }
-
   D.scene({
     id: 'moriah',
     textArea: 'top',
@@ -127,19 +127,28 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'dry', HORIZON - 4, HORIZON, { seed: 221, color: (x, wy, d, n) => (d < 1 ? PAL.sand[0] : h2(x, wy) < 0.05 ? PAL.terra[3] : n > 0.55 ? PAL.terra[0] : n > 0.35 ? PAL.sand[2] : PAL.terra[1]) });
-      // the hill country of Moriah: a high blue range standing behind the whole journey
-      const far = k.layer(1500, 90);
-      for (let x = 0; x < far.w; x++) { const top = Math.round(36 - 26 * Math.max(0, Math.sin(x * 0.006 + 0.4)) - 8 * Math.sin(x * 0.021) - 3 * Math.sin(x * 0.08)); for (let y = Math.max(0, top); y < far.h; y++) { const k = (y - top) / 40 + (vnoise(x * 0.2, y * 0.3, 228) - 0.5) * 0.25 + (bayer(x, y) - 0.5) * 0.2; far.put(x, y, y < top + 2 ? PAL.blue[2] : k < 0.35 ? PAL.blue[3] : 0x56688e); } }
-      const hills = k.layer(1500, 60); D.paintHills(hills, false, { phase: 4.4, ripple: 0.05, height: 22, color: (x, y) => (vnoise(x * 0.06, y * 0.2, 223) > 0.5 ? PAL.stone[2] : PAL.stone[3]) });
-      const ridge = k.layer(700, 120); // the mountain range behind the summit
-      for (let x = 0; x < ridge.w; x++) { const top = Math.round(40 + 30 * Math.sin(x * 0.012 + 1) + 10 * Math.sin(x * 0.05)); for (let y = top; y < ridge.h; y++) ridge.put(x, y, y < top + 2 ? 0xb0a8a8 : vnoise(x * 0.1, y * 0.2, 224) > 0.5 ? 0x8a8290 : 0x7a7482); }
+      // three days of country: rose loess at Beersheba, then dry hill pasture, then grey stony ground
+      const ground = k.layer(WORLD_W, 100);
+      const LOESS = [0xe8c4b0, 0xd8a894, 0xbc8878, 0x986860], HILL = [0xd4d0a8, 0xb8b484, 0x989464, 0x747450], STONY = [0xd0ccc4, 0xb0aca8, 0x8c8a8c, 0x6c6c74];
+      D.paintLand(ground, {
+        top: 170, line: (x) => 190 + Math.sin(x / 58) * 6 + Math.sin(x / 21) * 2, seed: 221,
+        cols: (x, y) => { const e = x + (vnoise(x / 24, y / 8, 224) - 0.5) * 110 + (bayer(x, y) - 0.5) * 36; return e < 330 ? LOESS : e < 590 ? HILL : STONY; },
+        marks: [['grass', 4, [0xd4cc90, 0xa0a068, 0x606440], (x) => x > 300 && x < 640], ['stone', 2.4, [0xf0ece4, 0xb4b0b0, 0x74727c], (x) => x > 430]],
+        over: (x, y) => D.trail(x, y, 241 + Math.sin(x / 44) * 3, 6, [0xe8dcc4, 0xd0c0a8], 225),
+      });
+      const MIST = 0xc4ccd8;
+      const ranges = [
+        [k.layer(640, 180), [0xb4c0d4, 0xa4b2c8, 0x98a6be, 0x8c9ab4], D.ridge(226, 44, 34, 110, 0.4), 22],
+        [k.layer(760, 180), [0x98a8c0, 0x8494b0, 0x7080a0, 0x607090], D.ridge(227, 54, 42, 80, 0.5), 17],
+        [k.layer(920, 180), [0x8090a8, 0x687890, 0x546480, 0x44546e], D.ridge(228, 62, 40, 60, 0.6), 14],
+      ].map(([L, cols, ridge, grain], i) => { D.paintRange(L, { ridge, cols, foot: MIST, grain, seed: 226 + i, light: 1 }); return L; });
       const mountain = paintMountain(k);
-      const tent = k.layer(40, 24); for (let y = 0; y < tent.h; y++) { const half = 4 + (y / tent.h) * 16; for (let x = Math.round(20 - half); x <= 20 + half; x++) tent.put(x, y, (x >> 2) % 2 ? PAL.terra[3] : PAL.terra[2]); } tent.rect(17, tent.h - 9, 6, 9, PAL.ink);
-      const thicket = k.layer(40, 18);
-      for (let i = 0; i < 60; i++) { const x = 4 + h2(i, 225) * 32, y = 2 + h2(i, 226) * 15; thicket.line(20 + (h2(i, 227) - 0.5) * 20, 17, x, y, i % 3 ? 0x5a5a3a : 0x4a3e2e); }
-      return { ground, far, hills, ridge, mountain, tent, thicket, stars: D.makeStars(300, 900, 170), mem: {} };
+      const tent = D.paintTent(k, { w: 104, h: 56, poles: 4, cols: [0x8c5c58, 0x643c44, 0x402a34], stripe: 0xd89c70, open: [0.5, 0.86] });
+      const trees = [1.1, 1.45, 0.9, 1.25].map((size, i) => D.paintPlant(k, 'cypress', 229 + i, size));
+      const oak = D.paintPlant(k, 'oak', 233, 0.75, [0xb0b480, 0x8c9464, 0x6c784c, 0x50603c, 0x3c4a30]);
+      const thicket = D.paintPlant(k, 'thorn', 234, 1.5);
+      const deck = k.layer(820, 120); D.paintCloud(deck, 'bars', 235, [0xd0d4dc, 0xa8b0c0, 0x7c8498], 0.85);
+      return { ground, ranges, mountain, tent, trees, oak, thicket, deck, stars: D.makeStars(300, 900, 170), mem: {} };
     },
 
     frame(f, s, A) {
@@ -148,37 +157,49 @@
       f.camera(s.track('camX', CAMX(n), n === 19 ? 7 : 6), s.track('camY', CAMY(n), 6));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (night < 0.45 && sky !== 'hush' && sky !== 'summit') D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      const grey = s.track('grey', n >= 5 && n <= 10 ? 1 : 0, n === 11 ? 1 : 3);
+      if (night < 0.45 && grey < 0.5) D.shine(f, sx, sy, n === 11 || n === 12 ? { r: 12, halo: 130, cols: [0xffffff, PAL.honey[0]] } : undefined); else D.overcast(f);
+      D.drift(f, t, A.deck, 0.06, 1.5, { y: 10, reveal: grey });
       // the stars of the promise, shining in the day (22:17)
       const promise = s.track('promise', n === 17 ? 1 : 0, 2);
       D.drawStars(f, t, A.stars, Math.max(night, promise * 0.9));
 
-      f.layer(A.far, 0.25, { y: HORIZON - 60 });
-      f.layer(A.hills, 0.6, { y: HORIZON - 26 });
-      f.layer(A.ridge, 0.8, { x: 820, y: HORIZON - 90 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.mountain, 1, { x: FOOT - 80, y: 120 });
-      f.layer(A.tent, 1, { x: TENT - 20, y: BASE - 23 });
-      f.layer(A.thicket, 1, { x: THICKET - 20, y: TOP - 16 });
+      // Nahor's children over the horizon (22:21-24), and Rebekah lit among them (22:23)
+      const vis = s.track('kin', n >= 21 ? 1 : 0, 2);
+      if (vis > 0.01) {
+        const V = f.at(0.04, { sky: true, reveal: vis * 0.8 }), rise = (x, w, o) => D.person(V, x, Math.round(124 + Math.sin(x / 40) * 4), { who: w, figure: 'vision', dir: -1, ...o });
+        f.light(250 + f.camX * 0.96, 118, 130, vis * 0.55, 1);
+        ['son', 'son2', 'nahor', 'haran', 'cainan', 'jared', 'enos', 'lot'].slice(0, n === 21 ? 3 : 8).forEach((w, i) => rise(96 + i * 24, w));
+        if (n >= 23) { rise(312, 'rebekah', { hold: 'jar', hand: [3, -20] }); f.light(312 + f.camX * 0.96, 110, 34, vis, 1); }
+        if (n >= 24) ['daughter', 'son', 'son2', 'daughter2'].forEach((w, i) => rise(352 + i * 22, w));
+      }
+      A.ranges.forEach((L, i) => f.layer(L, [0.15, 0.3, 0.5][i], { y: [96, 104, 112][i] }));
+      f.layer(A.ground, 1, { y: 170 });
+      f.layer(A.mountain, 1, { x: FOOT - 60, y: 80 });
+      [[672, 214], [716, 0], [792, 0], [1142, 0]].forEach(([x, y], i) => D.place(f, A.trees[i], x, y || feet(x) + 5));
+      D.place(f, A.oak, 420, 206);
+      D.place(f, A.tent, TENT - 6, 224);
+      D.place(f, A.thicket, THICKET + 6, TOP + 5);
       const P = f.at(1);
       // the ram, caught by its horns (22:13), led out to the altar
       const ram = s.track('ram', n === 13 ? 1 : 0, 1.5);
-      if (ram > 0.01 || n === 13) { const R = f.at(1, { reveal: Math.max(ram, 0.01) }).as('ram'); D.creature(R, 'sheep', THICKET + 4, TOP - 2, { dir: -1, pose: 'graze' }); R.put(THICKET - 2, TOP - 9, PAL.wood[2]); R.put(THICKET - 3, TOP - 8, PAL.wood[2]); R.put(THICKET - 4, TOP - 9, PAL.wood[3]); R.put(THICKET + 1, TOP - 9, PAL.wood[2]); }
+      if (ram > 0.01 || n === 13) { const R = f.at(1, { reveal: Math.max(ram, 0.01) }).as('ram'), rx = THICKET + 2, ry = TOP + 6; R.ellipse(rx, ry - 9, 9, 6, (x, y) => (y < ry - 11 ? 0xf4ecdc : vnoise(x, y, 3) > 0.5 ? 0xd8ccb8 : 0xb4a894)); for (const d of [-6, -3, 4, 7]) R.rect(rx + d, ry - 4, 2, 5, 0x584840); R.ellipse(rx - 11, ry - 14, 4, 3, 0x786454); for (let a = 0; a < 5.2; a += 0.25) R.rect(rx - 8 + Math.cos(a) * (4.6 - a * 0.5), ry - 18 + Math.sin(a) * (4.6 - a * 0.5), 2, 2, a % 0.5 ? 0xe8d0a0 : 0xa8885c); }
       // the altar of stones and the wood on it (22:9 on)
       const altar = s.track('altar', n >= 9 && n <= 18 ? 1 : 0, 2);
       if (altar > 0.01) {
         const M = f.at(1, { reveal: altar }).as('altar');
-        for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - (r === 3 ? 1 : 0); i++) M.rect(ALTAR - 16 + i * 6 + (r % 2) * 3, TOP - 4 - r * 3, 5, 3, (x, y) => (y === TOP - 4 - r * 3 ? PAL.stone[0] : PAL.stone[2]));
-        for (let i = 0; i < 4; i++) M.rect(ALTAR - 14, TOP - 14 - i, 30, 1, i % 2 ? PAL.wood[2] : PAL.wood[1]);
+        for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) { const w = 8 + h2(i, r) * 3, x0 = ALTAR - 21 + i * 9 + (r % 2) * 3, y0 = TOP - 3 - r * 5; M.rect(x0, y0, w, 5, (x, y) => (y === y0 ? ROCK[0] : x > x0 + w - 3 || y === y0 + 4 ? ROCK[3] : ROCK[1])); }
+        for (let i = 0; i < 7; i++) M.line(ALTAR - 20 + (i % 3) * 2, TOP - 14 - i, ALTAR + 24 - (i % 2) * 3, TOP - 15 - ((i * 3) % 7), i % 2 ? PAL.wood[3] : PAL.wood[1]);
       }
       // the fire on the altar, with the ram (22:13-14)
       const fire = s.track('fire', n >= 13 && n <= 18 ? 1 : 0, 2);
-      if (fire > 0.01) { for (let i = -10; i <= 12; i++) for (let y = 0; y < 3 + ((i + Math.floor(t * 9)) & 3); y++) P.glow(ALTAR + i, TOP - 18 - y, y > 2 ? PAL.honey[1] : [1, 0.5, 0.2], fire); f.light(ALTAR, TOP - 20, 40, fire * 0.7, 1); }
+      if (fire > 0.01) { D.fire(P, t, ALTAR + 2, TOP - 18, 17, 26, fire); f.light(ALTAR, TOP - 24, 80, fire * 0.7, 1); }
       A.fire = fire;
       // the ass at Beersheba and waiting below (3-19)
       if (n >= 3) { const ax = n === 3 ? TENT + 130 : n === 4 ? 610 : n <= 18 ? CAMP + 40 : n === 19 ? 320 : TENT + 140; D.creature(P, 'donkey', s.track('assX', ax, n === 19 ? 7 : 5) | 0, feet(ax) + 2, { dir: n >= 19 ? -1 : 1, pose: n >= 5 && n <= 18 ? 'graze' : undefined, frame: t * 4 }); }
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet, walk: () => (n === 4 || n === 19 ? { pace: 70, max: 6 } : { pace: 40, max: 5 }) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => feet(x) + 3, walk: () => (n === 4 || n === 19 ? { pace: 70, max: 6 } : { pace: 40, max: 5 }) });
       // the knife's glint (22:10-11)
       if (n === 10 || n === 11) { const kx = Math.round(A.mem.abraham), ky = feet(kx) - 32; P.put(kx + 3, ky, PAL.stone[0]); P.put(kx + 3, ky - 1, PAL.cream); if (n === 10) P.glow(kx + 3, ky - 2, [1, 1, 1], 0.6 + 0.4 * Math.sin(t * 6)); }
 
@@ -187,21 +208,10 @@
       if (A.heaven > 0.01) f.light(ALTAR - 20, TOP - 40, 110, A.heaven * 0.9, 1);
       // the night voice at the tent (22:1-2)
       A.voice = s.track('voice', n <= 2 ? 1 : 0, 2);
-      if (A.voice > 0.01) f.light(TENT + 50, BASE - 34, 50, A.voice * 0.7, 1);
-      if (n >= 20) { P.glow(TENT, BASE - 3, [1, 0.62, 0.28], 0.7); f.light(TENT, BASE - 4, 26, 0.5, 1); }
+      if (A.voice > 0.01) f.light(TENT + 50, BASE - 34, 90, A.voice * 0.7, 1);
+      if (n >= 20) { D.fire(P, t, TENT + 86, BASE + 6, 4, 13); f.light(TENT + 86, BASE, 70, 0.7, 1); }
       // blessing running out over the land (22:18)
       A.land = s.track('land', n === 18 ? 1 : 0, 3);
-      // Nahor's children over the horizon (22:21-24), and Rebekah lit among them (22:23)
-      const vis = s.track('kin', n >= 21 ? 1 : 0, 2);
-      if (vis > 0.01) {
-        const count = n === 21 ? 3 : n >= 22 ? 8 : 0;
-        const V = f.at(0.04, { sky: true, reveal: vis * 0.45 });
-        const looks = ['son', 'son2', 'nahor', 'haran', 'cainan', 'jared', 'enos', 'lot'];
-        for (let i = 0; i < count; i++) D.person(V, 120 + i * 24, HORIZON - 6, { who: looks[i], figure: 'vision', dir: -1 });
-        if (n >= 23) { const R = f.at(0.04, { sky: true, reveal: Math.min(1, vis * 0.9) }); D.person(R, 320, HORIZON - 6, { who: 'rebekah', figure: 'vision', dir: -1, hold: 'jar', hand: [3, -20] }); }
-        if (n >= 24) for (let i = 0; i < 4; i++) D.person(V, 350 + i * 22, HORIZON - 6, { who: ['daughter', 'son', 'son2', 'daughter2'][i], figure: 'vision', dir: -1 });
-        if (n >= 23) for (let i = 0; i < 8; i++) A.sparkle = true; f.light(320 + f.camX * 0.96, HORIZON - 16, 20, vis * 0.4, 1); 0;
-      }
       A.n = n;
     },
 
@@ -209,9 +219,10 @@
       const t = s.now, n = A.n;
       // shafts from heaven
       if (A.heaven > 0.01) {
-        const cx = f.sx(ALTAR - 20, 1);
-        for (let y = 0; y < f.sy(TOP, 1); y++) { const half = 8 + y * 0.18; for (let x = Math.round(cx - half); x <= cx + half; x += 1) { const k = 1 - Math.abs(x - cx) / half; if (k * A.heaven * 0.8 > bayer(x, y) + 0.2) f.blend(x, y, PAL.honey[0], 0.35); } }
+        D.shaft(f, t, f.sx(ALTAR - 24, 1), f.sy(TOP, 1) + 4, A.heaven, { spread: 58, lean: -60, color: 0xfff6dc });
       }
+      // cloud lying in the valley below the summit
+      D.haze(f, t, 178, 262, 0xdce2ea, s.track('cloudsea', n >= 8 && n <= 18 ? 0.8 : 0, 3) * (f.camY < -60 ? 1 : 0), 0.04);
       // smoke going up from the altar
       if (A.fire > 0.05) D.particles(t, 0.5, 6, (i, age, k) => f.puff(f.sx(ALTAR, 1) + Math.sin(i + age) * 3 + age * 2, f.sy(TOP - 22, 1) - age * 10, 2 + k * 6, A.fire * 0.5 * (1 - k), PAL.stone[1]));
       // the sand glittering without number (22:17)

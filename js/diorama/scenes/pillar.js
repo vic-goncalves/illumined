@@ -5,13 +5,16 @@
 // Philistines' watchtowers, and the way of the wilderness that God leads them by; the people go up
 // harnessed, and the bones of Joseph are carried in his coffin. On the right, the white cliffs of Etham
 // and the tents below them, and the pillar: cloud by day, fire by night.
+// Its own: whiteness. Chalk country, so bright it has almost no colour but the sky, worn by wind into
+// stumps and mushrooms. Then one upright thing in all that flatness, as tall as the frame: the pillar,
+// white on blue by day, and by night the only light there is.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
+  const { PAL, h2, vnoise, bayer, clamp } = D;
   const WORLD_W = 1520;
-  const HORIZON = 160;
-  const FEET = 230;
-  const ROCK = 120, FORK = 720, ETHAM = 1180, PILLAR = 1380;
+  const HORIZON = 168;
+  const FEET = 232;
+  const ROCK = 120, FORK = 720, ETHAM = 1180, PILLAR = 1392;
 
   const SKIES = {
     morning: { cols: [0x2a5aa8, 0x5a8ac8, 0xa8c8e0, 0xdce8ec, 0xf4f4ec], amb: [1.02, 1.02, 1.0] },
@@ -67,7 +70,7 @@
       if (mode === 'raise') { o.pose = i % 2 ? 'raise' : 'sit'; o.look = 'up'; }
       if (mode === 'march') { x = x0 + ((h2(i, seed) * span + t * 10) % span); o.pose = 'walk'; o.dir = 1; if (i % 3 === 0) { o.hold = 'staff'; o.hand = [3, -13]; } else if (i % 3 === 1) { o.hold = 'sack'; o.hand = [4, -14]; } }
       if (mode === 'camp') { o.pose = i % 3 === 0 ? 'sit' : 'stand'; o.dir = h2(i, seed + 2) > 0.5 ? 1 : -1; o.look = 'up'; }
-      D.person(P, Math.round(x), FEET - 2 - back * 3, o);
+      D.person(P, Math.round(x), FEET + 10 - back * 11 + Math.round(h2(i, seed + 4) * 5), o);
     }
   }
 
@@ -112,31 +115,31 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'dry', HORIZON - 4, HORIZON, {
-        seed: 801,
-        color(x, wy, d, n) {
-          if (d < 1) return 0xe0dccc;
-          // the road worn into the pale ground, forking at FORK
-          const road = Math.abs(wy - (FEET + 2)) < 4 && x > FORK - 120 || x > FORK - 120 && x < FORK && Math.abs(wy - (FEET + 2) + (FORK - x) * 0.25) < 3;
-          if (road) return h2(x, wy) < 0.2 ? 0xc8bca4 : 0xd8ccb0;
-          return h2(x, wy) < 0.03 ? PAL.stone[3] : h2(x + 5, wy) < 0.04 ? 0xf4f0e4 : n > 0.5 ? 0xe4dccc : 0xd4ccb8;
-        },
+      const CHALK = [0xfcf8ec, 0xf0e8d8, 0xdcd0c0, 0xc0b2a8, 0xa4969a], SHADE = [0xffffff, 0xf0e8dc, 0xc4c0c8, 0x9498ac];
+      const line = (x) => 180 + Math.sin(x / 80) * 4 + Math.sin(x / 31) * 2;
+      const ground = k.layer(WORLD_W, 110);
+      D.paintLand(ground, {
+        top: 160, line, seed: 801, cols: CHALK,
+        marks: [['ripple', 2.6, [0xffffff, 0, 0xc4b8b0]], ['stone', 1.6, [0xffffff, 0xd4ccc8, 0x9c98a8]], ['grass', 0.6, [0xb8b48c, 0x8c8c68, 0x68684c]]],
+        // the road they march on, and at the fork the other one, climbing north to the watchtowers
+        over: (x, y) => { const u = clamp((y - 186) / 48, 0, 1), mid = FORK - 120 + 90 * u * u + Math.sin(y / 7) * 5 * u, w = 2 + u * u * 22; return (x > FORK - 190 && D.trail(x, y, 238 + Math.sin(x / 70) * 3, 9, [0xe0d0b4, 0xccb89c], 806)) || (y > 184 && y < 236 && Math.abs(x - mid) < w * (0.8 + vnoise(x / 5, y / 3, 807) * 0.4) ? (bayer(x, y) < 0.6 ? 0xd8c8ac : 0xc8b498) : null); },
       });
-      // far low hills, and the Philistines' watchtowers on them to the left of the fork
-      const far = k.layer(1100, 40);
-      for (let x = 0; x < 1100; x++) { const h = 6 + Math.round(10 * Math.abs(Math.sin(x * 0.009 + 0.5)) + 4 * vnoise(x * 0.04, 0, 802)); for (let y = 40 - h; y < 40; y++) far.put(x, y, y === 40 - h ? 0xb8c0c8 : 0xa0a8b4); }
-      for (const tx of [380, 430]) { far.rect(tx, 14, 8, 26, 0x8a8a90); for (let x = tx; x < tx + 8; x += 3) far.put(x, 13, 0x8a8a90); }
-      // the white cliffs of Etham
-      const cliffs = k.layer(800, 90);
-      for (let x = 0; x < 800; x++) { const top = Math.round(10 + 20 * vnoise(x * 0.03, 0, 803) + (x < 60 ? (60 - x) * 1.2 : 0)); for (let y = Math.max(0, top); y < 90; y++) cliffs.put(x, y, y < top + 2 ? 0xfaf6ec : (x + Math.round(vnoise(x * 0.2, y * 0.05, 804) * 6)) % 14 < 3 ? 0xc8c0b0 : y > 70 ? 0xd8d0c0 : 0xece6d8); }
-      // the flat rock Moses stands on
-      const rock = k.layer(90, 16);
-      rock.ellipse(45, 16, 44, 14, (x, y) => (y < 6 ? 0xece6d8 : h2(x, y) < 0.1 ? PAL.stone[3] : PAL.stone[1]));
-      const tents = [0, 1, 2, 3].map((i) => { const L = k.layer(44, 20); for (let y = 0; y < 20; y++) { const half = 6 + y; for (let x = Math.round(22 - half); x <= 22 + half; x++) L.put(x, y, (x >> 2) % 2 ? 0x8a7458 : 0x6e5a44); } L.rect(19, 10, 6, 10, PAL.ink); return L; });
-      const barley = k.layer(160, 20);
-      for (let i = 0; i < 90; i++) { const x = h2(i, 805) * 160, hh = 10 + h2(i, 806) * 9; barley.line(x, 20, x + 1, 20 - hh, PAL.green[3]); barley.rect(Math.round(x), Math.round(20 - hh - 3), 2, 4, i % 3 ? PAL.green[1] : PAL.honey[1]); }
-      return { ground, far, cliffs, rock, tents, barley, stars: D.makeStars(300, 900, 150), mem: {} };
+      // chalk stumps that the wind has undercut: [x, feet row, height, half width]
+      const stumps = k.layer(WORLD_W, 130), STUMPS = [[36, 200, 74, 34], [352, 192, 46, 22], [432, 206, 88, 30], [560, 194, 40, 24], [880, 200, 70, 30], [968, 192, 44, 26], [1012, 208, 94, 26]];
+      for (const [cx, foot, h, w] of STUMPS) for (let j = 0; j < h; j++) {
+        const u = j / h, half = w * (u > 0.62 ? Math.sqrt(Math.max(0, 1 - ((u - 0.7) / 0.32) ** 2)) : 0.46 + 0.5 * Math.abs(u - 0.4) ** 1.2 + (u < 0.1 ? 0.3 : 0)) * (0.9 + vnoise(j / 6, cx, 808) * 0.2);
+        for (let d = -half; d <= half; d++) { const v = d / half, bed = (j + Math.round(vnoise((cx + d) / 16, 3, 809) * 6)) % 11 === 0; stumps.put(cx + d, foot - 110 - j + 18, SHADE[clamp(Math.floor(0.5 + v * 1.4 + (u > 0.5 && u < 0.66 ? 1.3 : 0) + (bed ? 0.8 : 0) + vnoise((cx + d) / 6, j / 5, 810) * 0.6 + bayer(cx + d, j) * 0.6), 0, 3)]); }
+      }
+      // the Philistines' hills and towers in the north; the white wall of Etham in the east
+      const far = k.layer(820, 70); D.paintRange(far, { ridge: D.ridge(802, 58, 30, 120, 0.3), cols: [0xc8d4e0, 0xacbccc, 0x94a4bc, 0x8090ac], foot: 0xdce4e8, grain: 18, seed: 802 });
+      for (const [tx, h] of [[196, 30], [224, 40], [262, 26]]) { const y0 = 34 - h + 20; far.rect(tx, y0, 11, 50, (x) => (x > tx + 7 ? 0x64708c : 0x8c98b0)); for (let x = tx - 1; x < tx + 12; x += 4) far.rect(x, y0 - 3, 2, 3, 0x8c98b0); far.rect(tx + 4, y0 + 5, 2, 4, 0x48506c); }
+      const cliffs = k.layer(680, 150);
+      D.paintRange(cliffs, { ridge: (x) => 22 + 128 * (1 - D.smooth(clamp((x - 20) / 130, 0, 1))) + D.ridge(803, 14, 30, 26, 0.8)(x) * 0.6 + 60 * D.smooth(clamp((x - 400) / 120, 0, 1)), cols: SHADE, strata: 13, grain: 11, seed: 803 });
+      const rock = k.layer(110, 34); D.paintRange(rock, { ridge: (x) => 2 + 30 * Math.abs((x - 55) / 55) ** 5 + vnoise(x / 8, 1, 811) * 2, cols: SHADE, strata: 9, grain: 10, seed: 811 });
+      const tents = [[96, 48, 4], [72, 38, 3], [86, 42, 3], [62, 34, 3]].map(([w, h, poles], i) => D.paintTent(k, { w, h, poles, cols: [0x8c7464, 0x64504a, 0x443638], stripe: [0xd8c4a4, 0xa85c48, 0x7c8ca0, 0xc89c60][i], open: [0.25, 0.75] }));
+      const barley = k.layer(520, 70);
+      for (let i = 0; i < 260; i++) { const x = 6 + h2(i, 805) * 508, h = 26 + h2(i, 806) * 30, lean = 4 + h2(i, 812) * 5, c = [0xb4c468, 0x8ca44c, 0x6c843c][i % 3]; barley.line(x, 69, x + lean, 69 - h, c); for (let j = 0; j < 9; j++) { barley.put(x + lean + j * 0.4, 69 - h - j, j % 2 ? 0xe4e08c : 0xb8c060); barley.put(x + lean + j * 0.4 + 1, 69 - h - j, 0x9cac54); } barley.line(x + lean + 3, 60 - h, x + lean + 6, 54 - h, 0xe4e08c); }
+      return { ground, stumps, far, cliffs, rock, tents, barley, stars: D.makeStars(420, 900, 150), mem: {} };
     },
 
     frame(f, s, A) {
@@ -144,16 +147,18 @@
       const { night } = D.daylight(f, s, SKIES, sky, HORIZON, 3);
       f.camera(s.track('cam', CAM(n), 5));
       f.haze = 0.08;
-      const [sx, sy] = s.track('sun', sky === 'morning' ? [60, 120] : sky === 'gold' ? [440, 150] : [260, 30], 3);
-      if (night < 0.45) D.drawSun(f, sx, sy);
+      const [sx, sy] = s.track('sun', sky === 'morning' ? [60, 120] : sky === 'gold' ? [440, 150] : sky === 'night' ? [260, 330] : [260, 30], 3);
+      f.wash = 0.8;
+      if (night < 0.45) D.shine(f, sx, sy); else D.overcast(f);
       D.drawStars(f, t, A.stars, night);
-      if (n === 10) f.at(0.04, { sky: true }).ellipse(400, 40, 6, 6, (x, y) => (x > 402 ? 0xdce4ec : PAL.cream));
+      if (n === 10) D.moon(f, 410, 46, 0.7, 8);
 
-      f.layer(A.far, 0.35, { y: HORIZON - 36 });
-      f.layer(A.cliffs, 0.7, { x: ETHAM * 0.7 - 260, y: HORIZON - 80 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-      f.layer(A.rock, 1, { x: ROCK - 45, y: FEET - 12 });
-      A.tents.forEach((L, i) => f.layer(L, 1, { x: ETHAM - 60 + i * 52, y: FEET - 22 - (i % 2) * 3 }));
+      f.layer(A.far, 0.3, { y: 120 });
+      f.layer(A.cliffs, 0.7, { x: ETHAM * 0.7 - 110, y: 42 });
+      f.layer(A.ground, 1, { y: 160 });
+      f.layer(A.stumps, 1, { y: 92 });
+      D.place(f, A.rock, ROCK - 8, FEET + 8);
+      [[ETHAM - 40, 206], [ETHAM + 44, 198], [ETHAM - 112, 200], [ETHAM + 116, 204]].forEach(([x, y], i) => D.place(f, A.tents[i], x, y));
       const P = f.at(1);
 
       // the people: sitting before Moses (13:1-16), marching (13:17-19), camped (13:20-22)
@@ -166,16 +171,16 @@
       if (n === 12) D.creature(P, 'calf', 318, FEET + 2, { dir: -1 });
       if (n === 13) { D.creature(P, 'donkey', 330, FEET + 2, { dir: -1 }); D.creature(P, 'sheep', 312, FEET + 4, { dir: 1 }); }
       if (n === 2) D.creature(P, 'calf', 318, FEET + 2, { dir: -1 });
-      if (n === 15) { P.rect(312, FEET - 10, 24, 12, (x, y) => (y === FEET - 10 ? PAL.stone[2] : (x + y) % 5 === 0 ? PAL.stone[4] : PAL.stone[3])); D.creature(P, 'sheep', 324, FEET - 10, { dir: -1, pose: 'graze' }); }
+      if (n === 15) { P.rect(308, FEET - 12, 34, 16, (x, y) => (y === FEET - 12 ? 0x98909c : (y - FEET + 12) % 5 === 4 || (x + (y >> 2) * 5) % 11 === 0 ? 0x544c60 : 0x746c7c)); D.creature(P, 'sheep', 325, FEET - 12, { dir: -1, pose: 'graze' }); }
       // the barley of Abib (13:4)
       const abib = s.track('abib', n === 4 ? 1 : 0, 1.5);
-      if (abib > 0.01) f.layer(A.barley, 1.15, { x: 120, y: 270 - 22, grow: abib });
+      if (abib > 0.01) f.layer(A.barley, 1.2, { x: Math.sin(t * 0.9) * 2 - 10, y: 270 - 58, grow: abib });
       // loaves (13:6-7)
-      if (n === 6 || n === 7) for (let i = 0; i < 6; i++) P.ellipse(200 + i * 40, FEET + 3, 3, 1, PAL.sand[0]);
+      if (n === 6 || n === 7) for (let i = 0; i < 6; i++) P.ellipse(200 + i * 40, FEET + 18, 5, 2, i % 2 ? PAL.sand[0] : PAL.honey[2]);
       // the coffin of Joseph, carried on poles (13:19)
-      if (n === 19) { const cx = Math.round(FORK + 20 + ((t * 10) % 200)); const C = P.as('coffin'); C.rect(cx - 12, FEET - 22, 24, 6, (x, y) => (y === FEET - 22 ? PAL.honey[1] : PAL.honey[3])); C.rect(cx - 18, FEET - 16, 36, 1, PAL.wood[3]); for (const dx of [-16, 14]) D.person(P, cx + dx, FEET, { who: dx < 0 ? 'shem' : 'ham', figure: 'crowd', pose: 'walk', dir: 1, frame: t * 3 + dx, hand: [2, -16] }); }
+      if (n === 19) { const cx = Math.round(FORK + 20 + ((t * 10) % 200)); const C = P.as('coffin'); C.rect(cx - 21, FEET - 27, 42, 11, (x, y) => (y < FEET - 25 ? 0xfce49c : (x - cx + 21) % 10 < 2 ? 0x2c5ca0 : y > FEET - 19 ? 0x9c6c30 : 0xd8a44c)); C.ellipse(cx + 18, FEET - 28, 5, 4, 0xd8a44c); C.rect(cx - 32, FEET - 16, 64, 2, PAL.wood[2]); for (const dx of [-28, 27]) D.person(P, cx + dx, FEET, { who: dx < 0 ? 'shem' : 'ham', figure: 'crowd', pose: 'walk', dir: 1, frame: t * 3 + dx, hand: [2, -16] }); }
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => (Math.abs(x - ROCK) < 34 ? FEET - 10 : FEET), walk: () => ({}) });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: (x) => (Math.abs(x - ROCK) < 40 ? FEET - 21 : FEET + 4), walk: () => ({}) });
 
       // the voice on the rock (13:1), the pillar (13:21-22)
       if (n === 1) f.light(ROCK, FEET - 40, 60, 0.6, 1);
@@ -183,17 +188,8 @@
       const fireOn = s.track('fireOn', n === 22 || n === 21 && v >= 3 ? 1 : 0, 2);
       A.pillar = pillar; A.night = fireOn; A.n = n;
       if (pillar > 0.01) {
-        const C = f.at(1, { reveal: pillar }).as('pillar');
-        for (let y = 20; y < FEET; y++) {
-          const w = 10 + (FEET - y) * 0.06 + Math.sin(y * 0.15 + t * 1.5) * 2;
-          for (let x = Math.round(PILLAR - w); x <= PILLAR + w; x++) {
-            const k = (x - PILLAR) / w, swirl = vnoise(x * 0.1, y * 0.06 - t * 0.5, 820);
-            const day = k > 0.4 ? 0xc8ccd4 : swirl > 0.55 ? 0xffffff : 0xeaeef2;
-            const fire = swirl > 0.6 ? PAL.cream : swirl > 0.45 ? PAL.honey[1] : k > 0.5 ? 0xc8482a : PAL.honey[3];
-            C.put(x, y, fireOn > 0.5 ? fire : day);
-          }
-        }
-        if (fireOn > 0.01) f.light(PILLAR, FEET - 60, 220, pillar * fireOn * 1.1, 1);
+        D.pillar(f.at(1, { reveal: pillar }).as('pillar'), t, PILLAR, -4, FEET - 2, 24, { fire: fireOn });
+        if (fireOn > 0.01) f.light(PILLAR, FEET - 70, 330, pillar * fireOn * 0.9, 1);
       }
     },
 

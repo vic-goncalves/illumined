@@ -3,9 +3,11 @@
 // Noah plants a vineyard; a lamplit night in his tent, Ham who tells, Shem and Japheth who walk
 // backward with a garment; the morning of the curse and the blessings; and at last a cairn on the
 // hill, like the cairns of his fathers.
+// Its own: a green bowl of a valley, a river winding up it to a huge snow mountain, and one hillside that
+// turns into stone-walled terraces of vines; the bow spans the whole of it.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp, smooth, TAU } = D;
+  const { PAL, h2, vnoise, bayer, clamp, lerp, TAU } = D;
   const WORLD_W = 780;
   const HORIZON = 182;
   const FEET = 240;
@@ -81,34 +83,22 @@
     return at;
   }
 
-  function paintTent(L) {
-    for (let y = 0; y < L.h; y++) {
-      const half = 4 + (y / L.h) * (L.w / 2 - 4);
-      for (let x = Math.round(L.w / 2 - half); x <= L.w / 2 + half; x++) L.put(x, y, Math.floor(x / 4) % 2 ? PAL.wood[3] : PAL.wood[4]);
-    }
-    for (let y = L.h - 11; y < L.h; y++) for (let x = Math.round(L.w / 2) - 3; x <= L.w / 2 + 3; x++) L.put(x, y, 0x140c0c);
-  }
-  function paintArarat(L) {
-    for (let x = 0; x < L.w; x++) {
-      const top = Math.round(L.h - 6 - (L.h - 10) * Math.max(0, 1 - Math.abs(x - L.w * 0.45) / (L.w * 0.45)) ** 1.4 - Math.sin(x * 0.07) * 2);
-      for (let y = Math.max(0, top); y < L.h; y++) {
-        // snow on the heights, then rock shading smoothly darker toward the foot, finely dithered
-        const snow = y < L.h * 0.42 + vnoise(x * 0.2, 0, 6) * 8, shade = (y - top) / 50 + (x > L.w * 0.45 ? 0.25 : 0) + (bayer(x, y) - 0.5) * 0.3;
-        L.put(x, y, snow ? (shade < 0.3 ? PAL.blue[0] : PAL.blue[1]) : shade < 0.5 ? PAL.blue[2] : shade < 1 ? PAL.blue[3] : PAL.blue[4]);
-      }
-    }
-  }
-  function paintVines(L) {
-    for (let row = 0; row < 4; row++) {
-      const y = 6 + row * 7;
-      for (let x = 2 + row * 3; x < L.w - 4; x += 9) {
-        for (let j = 0; j < 6; j++) L.put(x, y - j, PAL.wood[3]);
-        L.ellipse(x + 1, y - 7, 4, 2.5, (px, py) => (vnoise(px * 0.5, py * 0.5, row) > 0.5 ? PAL.green[2] : PAL.green[3]));
-        L.put(x + 2, y - 5, 0x5a2e5a); L.put(x - 1, y - 6, 0x6a3a6a); // grapes
-      }
-    }
-  }
+  // the valley: low in the middle where the river comes down, the vineyard's hill to the east
+  const land = (x) => 196 - 50 * Math.exp(-(((x - 640) / 120) ** 2)) - 26 * Math.exp(-(((x - 60) / 130) ** 2)) + Math.sin(x / 21) * 1.2;
+  const river = (y) => 268 + Math.sin((y - 190) / 13) * (6 + (y - 190) * 0.5) - (y - 190) * 1.6;
+  const terrace = (x, r) => lerp(land(x) + 5, 226, (r + 0.4) / 4.6);
 
+  function paintVines(L, x0, y0) {
+    for (let r = 0; r < 5; r++) {
+      for (let x = 0; x < L.w; x++) { const y = Math.round(terrace(x0 + x, r)) - y0; for (let j = 0; j < 2 + r; j++) L.put(x, y + 1 + j, j === 0 ? PAL.stone[0] : (x + (j >> 1) * 3) % 6 === 0 ? PAL.stone[4] : h2(x >> 2, j + r * 9) > 0.5 ? PAL.stone[1] : PAL.stone[2]); }
+      for (let x = 4 + r * 2; x < L.w - 4; x += 9 + r * 2) {
+        const y = Math.round(terrace(x0 + x, r)) - y0, z = 0.6 + r * 0.22;
+        for (let j = 0; j < 7 * z; j++) L.put(x + Math.round(Math.sin(j) * 0.6), y - j, PAL.wood[3]);
+        L.ellipse(x, y - 8 * z, 5.5 * z, 3.6 * z, (px, py) => { const n = vnoise(px * 0.5, py * 0.6, r) - (py - y + 8 * z) * 0.09; return n > 0.62 ? PAL.green[1] : n > 0.4 ? PAL.green[2] : PAL.green[4]; });
+        for (let g = 0; g < 1 + r * 0.6; g++) { const gx = x - 3 * z + g * 3, gy = y - 5 * z; L.put(gx, gy, 0x8a4a8a); L.put(gx + 1, gy, 0x5a2e5a); L.put(gx, gy + 1, 0x5a2e5a); if (r > 2) L.put(gx, gy + 2, 0x3e2040); }
+      }
+    }
+  }
   D.scene({
     id: 'rainbow',
     textArea: 'top',
@@ -145,17 +135,24 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'grass', HORIZON - 4, HORIZON, { seed: 41 });
-      const ararat = k.layer(420, 90); paintArarat(ararat);
-      const hills = k.layer(820, 40); D.paintHills(hills, false, { phase: 1.8, ripple: 0.05, height: 22 });
-      const tent = k.layer(40, 28); paintTent(tent);
-      const tents = [0, 1, 2].map(() => { const L = k.layer(30, 20); paintTent(L); return L; });
-      const vines = k.layer(VINES[1] - VINES[0], 30); paintVines(vines);
+      const ground = k.layer(WORLD_W, 140);
+      D.paintLand(ground, {
+        top: 130, line: land, seed: 41, cols: [0xc4d8a8, 0xa4c47c, 0x84aa5c, 0x66904a, 0x4c743c, 0x3a5c34],
+        marks: [['grass', 10, [0xb4d078, 0x7ca452, 0x3c6034]], ['grass', 0.9, [0xf4d878, 0xe8a0a8, 0x5c8440]], ['stone', 0.4, [0xe0dcd0, 0xa8a89c, 0x64685c]]],
+        over: (x, y, p) => { const w = 1 + p * 15, d = Math.abs(x - river(y)); return d < w ? ((x * 0.5 + y * 2.3) % 9 < 1.5 ? 0xe8f4f4 : d > w - 2 ? 0x7ea8bc : 0x9cc8dc) : d < w + 2 + p * 4 ? 0xc8b898 : null; },
+      });
+      const ararat = k.layer(620, 150);
+      D.paintRange(ararat, { ridge: (x) => D.ridge(47, 128, 30, 60, 0.7)(x) - 92 * Math.exp(-(Math.abs((x - 300) / 100) ** 1.5)) - 34 * Math.exp(-(((x - 440) / 44) ** 2)), cols: [0xc4d0e0, 0x9cb0cc, 0x7c94b8, 0x607aa4], foot: 0xb4c8c4, snow: 34, grain: 20, seed: 47 });
+      const hills = k.layer(820, 80); D.paintRange(hills, { ridge: D.ridge(48, 52, 40, 70, 0.3), cols: [0xa8c498, 0x8cae84, 0x729874, 0x5c8268], foot: 0xb0c8a4, grain: 34, seed: 48 });
+      const tent = D.paintTent(k, { w: 74, h: 36, poles: 3, cols: [0xa8826a, 0x74544a, 0x4a3634], stripe: 0xc88a5c, open: [0.3, 0.72] });
+      const tents = [0, 1, 2].map((i) => D.paintTent(k, { w: 40 + i * 4, h: 24, poles: 2, cols: [[0xd8c0a0, 0xb09878, 0x786450], [0x9c6a5a, 0x74483e, 0x4c302c], [0x8c8478, 0x645e58, 0x423e3c]][i] }));
+      const vines = k.layer(VINES[1] - VINES[0] + 60, 110); paintVines(vines, VINES[0], 130);
+      const oak = D.paintPlant(k, 'oak', 8, 0.95);
       const cairn = k.layer(13, 12);
       for (const [x, y, rx, ry] of [[6, 9, 6, 2.4], [6, 6, 4.5, 2], [6, 3.5, 3, 1.6], [6, 1.5, 1.6, 1.2]]) cairn.ellipse(x, y, rx, ry, (px, py) => (vnoise(px * 0.7, py * 0.7, 9) > 0.55 ? PAL.stone[1] : PAL.stone[2]));
+      const fair = k.layer(640, 60); D.paintCloud(fair, 'cumulus', 15, [0xffffff, 0xf4f0ea, 0xd8dce4, 0xb0bcd0], 0.55);
       const clouds = k.layer(900, 60); D.paintClouds(clouds, 121, [0xb8bcc4, 0x9aa0aa, 0x80868e, 0x666c76]);
-      return { ground, ararat, hills, tent, tents, vines, cairn, clouds, mem: {} };
+      return { ground, ararat, hills, tent, tents, vines, oak, cairn, fair, clouds, mem: {} };
     },
 
     frame(f, s, A) {
@@ -164,45 +161,49 @@
       f.camera(s.track('cam', cameraFor(n), 5));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (sky !== 'night') D.drawSun(f, sx, sy);
+      f.wash = 0.85;
+      if (sky === 'night') D.moon(f, 372, 44, 0.6); else D.shine(f, sx, sy, { veil: s.track('veil', sky === 'rain' ? 1 : sky === 'bow' ? 0.4 : 0, 3) });
+      const fair = s.track('fair', n <= 7 || (n >= 18 && n <= 20) ? 1 : 0, 3);
+      if (fair > 0.01) D.drift(f, t, A.fair, 0.1, 1.5, { x: -40, y: 72, reveal: fair });
       if (night > 0.2) for (let i = 0; i < 140; i++) f.blendSky(f.sx(h2(i, 1) * 560, 0.04), h2(i, 2) * 150, [1, 0.96, 0.86], night * h2(i, 3));
 
       const cloud = s.track('cloud', n >= 8 && n <= 16 ? (n === 14 ? 1 : 0.85) : 0, 3);
-      if (cloud > 0.01) f.layer(A.clouds, 0.12, { x: -60 + t * 3, y: -16, reveal: cloud, seed: 2 });
+      if (cloud > 0.01) D.drift(f, t, A.clouds, 0.12, 3, { x: -60, y: 4, reveal: cloud, seed: 2 });
       // the bow in the cloud (9:13-17), and a fainter second bow (9:15)
       A.bow = s.track('bow', n >= 13 && n <= 17 ? (n === 14 ? 1 : 0.85) : 0, 3);
       A.bow2 = s.track('bow2', n >= 15 && n <= 17 ? 0.4 : 0, 3);
 
       // Ararat and the ark on it, far off
-      f.layer(A.ararat, 0.25, { x: 40, y: HORIZON - 88 });
+      f.layer(A.ararat, 0.25, { x: -50, y: 60 });
       const FA = f.at(0.25);
-      FA.rect(40 + 180, HORIZON - 67, 14, 3, 0x2a2024); FA.rect(40 + 182, HORIZON - 69, 10, 2, 0x3a2c26);
-      f.layer(A.hills, 0.6, { y: HORIZON - 26 });
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
-
+      FA.rect(268, 92, 15, 4, 0x2a2024); FA.rect(270, 90, 11, 2, 0x4a382e); FA.rect(266, 91, 2, 2, 0x2a2024); FA.rect(283, 91, 2, 2, 0x2a2024);
+      f.layer(A.hills, 0.6, { y: 138 });
+      f.layer(A.ground, 1, { y: 130 });
       // the vineyard (9:20 on), growing in
       const vines = s.p('9:20', 4);
-      if (vines > 0) f.layer(A.vines, 1, { x: VINES[0], y: FEET - 24, grow: vines, tint: n >= 28 ? [1.12, 0.92, 0.66] : null });
+      if (vines > 0) f.layer(A.vines, 1, { x: VINES[0], y: 130, reveal: vines, seed: 3, tint: n >= 28 ? [1.12, 0.92, 0.66] : null });
       // tents of the sons as they spread out (9:19 on)
       const spread = s.p('9:19', 4);
-      if (spread > 0) [[150, 0], [470, 1], [550, 2]].forEach(([x, i]) => f.layer(A.tents[i], 1, { x, y: FEET - 19, reveal: clamp(spread * 1.6 - i * 0.3, 0, 1), seed: 5 + i }));
-      f.layer(A.tent, 1, { x: TENT_X, y: FEET - 27 });
+      if (spread > 0) [[150, 0], [470, 1], [550, 2]].forEach(([x, i]) => D.place(f, A.tents[i], x + 15, i ? 214 - i * 5 : 222, { reveal: clamp(spread * 1.6 - i * 0.3, 0, 1), seed: 5 + i }));
+      D.place(f, A.oak, 236, 222);
+      D.place(f, A.tent, TENT_X + 18, FEET - 6);
       const P = f.at(1);
       // lamplight in the tent at night (9:21-23)
       const lamp = s.track('lamp', n >= 21 && n <= 23 ? 1 : 0, 2);
       if (lamp > 0.01) {
-        for (let y = FEET - 10; y < FEET + 1; y++) for (let x = TENT_X + 17; x <= TENT_X + 23; x++) P.glow(x, y, [1, 0.62, 0.28], lamp * (0.55 + 0.15 * Math.sin(t * 5)));
-        f.light(TENT_X + 20, FEET - 6, 34, 0.6 * lamp, 1);
+        for (let y = FEET - 23; y < FEET - 7; y++) for (let x = TENT_X + 5; x <= TENT_X + 33; x++) if (bayer(x, y) < 1.1 - Math.abs(x - TENT_X - 19) / 22) P.glow(x, y, [1, 0.62, 0.28], lamp * (0.5 + 0.1 * Math.sin(t * 5)));
+        f.light(TENT_X + 18, FEET - 12, 60, 0.6 * lamp, 1);
       }
       // the fire
       const fireOn = s.track('fireOn', n <= 7 || (n >= 21 && n <= 24) ? 1 : 0.15, 2);
-      P.ellipse(FIRE_X, FEET + 1, 5, 2, PAL.stone[3]);
-      for (let i = 0; i < 6; i++) P.glow(FIRE_X + Math.sin(i * 2.3 + t * 9) * 2, FEET - h2(i, Math.floor(t * 12)) * 5 * fireOn, i % 2 ? [1, 0.55, 0.2] : [1, 0.85, 0.45], fireOn);
-      f.light(FIRE_X, FEET - 4, 46, 0.6 * fireOn, 1);
-      if (n === 3) { P.line(FIRE_X - 6, FEET - 8, FIRE_X + 6, FEET - 8, PAL.wood[2], 1); P.rect(FIRE_X - 2, FEET - 10, 5, 2, PAL.terra[2]); }
+      for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; P.rect(FIRE_X + Math.cos(a) * 8 - 1, FEET + 2 + Math.sin(a) * 3, 3, 2, i % 2 ? PAL.stone[2] : PAL.stone[3]); }
+      P.line(FIRE_X - 5, FEET + 2, FIRE_X + 5, FEET + 1, PAL.wood[3], 2);
+      D.fire(P, t, FIRE_X, FEET + 1, 5, 14, fireOn);
+      f.light(FIRE_X, FEET - 4, 70, 0.65 * fireOn, 1);
+      if (n === 3) { P.line(FIRE_X - 10, FEET - 12, FIRE_X + 10, FEET - 12, PAL.wood[1], 1); P.line(FIRE_X - 10, FEET + 1, FIRE_X - 10, FEET - 14, PAL.wood[2], 1); P.line(FIRE_X + 10, FEET + 1, FIRE_X + 10, FEET - 14, PAL.wood[2], 1); P.rect(FIRE_X - 4, FEET - 14, 9, 4, PAL.terra[2]); P.rect(FIRE_X - 3, FEET - 14, 7, 1, PAL.terra[0]); }
       // the cairn (9:29)
       const cairn = s.track('cairn', s.reached('9:29') && !(s.is('9:29') && s.vt < 3) ? 1 : 0, 2);
-      if (cairn > 0.01) f.layer(A.cairn, 1, { x: CAIRN_X - 6, y: FEET - 11, grow: cairn });
+      if (cairn > 0.01) f.layer(A.cairn, 1, { x: CAIRN_X - 46, y: land(CAIRN_X - 40) - 9, grow: cairn });
 
       // the flock, lambs among them from 9:7; a deer that startles and runs (9:2)
       const sheep = 5 + (s.reached('9:7') ? 3 : 0);
@@ -215,30 +216,30 @@
       if (n === 10) for (let i = 0; i < 3; i++) D.creature(P, i === 1 ? 'ox' : 'deer', 200 + i * 24, FEET + 6, { dir: 1, pose: 'graze' });
 
       // the people
-      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: (k) => (n === 19 ? { pace: 40, max: 6 } : n === 23 ? { min: 0.3 } : {}) });
+      const at = D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 4, spread: n === 23 || n === 29 ? 0 : 16, walk: (k) => (n === 19 ? { pace: 40, max: 6 } : n === 23 ? { min: 0.3 } : {}) });
       // the garment between Shem and Japheth (9:23)
-      if (n === 23 && at.shem && at.japheth) for (let x = Math.round(at.shem.x) - 2; x <= at.japheth.x + 2; x++) { P.put(x, FEET - 18, PAL.cream); P.put(x, FEET - 17, PAL.sand[1]); if (x % 3 === 0) P.put(x, FEET - 16, PAL.sand[1]); }
+      if (n === 23 && at.shem && at.japheth) for (let x = Math.round(at.shem.x) - 2; x <= at.japheth.x + 2; x++) { P.put(x, FEET - 14, PAL.cream); P.put(x, FEET - 13, PAL.sand[1]); P.put(x, FEET - 12, PAL.sand[1]); if (x % 3 === 0) P.put(x, FEET - 11, PAL.sand[2]); }
 
       // the presence: the blessing (9:1, 9:6) and the covenant (9:8-9), as light on them
       const voice = s.track('voice', n === 1 || n === 6 || n === 8 || n === 9 ? 1 : n === 26 ? 0.5 : 0, 2);
       A.voiceX = n === 26 ? TENT_X + 86 : 400;
-      if (voice > 0.01) f.light(A.voiceX, FEET - 30, 90, voice * 0.6, 1);
+      if (voice > 0.01) f.light(A.voiceX, FEET - 14, 90, voice * 0.5, 1);
       A.n = n;
     },
 
     post(f, s, A) {
       const t = s.now, n = A.n;
       // the rainbow: concentric bands, dithered in
-      for (const [k, r0, a0] of [[A.bow, 210, 1], [A.bow2, 250, 0.5]]) {
+      for (const [k, r0, a0] of [[A.bow, 186, 1], [A.bow2, 222, 0.5]]) {
         if (k <= 0.01) continue;
         // the bow is at infinity: it does not move with the camera
-        const cx = 240, cy = 300, bands = [[0.85, 0.25, 0.2], [0.95, 0.55, 0.2], [0.95, 0.85, 0.3], [0.4, 0.75, 0.35], [0.3, 0.5, 0.85], [0.45, 0.3, 0.7]];
-        const order = r0 > 220 ? bands.slice().reverse() : bands;
+        const cx = 250, cy = 246, bands = [[0.85, 0.25, 0.2], [0.95, 0.55, 0.2], [0.95, 0.85, 0.3], [0.4, 0.75, 0.35], [0.3, 0.5, 0.85], [0.45, 0.3, 0.7]];
+        const order = r0 > 200 ? bands.slice().reverse() : bands;
         for (let y = 0; y < 230; y++) for (let x = 0; x < 480; x++) {
-          const d = Math.hypot(x - cx, (y - cy) * 1.05), b = Math.floor((d - r0) / 3);
+          const d = Math.hypot(x - cx, (y - cy) * 1.05), b = Math.floor((d - r0) / 4);
           if (b < 0 || b >= 6) continue;
-          const fadeEnds = clamp((HORIZON + 2 - y) / 40, 0, 1); // the ends meet the land, not the grass in front
-          if (k * a0 * fadeEnds * 0.75 > bayer(x, y)) f.blend(x, y, order[b], 0.35);
+          const fadeEnds = clamp((HORIZON + 16 - y) / 30, 0, 1); // the ends meet the land, not the grass in front
+          if (k * a0 * fadeEnds * 0.85 > bayer(x, y)) f.blend(x, y, order[b], 0.5);
         }
       }
       // gentle rain (9:8-12), and the light rain the bow shines through (9:13-14)
@@ -248,13 +249,9 @@
         for (let j = 0; j < 4; j++) f.blend(x - j * 0.2, y - j, [0.8, 0.86, 0.92], (0.26 - j * 0.05) * rain);
       }
       // the warm light of blessing
-      const shaft = s.track('shaftB', n === 1 || n === 6 ? 1 : 0, 2);
-      if (shaft > 0.01) {
-        const vx = f.sx(400, 1);
-        for (let y = 0; y < FEET - 4; y++) { const half = 26 + y * 0.08; for (let x = Math.round(vx - half); x <= vx + half; x++) if ((1 - Math.abs(x - vx) / half) * shaft * 0.6 > bayer(x, y)) f.blend(x, y, PAL.honey[0], 0.2); }
-      }
+      D.shaft(f, t, f.sx(400, 1), FEET, s.track('shaftB', n === 1 || n === 6 ? 1 : 0, 2), { spread: 60, lean: -80 });
       // smoke from the fire
-      D.particles(t, 0.3, 4, (i, age, k) => f.puff(f.sx(FIRE_X, 1) + Math.sin(age + i) * 2 + age * 2, FEET - 8 - age * 8, 1.5 + k * 3, 0.18 * (1 - k), PAL.stone[1]));
+      D.particles(t, 0.3, 4, (i, age, k) => f.puff(f.sx(FIRE_X, 1) + Math.sin(age + i) * 2 + age * 2, FEET - 16 - age * 9, 1.5 + k * 3, 0.18 * (1 - k), PAL.stone[1]));
       // autumn leaves over the vines (9:28)
       if (n === 28) D.particles(t, 0.25, 5, (i, age) => f.blend(f.sx(VINES[0] + h2(i, 4) * 200 + age * 8, 1) + Math.sin(age * 3 + i) * 3, FEET - 34 + age * 8, i % 2 ? PAL.honey[3] : PAL.terra[1], 0.9));
     },

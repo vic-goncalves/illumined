@@ -125,6 +125,7 @@
     const dir = opts.dir || 1, pose = opts.pose || 'stand', fr = Math.floor(opts.frame || 0);
     const [skinHi, skin, skinDk] = p.skin, [hairHi, hair] = opts.old ? [0xe4ddd2, 0xb8b0a6] : p.hair;
     const at = (dx, dy, c) => P.put(x + dir * dx, y + dy, c);
+    if (P.shadow) P.shadow(x, y, pose === 'lie' ? 13 : 4, pose === 'lie' ? 5 : pose === 'sit' ? 16 : 25);
     const ln = (x0, y0, x1, y1, c) => P.line(x + dir * x0, y + y0, x + dir * x1, y + y1, c);
 
     if (pose === 'lie') {
@@ -349,6 +350,7 @@
     const s = SPRITES[kind];
     const rows = (opts.pose && s[opts.pose]) || s.frames[Math.floor(opts.frame || 0) % s.frames.length];
     const w = rows[0].length, h = rows.length, dir = opts.dir || 1;
+    if (P.shadow) P.shadow(x, y, w * 0.4, h);
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
         const ch = rows[j][i];

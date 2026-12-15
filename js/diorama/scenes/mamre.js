@@ -4,14 +4,16 @@
 // men walk east with him to the edge of the hills, where the land falls away to the plain of Jordan and
 // Sodom lies far below in the haze. Two go down; Abraham stays before the LORD as the light fails, and
 // pleads: points of light over the distant city, fifty, forty-five, forty, thirty, twenty, ten.
+// Its own: shade. The great oak's canopy roofs the whole first half, dark leaves across the top of the
+// frame and coins of sun on the ground; then the walk out from under it into nothing but air and distance.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, lerp } = D;
+  const { PAL, h2, vnoise, bayer, clamp } = D;
   const WORLD_W = 1000;
-  const HORIZON = 170;
-  const FEET = 232;
+  const HORIZON = 134;
+  const FEET = 234;
   const TENT = 40, HEARTH = 150, OAK = 250, HERD = 430, EDGE = 760;
-  const CITY = 668, CITY2 = 742, PLAIN_Y = HORIZON + 12; // Sodom and Gomorrah on the plain below (depth 0.55)
+  const CITY = 668, CITY2 = 742, PLAIN_Y = HORIZON + 24; // Sodom and Gomorrah on the plain below (depth 0.55)
 
   const SKIES = {
     heat: { cols: [0x8aa4c4, 0xc4ccd0, 0xf0ead8, 0xfff6e0, 0xfffaec], amb: [1.14, 1.1, 1.0] },
@@ -84,54 +86,27 @@
     return at;
   }
 
-  // A long Bedouin tent of black goat hair, its front open on the shady inside.
-  function paintTent(L) {
-    const poles = [8, 46, 84];
-    for (let x = 2; x < L.w - 2; x++) {
-      const near = Math.min(...poles.map((p) => Math.abs(x - p)));
-      const top = Math.round(2 + Math.min(4, near * 0.18));
-      for (let y = top; y < 13; y++) L.put(x, y, y === top ? 0x4e4038 : (x + (y >> 1)) % 7 === 0 ? 0x3a302c : y > 10 ? 0x221a1c : 0x2e2626);
-      for (let y = 13; y < L.h; y++) {
-        const side = x < 9 || x > L.w - 11;
-        L.put(x, y, side ? ((x >> 1) % 2 ? 0x2e2626 : 0x3a302c) : bayer(x, y) > 0.7 ? 0x241c1c : 0x1a1214);
-      }
-    }
-    for (const p of poles) for (let y = 0; y < L.h; y++) L.put(p, y, PAL.wood[2]);
-    for (let x = 12; x < 40; x++) L.put(x, L.h - 1, (x >> 2) % 2 ? PAL.terra[3] : PAL.terra[2]); // a rug inside
-    for (let y = 2; y < 6; y++) L.put(1, y + 4, PAL.wood[3]); // guy rope
-  }
+  // the camp on its shelf of the hills, the land sinking toward the brink, and the brink itself
+  const land = (x) => 172 + 36 * clamp((x - 500) / 170, 0, 1) ** 1.4 + Math.sin(x / 31) * 2.5 + Math.sin(x / 13);
+  const brink = (y) => EDGE - 24 - (y - 200) * 0.5 + (vnoise(y / 7, 2, 7) - 0.5) * 34;
 
-  // Looking over the edge: the plain of Jordan far below, a narrow band under the hills of Moab with
-  // the Salt Sea and two walled cities, and nearer, the escarpment falling away in blue shadow.
-  const PLAIN_H = 20;
+  // The plain of Jordan far below: baked flats, the salt sea, a green thread of river, two cities.
   function paintPlain(L) {
-    for (let x = 0; x < L.w; x++)
-      for (let y = 0; y < L.h; y++) {
-        const n = vnoise(x * 0.06, y * 0.3, 181) * 0.7 + bayer(x, y) * 0.3;
-        let c;
-        if (y < PLAIN_H) {
-          c = n > 0.62 ? 0xc8b49a : n > 0.38 ? 0xb09c88 : 0x988a80;
-          if (y >= 3 && y <= 6 && x > 780) c = y === 3 ? PAL.blue[1] : PAL.blue[2]; // the Salt Sea
-          if (y < 2) c = 0xa8a0a8;
-        } else {
-          // the escarpment's slopes, ribbed with gullies, darkening as they drop away
-          const k = (y - PLAIN_H) / (L.h - PLAIN_H), rib = vnoise(x * 0.12, y * 0.03, 188) + k * 0.3 + bayer(x, y) * 0.25;
-          c = rib > 1.0 ? 0x4a3e52 : rib > 0.75 ? 0x5e4c5c : rib > 0.5 ? 0x7a6066 : 0x92766e;
-          if (y === PLAIN_H) c = 0x8a7e86;
-        }
-        L.put(x, y, c);
-      }
-    for (const [cx, w] of [[CITY, 40], [CITY2, 26]]) {
+    D.paintLand(L, {
+      line: 0, bottom: 110, seed: 181, cols: [0xd8c4bc, 0xccb09c, 0xb8987c, 0xa08064, 0x806450],
+      over: (x, y) => {
+        const s = (x - 800) / 260, shore = 12 + Math.sin(x / 40) * 3;
+        if (x > 770 && y > 5 && y < shore + s * 10) return y < 7 || (x * 3 + y * 17) % 37 < 5 ? 0xe4ecf0 : y < 12 ? 0x9cb4cc : 0x7494b8;
+        const d = Math.abs(x - 640 - Math.sin(Math.log(y + 4) * 6) * (20 + y * 0.6)), w = 0.8 + y * 0.03;
+        return d < w ? 0xb4ccd8 : d < w * 3.5 + 1 ? 0x7c9060 : null;
+      },
+    });
+    for (const [cx, w] of [[CITY, 64], [CITY2, 40]]) {
       const base = PLAIN_Y - HORIZON;
-      for (let x = cx - w / 2; x < cx + w / 2; x++) for (let y = base - 3; y < base + 1; y++) L.put(x, y, y === base - 3 ? PAL.stone[0] : PAL.stone[1]);
-      for (let i = 0; i < w / 5; i++) {
-        const bx = cx - w / 2 + 2 + i * 5, bh = 3 + Math.floor(h2(i, cx) * 6);
-        for (let y = 0; y < bh; y++) for (let x = 0; x < 4; x++) L.put(bx + x, base - 4 - y, y === bh - 1 ? PAL.stone[0] : x === 3 ? PAL.stone[3] : PAL.stone[1]);
-        L.put(bx + 1, base - 5, PAL.ink); // a window
-      }
+      for (let r = 2; r >= 0; r--) for (let b = -w / 2 + r * 5; b < w / 2 - r * 5; b += 6) { const h = 5 + h2(b + 99, cx + r) * 7; for (let y = 0; y < h; y++) for (let x = 0; x < 6; x++) L.put(cx + b + x, base - 2 - r * 5 - y, x > 3 ? 0x947468 : y > h - 2 ? 0xf8e4c8 : y === 3 && x === 1 ? 0x443438 : 0xd8b494); }
+      for (let x = -w / 2 - 3; x <= w / 2 + 3; x++) for (let y = 0; y < 5; y++) L.put(cx + x, base - 2 + y, y === 0 ? 0xf4dcbc : Math.abs(x) < 3 && y > 1 ? 0x34282c : x % 8 === 0 ? 0x9c7c68 : 0xc4a084);
     }
   }
-
   D.scene({
     id: 'mamre',
     textArea: 'top',
@@ -172,40 +147,35 @@
     },
 
     setup(k) {
-      const ground = k.layer(WORLD_W, 270 - HORIZON + 4);
-      D.paintTerrain(ground, 'grass', HORIZON - 4, HORIZON, {
-        seed: 181,
-        color(x, wy, d, n) {
-          // the hills break off in a cliff falling to the plain (beyond EDGE)
-          const edge = EDGE - (wy - HORIZON) * 0.7 + vnoise(x * 0.3, wy * 0.3, 7) * 8;
-          if (x > edge - 8) return n > 0.5 ? PAL.stone[2] : PAL.stone[3];
-          // a trodden path east
-          if (Math.abs(wy - FEET - 2) < 2 && x > OAK + 30 && vnoise(x * 0.1, wy, 3) > 0.3) return n > 0.5 ? PAL.sand[0] : PAL.sand[1];
-          // green at the oaks, giving way eastward to the pale dry chalk of the hill country
-          const dry = vnoise(x * 0.03, wy * 0.1, 182) * 0.6 + bayer(x, wy) * 0.4;
-          if ((x - 430) / 260 > dry) return n > 0.6 ? PAL.sand[0] : n > 0.35 ? PAL.sand[1] : h2(x, wy) < 0.07 ? PAL.green[3] : PAL.sand[2];
-          return null;
+      const ground = k.layer(WORLD_W, 120);
+      const TURF = [0xd0d098, 0xb4b870, 0x949c54, 0x747e40, 0x586434], SHADE = [0x8c9c74, 0x6c8058, 0x546848, 0x40543e, 0x304234], CHALK = [0xf0e4cc, 0xdccaa8, 0xc0aa88, 0xa08c70, 0x80705c];
+      const dry = (x, y) => (x - 430) / 170 > vnoise(x / 30, y / 9, 182) * 0.7 + bayer(x, y) * 0.3;
+      D.paintLand(ground, {
+        top: 150, line: land, seed: 181,
+        cols: (x, y) => {
+          if (dry(x, y)) return CHALK;
+          // the oak's pool of shade, with coins of sunlight where the leaves part
+          const r = Math.hypot((x - OAK - 60) / 185, (y - 236) / 34) + (vnoise(x / 14, y / 5, 183) - 0.5) * 0.3;
+          return r < 1 && vnoise(x / 6.5, y / 2.6, 184) < 0.7 ? SHADE : TURF;
+        },
+        marks: [['grass', 9, [0xc8cc7c, 0x949c54, 0x4c5c34], (x, y) => !dry(x, y)], ['stone', 2.6, [0xfcf4e0, 0xc8b898, 0x847460], dry], ['grass', 1.4, [0xd4bc80, 0x9c8858, 0x64563c], dry]],
+        over: (x, y, p) => {
+          const past = x - brink(y);
+          if (past > 14) return false;
+          if (past > -6) return bayer(x, y) < 0.5 + past / 30 ? 0x6c5c58 : 0x948070;
+          return x > OAK + 90 + vnoise(x / 9, y / 3, 3) * 60 ? D.trail(x, y, 242 + Math.sin(x / 50) * 3, Math.min(6, (x - OAK - 90) / 14), [0xecdab4, 0xd8c094], 4) : null;
         },
       });
-      // pixels beyond the cliff stay empty, so the plain below shows through
-      for (let x = EDGE - 70; x < WORLD_W; x++) for (let y = 0; y < ground.h; y++) {
-        const wy = HORIZON - 4 + y, edge = EDGE - (wy - HORIZON) * 0.7 + vnoise(x * 0.3, wy * 0.3, 7) * 8;
-        if (x > edge || wy < HORIZON) ground.mask[y * ground.w + x] = 0;
-      }
-      const plain = k.layer(1100, 270 - HORIZON); paintPlain(plain);
-      const far = k.layer(1300, 34); D.paintHills(far, true, { phase: 0.9, ripple: 0.025 });
-      const hills = k.layer(1100, 34); D.paintHills(hills, false, { phase: 4.1, ripple: 0.04, height: 24, color: (x, y) => (vnoise(x * 0.08, y * 0.2, 18) > 0.5 ? 0x8a8a5a : 0x6a7450) });
-      const tent = k.layer(94, 26); paintTent(tent);
-      // a foreground of dry grass tufts and stones in shade, framing the bottom of the picture
-      const fore = k.layer(1400, 22);
-      for (let x = 0; x < fore.w; x++) {
-        const h = Math.round(6 + vnoise(x * 0.05, 1, 185) * 10 + (h2(x, 3) < 0.2 ? h2(x, 4) * 5 : 0));
-        for (let y = fore.h - h; y < fore.h; y++) fore.put(x, y, y === fore.h - h ? (x % 3 ? 0x6a6a3a : 0x8a7e4a) : (x + y) % 5 === 0 ? 0x3a3a2a : 0x4a4a30);
-      }
-      for (let i = 0; i < 30; i++) { const cx = h2(i, 186) * fore.w; fore.ellipse(cx, fore.h - 3, 5 + h2(i, 187) * 5, 4, (x, y) => (y < fore.h - 5 ? PAL.stone[3] : PAL.stone[4])); }
-      const oak = D.paintTree(k, 'olive', 181, 1.8, [0xa8b070, 0x7a9050, 0x58703e, 0x3a4e30]);
-      const oak2 = D.paintTree(k, 'olive', 182, 1.1, [0xa8b070, 0x7a9050, 0x58703e, 0x3a4e30]);
-      return { ground, plain, far, hills, tent, fore, oak, oak2, stars: D.makeStars(260, 700, 170), mem: {} };
+      const plain = k.layer(1100, 140); paintPlain(plain);
+      const moab = k.layer(800, 60); D.paintRange(moab, { ridge: D.ridge(185, 34, 24, 100, 0.4), cols: [0xe0c4bc, 0xc4a4a8, 0xa88c9c, 0x8c7890], foot: 0xe0ccc4, strata: 9, grain: 18, seed: 185, light: -1 });
+      // the hill country's shoulder, falling east to the plain; nearer, the spurs below the brink
+      const shoulder = k.layer(640, 150); D.paintRange(shoulder, { ridge: (x) => 20 + D.ridge(186, 14, 22, 60, 0.4)(x) + Math.max(0, x - 400) * 0.9, cols: [0xc8c8a0, 0xa8ac80, 0x8c9068, 0x707454], foot: 0xc4c09c, grain: 24, seed: 186 });
+      const spurs = k.layer(1300, 110); D.paintRange(spurs, { ridge: (x) => D.ridge(187, 74, 66, 44, 0.6)(x) + Math.max(0, 620 - x) * 0.5 - Math.max(0, x - 900) * 0.1, cols: [0xd8b094, 0xb08870, 0x886460, 0x604a54], strata: 11, grain: 14, seed: 187 });
+      const tent = D.paintTent(k, { w: 132, h: 60, poles: 4, cols: [0x54464a, 0x382e34, 0x241e26], stripe: 0x6c5850, open: [0.1, 0.86] });
+      const oak = D.paintPlant(k, 'oak', 181, 2.5, [0xa8b86c, 0x7c964e, 0x587640, 0x3c5834, 0x283e2a]);
+      const oak2 = D.paintPlant(k, 'oak', 182, 0.8);
+      const cloud = k.layer(760, 70); D.paintCloud(cloud, 'bars', 188, [0xf8c8a0, 0xd89488, 0x9c6c80], 0.55);
+      return { ground, plain, moab, shoulder, spurs, tent, oak, oak2, cloud, stars: D.makeStars(320, 700, 170), mem: {} };
     },
 
     frame(f, s, A) {
@@ -214,42 +184,45 @@
       f.camera(s.track('cam', CAM(n), n === 18 ? 7 : 5));
       f.haze = 0.1;
       const [sx, sy] = s.track('sun', SUN[sky], 3);
-      if (night < 0.45 && sx > -30) D.drawSun(f, sx, sy);
+      f.wash = 0.7;
+      if (night < 0.45 && sx > -30) D.shine(f, sx, sy, { r: n <= 8 ? 13 : 8, halo: n <= 8 ? 90 : 46 }); else D.overcast(f);
+      const bars = s.track('bars', n >= 16 && n <= 30 ? 1 : 0, 4);
+      if (bars > 0.01) D.drift(f, t, A.cloud, 0.1, 1, { y: 54, reveal: bars });
       D.drawStars(f, t, A.stars, n >= 31 ? night : night * 0.4);
 
-      f.layer(A.far, 0.25, { y: HORIZON - 30, tint: [0.92, 0.86, 1] }); // the mountains of Moab
-      f.layer(A.hills, 0.45, { y: HORIZON - 26 });
+      f.layer(A.moab, 0.25, { y: HORIZON - 44 });
       f.layer(A.plain, 0.55, { y: HORIZON });
+      f.layer(A.shoulder, 0.55, { y: HORIZON - 30 });
+      f.layer(A.spurs, 0.8, { y: 166 });
       const P = f.at(1), Pl = f.at(0.55);
       // smoke over the cities (18:20 on)
       A.smoke = s.track('smoke', n >= 20 ? 1 : 0, 3);
-      f.layer(A.ground, 1, { y: HORIZON - 4 });
+      f.layer(A.ground, 1, { y: 150 });
 
-      f.layer(A.oak2, 1, { x: 470 - A.oak2.w / 2, y: FEET - A.oak2.h + 2 });
-      f.layer(A.tent, 1, { x: TENT, y: FEET - A.tent.h + 1 });
+      D.place(f, A.oak2, 540, 204);
+      D.place(f, A.tent, TENT + 24, FEET - 4);
+      D.place(f, A.oak, OAK + 74, FEET - 4, { flat: true });
       // the hearth: ring of stones, and fire while Sarah bakes (18:6-8)
       const fire = s.track('fire', n >= 6 && n <= 8 ? 1 : n >= 9 && n <= 15 ? 0.3 : 0, 2);
-      for (let i = -4; i <= 4; i++) P.put(HEARTH + i, FEET, i % 2 ? PAL.stone[2] : PAL.stone[3]);
+      for (let i = 0; i < 9; i++) { const a = i * 0.7; P.rect(HEARTH + Math.cos(a) * 9 - 1, FEET + 2 + Math.sin(a) * 3, 3, 2, i % 2 ? PAL.stone[2] : PAL.stone[4]); }
       if (fire > 0.01) {
-        for (let i = -2; i <= 2; i++) for (let y = 1; y <= 2 + ((i + Math.floor(t * 8)) & 1); y++) P.glow(HEARTH + i, FEET - y, y > 2 ? PAL.honey[1] : [1, 0.5, 0.2], fire);
-        f.light(HEARTH, FEET - 3, 26, fire * 0.6, 1);
+        D.fire(P, t, HEARTH, FEET + 1, 5, 13, fire);
+        f.light(HEARTH, FEET - 3, 60, fire * 0.6, 1);
       }
       A.fire = fire;
       // the meal on a cloth in the oak's shade (18:8-15), and the water jar (18:4)
       const meal = s.track('meal', n >= 8 && n <= 15 ? 1 : 0, 1.5);
       if (meal > 0.01) {
         const M = f.at(1, { reveal: meal });
-        M.rect(OAK - 26, FEET - 1, 52, 2, (x, y) => (y === FEET - 1 ? PAL.cream : PAL.sand[0]));
-        for (const [dx, c] of [[-18, PAL.honey[2]], [-12, PAL.honey[2]], [-4, PAL.terra[3]], [6, PAL.cream], [14, PAL.honey[3]]]) { M.put(OAK + dx, FEET - 2, c); M.put(OAK + dx + 1, FEET - 2, c); M.put(OAK + dx, FEET - 3, c); }
+        M.poly([[OAK - 30, FEET + 2], [OAK + 34, FEET + 2], [OAK + 42, FEET + 11], [OAK - 38, FEET + 11]], (x, y) => (y > FEET + 9 ? 0xb85c48 : (x + y) % 11 === 0 ? PAL.sand[1] : PAL.cream));
+        for (const [dx, c] of [[-18, PAL.honey[2]], [-12, PAL.honey[2]], [-4, PAL.terra[3]], [6, PAL.cream], [14, PAL.honey[3]]]) { M.ellipse(OAK + dx + 2, FEET + 6, 4, 1.8, 0x8c5c44); M.ellipse(OAK + dx + 2, FEET + 5, 3, 1.6, c); }
       }
-      if (n >= 4 && n <= 15) { P.rect(OAK - 34, FEET - 5, 3, 5, PAL.terra[2]); P.put(OAK - 33, FEET - 6, PAL.terra[3]); }
+      if (n >= 4 && n <= 15) { P.ellipse(OAK - 36, FEET - 1, 4, 5, PAL.terra[2]); P.ellipse(OAK - 37, FEET - 2, 2, 3, PAL.terra[1]); P.rect(OAK - 38, FEET - 8, 4, 3, PAL.terra[1]); }
       // the herd, and the calf brought out (18:7)
-      if (n <= 21) for (let i = 0; i < 4; i++) D.creature(P, 'ox', HERD + 30 + i * 20 + Math.round(Math.sin(t * 0.2 + i) * 2), FEET + 2 + (i % 2) * 3, { dir: i % 2 ? 1 : -1, pose: 'graze' });
+      if (n <= 21) for (let i = 0; i < 4; i++) D.creature(P, 'ox', HERD + 30 + i * 22 + Math.round(Math.sin(t * 0.2 + i) * 2), FEET - 8 + (i % 2) * 10, { dir: i % 2 ? 1 : -1, pose: 'graze' });
       if (n === 7) { const k = clamp(s.vt / 4, 0, 1); D.creature(P, 'calf', Math.round(HERD + 14 - k * 8), FEET + 1, { dir: -1, frame: k < 1 ? t * 5 : 0 }); }
 
-      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET, walk: (k) => (n === 2 || n === 7 ? { pace: 110, max: 2 } : n >= 16 && n <= 21 ? { pace: 30, max: 7 } : n === 33 ? { pace: 30, max: 9 } : {}) });
-      // the oak in front of the tent, its shade over the guests
-      f.layer(A.oak, 1, { x: OAK - A.oak.w / 2 + 40, y: FEET - A.oak.h + 4 });
+      D.drawCast(f, s, A.mem, castFor(s), START, { feet: () => FEET + 2, spread: n >= 16 && n <= 21 ? 8 : 0, walk: (k) => (n === 2 || n === 7 ? { pace: 110, max: 2 } : n >= 16 && n <= 21 ? { pace: 30, max: 7 } : n === 33 ? { pace: 30, max: 9 } : {}) });
 
       // the lights over the city as Abraham pleads (18:24-33)
       const count = s.track('count', ASK[n] || 0, 2.5), fade = s.track('lightsOn', n >= 24 && n <= 32 ? 1 : n === 33 ? 0.4 : 0, 2);
@@ -258,7 +231,7 @@
         for (let i = 0; i < 50; i++) {
           const a = clamp(count - i, 0, 1) * fade;
           if (a <= 0.02) continue;
-          const lx = CITY - 18 + Math.floor(h2(i, 1) * 36), ly = PLAIN_Y - 4 - Math.floor(h2(i, 2) * 8);
+          const lx = CITY - 30 + Math.floor(h2(i, 1) * 60), ly = PLAIN_Y - 3 - Math.floor(h2(i, 2) * 16);
           Pl.glow(lx, ly, [1, 0.86, 0.5], a * (0.75 + 0.25 * Math.sin(t * 2 + i)));
           A.lights.push([lx, ly, a]);
         }
@@ -266,7 +239,6 @@
       // the LORD, in a warm stillness, while he speaks with Abraham at the cliff
       const presence = s.track('presence', n >= 22 && n <= 32 ? (n === 25 ? 1.3 : 1) : n === 14 ? 0.7 : 0, 2);
       if (presence > 0.01) f.light(n === 14 ? OAK - 22 : 716, FEET - 14, n === 25 ? 80 : 50, presence * (n === 25 ? 0.8 : 0.5), 1);
-      f.layer(A.fore, 1.25, { y: 270 - A.fore.h + 4 });
       A.n = n;
     },
 
@@ -275,7 +247,7 @@
       // hearth smoke
       if (A.fire > 0.05) D.particles(t, 0.5, 5, (i, age, k) => f.puff(f.sx(HEARTH, 1) + Math.sin(i * 1.7 + age) * 3 + age * 2, FEET - 6 - age * 9, 2 + k * 4, A.fire * 0.5 * (1 - k), PAL.stone[1]));
       // smoke going up from the cities of the plain
-      if (A.smoke > 0.01) for (const c of [CITY, CITY2]) D.particles(t, 0.7, 8, (i, age, k) => f.puff(f.sx(c, 0.55) + Math.sin(i + age * 0.6) * 4 + age * 1.5, PLAIN_Y - 6 - age * 5, 3 + k * 8, A.smoke * 0.45 * (1 - k), 0x6a5a66));
+      if (A.smoke > 0.01) for (const c of [CITY, CITY2]) D.particles(t, 0.7, 8, (i, age, k) => f.puff(f.sx(c, 0.55) + Math.sin(i + age * 0.6) * 4 + age * 1.5, PLAIN_Y - 12 - age * 9, 3 + k * 10, A.smoke * 0.45 * (1 - k), 0x6a5a66));
       // heat haze over the ground at noon
       if (n <= 3) for (let i = 0; i < 40; i++) f.blend(((h2(i, 1) * 520 + t * 14) % 520) - 20, HORIZON + 6 + h2(i, 3) * 30 + Math.sin(t * 3 + i) * 1.5, PAL.honey[0], 0.3);
       // dust from the path as they walk east
