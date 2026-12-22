@@ -11,25 +11,27 @@ The site shows the current verse inside the scene and a one-line description of 
 
 ## Genesis is the standard
 
-The owner's measure of every scene is the Genesis ones. **Before planning anything, open `references/genesis.png`** (eight frames,
-at full size) and then `references/not-this.png` (six that were turned down). Reading about the style is no substitute: scenes
-painted from these words alone have drifted every time.
+The owner's measure of every scene is Genesis, and **Genesis 1-10 above all**. **Before planning anything, open
+`references/genesis.png`** (eight frames from those chapters, at full size) and then `references/not-this.png` (six that were turned
+down). Reading about the style is no substitute: scenes painted from words alone have drifted every time.
 
 What the Genesis frames share, and the rejected ones lack:
 
 1. **The land has the frame, and people are small in it.** Wide views draw people at `scale` 1 (about 29 pixels), nearer ones at
    2 (about 58). `scale` 3 is a close-up, for the few verses that turn on a face or a hand. Never 4. Look for the moment's
    feeling in the size of the tree, the plain or the sky over them, not by enlarging them.
-2. **At least three depths, each its own stuff.** Far range, pale and blue with air; middle ground with its own colour and
-   slope; near ground with grass, stones or flowers that grow larger toward the reader. Not a figure before a flat backdrop.
-3. **One great thing, with quiet round it.** An oak, a well, an ark, a ladder, a tower. Everything else is small or bare, and the
-   top third is sky.
-4. **The ground is worked hardest.** `D.paintLand` with `marks`, a rise or a hollow in its line, patches of two or three soils,
-   a path, shade under every tree and wall. The sky is a plain gradient.
-5. **One light and one mood.** Every colour leans toward the hour: green noon, rose evening, violet night. No colour shouts.
-6. **Living things in their place.** Trees from `D.paintPlant`, tents, flocks grazing, a fire, set at different depths and
-   overlapping, never in a row across the front.
-7. **Crowds are clusters** of small figures with gaps between, not a line of large ones.
+2. **Rich colour and real light.** Lush greens, honey fields, blue-white peaks, skies that go from violet through coral to gold.
+   Each frame leans hard toward its hour, and the brightest place is where the story is. Beige on beige is a failure.
+3. **At least three depths, each its own stuff.** Far range, pale and blue with air, or snow on it; middle ground with its own
+   colour and slope; near ground with grass, stones or flowers that grow larger toward the reader.
+4. **One great thing with a bold outline, and quiet round it.** An oak, a wood, an ark, a snow mountain, one long hillside. You
+   could name the picture from its silhouette. The top third stays calm.
+5. **A place to look from.** Through leaves, out of a cave mouth, along a hillside climbing out of the frame, over water with
+   its reflection, down on rivers from the air. Across a story the place and the hour change, and no two look alike.
+6. **The ground is worked hardest.** `D.paintLand` with thick `marks`, a rise or a hollow in its line, patches of two or three
+   soils, a path or a stream, shade under every tree and wall.
+7. **Everything grows and lives in its place.** Trees from `D.paintPlant`, round clouds, flocks, tents, a fire, at different depths
+   and overlapping. People stand in clusters with gaps between, never in a row across the front.
 
 What was turned down, in `not-this.png`: top, a ship and a whale thrown together from ovals and triangles; middle, big figures in
 a row before flat shapes; bottom, objects worked up until they looked rendered in 3D and pasted in.
@@ -97,7 +99,7 @@ can be told through gesture, light and aftermath.
 
 - seen from the side, with at most a narrow shaded end; no tilted, overhead or three-quarter view
 - fine single pixels, never blocks of 2 x 2, even beside people drawn at `scale` 3
-- four or five muted colours from light to dark, chosen with a tone built from the form (where light falls), a little
+- four or five colours of one material from light to dark (weathered wood, honey stone: rich, not grey), chosen with a tone built from the form (where light falls), a little
   `vnoise` grain, and the seams of the material (planks, bricks, feathers), then a light `bayer` dither: see `paintHull` in
   `crossing.js`, which is the pattern to copy
 - a real outline, drawn through points and smooth, not a stack of `ellipse`, `rect` and `poly`

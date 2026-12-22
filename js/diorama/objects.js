@@ -1,5 +1,5 @@
 // Big things that more than one scene needs, painted by hand the way the ark, the boat of Mark 4 and the tower of Babel are:
-// seen from the side, in fine single pixels, from a palette of four or five muted colours. Every tone is built from the same
+// seen from the side, in fine single pixels, from four or five colours of one material. Every tone is built from the same
 // parts: where the light falls on the form, a little grain, and the seams of whatever it is made of.
 (function (D) {
   'use strict';
