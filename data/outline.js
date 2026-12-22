@@ -130,7 +130,7 @@ Bible.outline = {
   ],
   RUT: [
     ['1:1', 'Ruth and Naomi', 'Ruth refuses to leave her widowed mother-in-law: “whither thou goest, I will go.”', 'ruth'],
-    ['2:1', 'In the Field of Boaz', 'Ruth gleans in the field of Boaz, a kind relative.'],
+    ['2:1', 'In the Field of Boaz', 'Ruth gleans in the field of Boaz, a kind relative.', 'boaz'],
     ['3:1', 'The Redeemer', 'Boaz marries Ruth; their great-grandson will be King David.'],
   ],
   '1SA': [
