@@ -259,7 +259,7 @@ Bible.outline = {
   OBA: [['1:1', 'Edom’s Judgment', 'A short prophecy against Edom.']],
   JON: [
     ['1:1', 'Jonah and the Great Fish', 'Jonah runs from God, is swallowed by a great fish, and is spat out.', 'jonah'],
-    ['3:1', 'Nineveh Repents', 'Jonah preaches, the city repents, and Jonah sulks over God’s mercy.'],
+    ['3:1', 'Nineveh Repents', 'Jonah preaches, the city repents, and Jonah sulks over God’s mercy.', 'nineveh'],
   ],
   MIC: [['1:1', 'What the LORD Requires', 'Do justly, love mercy, walk humbly; a ruler from Bethlehem.']],
   NAH: [['1:1', 'The Fall of Nineveh', 'Judgment on Assyria’s capital.']],
