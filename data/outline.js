@@ -163,7 +163,7 @@ Bible.outline = {
     ['10:1', 'The Queen of Sheba', 'Solomon’s wealth and fame, and a heart turned away by many wives.'],
     ['12:1', 'The Kingdom Divided', 'Israel splits into two kingdoms, north and south.'],
     ['17:1', 'Elijah', 'Elijah is fed by ravens and raises a widow’s son.'],
-    ['18:1', 'Fire on Mount Carmel', 'Elijah faces the prophets of Baal, and fire falls from heaven.'],
+    ['18:1', 'Fire on Mount Carmel', 'Elijah faces the prophets of Baal, and fire falls from heaven.', 'carmel'],
     ['19:1', 'The Still Small Voice', 'Elijah flees and hears God in a gentle whisper.'],
     ['21:1', 'Naboth’s Vineyard', 'Ahab and Jezebel’s crime, and Ahab’s death in battle.'],
   ],
