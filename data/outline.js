@@ -247,7 +247,7 @@ Bible.outline = {
     ['1:1', 'Daniel in Babylon', 'Daniel and his friends stay faithful at the king’s court.'],
     ['3:1', 'The Fiery Furnace', 'Three friends refuse to bow and are saved in the fire.'],
     ['5:1', 'The Writing on the Wall', 'A hand writes judgment at Belshazzar’s feast.'],
-    ['6:1', 'The Lions’ Den', 'Daniel prays despite the law, and God shuts the lions’ mouths.'],
+    ['6:1', 'The Lions’ Den', 'Daniel prays despite the law, and God shuts the lions’ mouths.', 'lions'],
     ['7:1', 'Daniel’s Visions', 'Beasts, the Ancient of Days, and the Son of man.'],
   ],
   HOS: [['1:1', 'Hosea’s Marriage', 'Hosea’s faithful love for an unfaithful wife mirrors God’s love for Israel.']],
