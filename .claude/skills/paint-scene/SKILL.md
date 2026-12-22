@@ -147,6 +147,9 @@ to get the scene right: a composition that is wrong costs a render, a look and a
 same mistake in the plan costs a sentence. Check the plan against the neighbours' `// Its own:` paragraphs
 before painting.
 
+- **Against Genesis.** For every place in the story, write one line for each: the great thing and its outline; where we look
+  from; the three depths and the colours of each; the hour and where the light falls; the size of the people. Then name
+  the Genesis 1-10 frame it could hang beside. A place that can't fill in these lines isn't ready to paint.
 - **The picture.** Before anything else, the one image a reader would remember this story by, in a sentence
   ("the sea standing up to the top of the frame, with people walking along its foot"). If that sentence would
   do for another story, it isn't found yet. Compose the frame around it:
@@ -294,7 +297,8 @@ node tools/compare.js /tmp/compare.png <id>        # your scene on the left, Gen
 ```
 
 Look at it, and write down for each row which side is better and why, against the seven points above. "Ours, because it is
-bigger or bolder" is the mistake these scenes keep making. Where Genesis wins, repaint and compare again. It also names
+bigger or bolder" is the mistake these scenes keep making. Where Genesis wins, repaint and compare again, up to three
+rounds; if it still loses, tell the user which places and why instead of calling it done. It also names
 the verses where people are too large. Show this sheet to the user with the finished scene.
 
 Fix every warning, or decide it is right. A verse meant to hold still (a pause, a silence) goes in the scene's
