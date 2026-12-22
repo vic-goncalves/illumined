@@ -24,4 +24,8 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
 - 3, `baptism`: a chalk ravine at violet dawn, looking down it to the Jordan; the river seen over the water from the near bank, under a great fruit tree,
   by morning, stern noon, amber and glory. Its own: a crooked path made straight, and John's sayings acted out on the banks (a felled tree, a threshing floor).
 - New in 3: `baptist` (John, camel's hair, long hair) in `characters.js`; in its scene: `inWater` (hides waders below the water's face), `paintBarren` (a bare tree
-  that falls), `drawDove`, `pharisee1` and `2` (indigo, plum, white turbans), `sadducee1` and `2` (crimson, teal). 4:1 is next: the temptation, then Galilee.
+  that falls), `drawDove`, `pharisee1` and `2` (indigo, plum, white turbans), `sadducee1` and `2` (crimson, teal).
+- 4, `fishers`: the Judaean waste, its camera climbing a mountain to look down on the kingdoms (people at scale 1 there); the temple pinnacle from the side,
+  over the Kidron at noon; the sea of Galilee under snowy Hermon, from before dawn to gold. Its own: forty days wheeling over, cities lighting one by one, sunrise on the lake.
+- New in 4: `andrew` (blue), `james` (terracotta), `john` (young, yellow) in `characters.js`, with `peter` (green); in its scene: `tempter` (dark violet, hooded),
+  `zebedee`, `paintTemple`, `paintPyramid`, `drawNet` (a casting net), `drawHeap`, and a fishing boat (hull, mast). 5:1 is next: the hill above this lake.

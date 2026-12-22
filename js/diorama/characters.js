@@ -136,6 +136,9 @@
     joanna: person(3, 4, [0x8ab4c8, 0x6a92a8, 0x4c6c80], { long: true }),
     marymother: person(2, 0, [0x7a8ab8, 0x5e6c98, 0x444e70], { long: true }), // Mary the mother of James
     peter: person(4, 0, [0x7aa070, 0x5e8056, 0x445c3e], { beard: true }),
+    andrew: person(3, 0, [0x7094b4, 0x507498, 0x385474], { beard: true }),
+    james: person(4, 1, [0xc87c58, 0xa05c44, 0x744034], { beard: true }),
+    john: person(3, 1, [0xe0bc68, 0xb8904c, 0x886838]),
     cleopas: person(1, 4, [0xd8a860, 0xb88a44, 0x8a6430], { beard: true }),
     disciple: person(3, 2, [0xa890c0, 0x8670a0, 0x605078], { beard: true }),
   });

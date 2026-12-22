@@ -279,7 +279,7 @@ Bible.outline = {
     ['1:1', 'The Birth of Jesus', 'The generations from Abraham to Christ, and an angel’s word to Joseph in a dream.', 'emmanuel'],
     ['2:1', 'The Wise Men and the Flight', 'Wise men follow a star to the child, and Joseph takes him by night into Egypt.', 'wise-men'],
     ['3:1', 'The Baptism of Jesus', 'John preaches in the wilderness, and baptizes Jesus in the Jordan.', 'baptism'],
-    ['4:1', 'The Temptation and the First Disciples', 'Jesus is tempted in the wilderness, then calls fishermen by the sea of Galilee.'],
+    ['4:1', 'The Temptation and the First Disciples', 'Jesus is tempted in the wilderness, then calls fishermen by the sea of Galilee.', 'fishers'],
     ['5:1', 'The Sermon on the Mount', 'The Beatitudes, the Lord’s Prayer, and the wise builder.'],
     ['8:1', 'Miracles and Mission', 'Jesus heals, calms the storm, and sends out the twelve.'],
     ['13:1', 'The Parables', 'The sower, the mustard seed, and the pearl of great price.'],
