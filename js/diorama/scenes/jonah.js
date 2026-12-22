@@ -23,11 +23,24 @@
   const skyOf = (n) => (n <= 2 ? 'call' : n === 3 ? 'port' : n <= 10 ? 'storm' : n <= 15 ? 'worst' : n === 16 ? 'calm' : placeOf(n) === 'deep' ? 'under' : n <= 26 ? 'dark' : 'land');
 
   // ================================================================ the word comes to him; the harbour at Joppa (1:1-3)
+  // Gath-hepher in spring: an oak over a threshing slope, stepped fields, and the hills of Galilee going away blue behind them.
+  const slope = (x) => 208 - 24 * Math.exp(-(((x - 150) / 120) ** 2)) + Math.sin(x / 27) * 2;
   function paintHill(k) {
-    const L = k.layer(560, 270);
-    D.paintRange(L, { ridge: (x) => 130 + Math.sin(x / 70) * 14 + vnoise(x / 24, 0, 4401) * 10, cols: [0xc8d0b0, 0xaab898, 0x8c9c84, 0x748474], foot: 0xe0dcc0, grain: 26, light: -1, seed: 4402 });
-    D.paintLand(L, { top: 0, line: (x) => 214 - Math.exp(-(((x - 210) / 130) ** 2)) * 30, seed: 4403, cols: [0xd0d094, 0xb8ba7c, 0x9ca066, 0x808654, 0x686e46], marks: [['grass', 14, [0xe4e4a8, 0xa4a86c, 0x606844]], ['stone', 6, [0xf4ecdc, 0xb8ae9c, 0x78706a]]] });
-    return L;
+    const back = k.layer(560, 110), L = k.layer(560, 270), MIST = 0xdcdcd0;
+    D.paintRange(back, { ridge: D.ridge(4401, 30, 34, 100, 0.45), cols: [0xb8c4d4, 0x9cacc4, 0x8094b0, 0x6c809c], foot: MIST, grain: 22, light: -1, seed: 4401 });
+    D.paintRange(L, { ridge: (x) => 146 + Math.sin(x / 64) * 9 + vnoise(x / 24, 0, 4402) * 10, cols: [0xc0ccac, 0xa0b090, 0x80947c, 0x687c6c], foot: MIST, grain: 18, light: -1, seed: 4402 });
+    const WHEAT = [0xe8dca4, 0xd8c47c, 0xbca45c, 0x9c844c], GREEN = [0xccd498, 0xa8b874, 0x849c58, 0x688048];
+    D.paintLand(L, {
+      top: 0, line: (x) => 170 + Math.sin(x / 80) * 6, seed: 4404,
+      cols: (x, y) => (h2(Math.floor((x - y * 0.8) / 44), Math.floor((y - 160) / 9)) > 0.55 ? WHEAT : GREEN),
+      over: (x, y) => (Math.floor((y - 160 + Math.sin(x / 40) * 2) * 10) % 90 < 10 ? (h2(x >> 2, y) > 0.3 ? 0xd4ccb8 : 0x9c9484) : null), // terrace walls
+    });
+    D.paintLand(L, {
+      top: 0, line: (x) => slope(x - 40), seed: 4403, cols: [0xd4d898, 0xb4bc74, 0x94a45c, 0x74884c, 0x5c6c40],
+      marks: [['grass', 12, [0xe4e8a8, 0xa4b068, 0x5c6c40]], ['stone', 4, [0xf4ecdc, 0xb8ae9c, 0x78706a]], ['grass', 2.4, [0xe8a088, 0xc85c54, 0x804440]]],
+      over: (x, y, q) => D.trail(x, y, 250 - x * 0.05 + Math.sin(x / 34) * 4, 3 + q * 4, [0xecdcb8, 0xccb48c], 4405),
+    });
+    return { back, L };
   }
   function paintVision(k) { // Nineveh as he pictures it
     const L = k.layer(230, 120), cols = [0xe8b8a0, 0xc08880, 0x98646c, 0x6c4858], town = k.layer(220, 56);
@@ -38,25 +51,26 @@
     return L;
   }
   function hill(f, s, A, t, v, n) {
-    f.camera(0); D.shine(f, 96, 40, { r: 13, halo: 120 });
-    const city = s.track('city', n === 2 ? 1 : 0, 2); // far to the east, over the ridge, tower above tower (1:2)
-    if (city > 0.02) { f.layer(A.vision, 1, { x: 244, y: 32, reveal: city * 0.9 }); f.light(356, 100, 130, (0.4 + Math.sin(t * 1.2) * 0.08) * city, 1); }
-    f.layer(A.hill, 1, { x: -40 });
-    D.place(f, A.fig, 70, 224);
-    const P = f.at(1), called = s.track('called', n === 2 || v > 1.4 ? 1 : 0, 1.6);
-    D.flock(P, t, 5, 52, 0x6c7480);
-    f.light(176, 130, 110, 0.3 + 0.45 * called + Math.sin(t * 1.4) * 0.04, 1);
+    f.camera(0);
+    D.shine(f, 116, 40, { r: 11, halo: 120 });
+    f.layer(A.hill.back, 1, { x: -40, y: 82 });
+    const P = f.at(1), called = s.track('called', n === 2 || v > 1.4 ? 1 : 0, 1.6), city = s.track('city', n === 2 ? 1 : 0, 2);
+    if (city > 0.02) { f.layer(A.vision, 1, { x: 246, y: 42, reveal: city * 0.9 }); f.light(358, 104, 130, (0.4 + Math.sin(t * 1.2) * 0.08) * city, 1); } // far to the east, over the hills (1:2)
+    f.layer(A.hill.L, 1, { x: -40 });
+    D.flock(P, t, 5, 56, 0x6c7480);
+    D.place(f, A.olive, 292, 196); D.place(f, A.olive, 336, 204); D.place(f, A.fig, 84, 214);
+    for (let i = 0; i < 6; i++) D.creature(P, i % 3 ? 'sheep' : 'goat', Math.round(218 + i * 13 + Math.sin(t * 0.2 + i * 2) * 5), 212 + (i * 7) % 12, { dir: Math.cos(t * 0.2 + i * 2) > 0 ? 1 : -1, pose: Math.sin(t * 0.5 + i * 2.1) > 0 ? 'graze' : 'walk', frame: t * 2 + i });
     // leaves coming off the oak, and grass leaning in the wind
-    for (let i = 0; i < 9; i++) { const u = (t * 0.11 + i / 9) % 1, x = 60 + h2(i, 61) * 60 + u * 90 + Math.sin(u * 14 + i) * 7, y = 150 + h2(i, 62) * 20 + u * 78; P.rect(Math.round(x), Math.round(y), 2, 1, i % 2 ? 0x9cac5c : 0xc8b45c); }
-    const blade = (i) => {
-      const x = h2(i, 63) * 480, top = 214 - Math.exp(-(((x - 170) / 130) ** 2)) * 30, y = top + 5 + h2(i, 64) * (266 - top), gust = Math.sin(t * 1.5 - x / 44), tall = 4 + (y - 184) / 16;
-      for (let j = 0; j < tall; j++) P.put(Math.round(x + gust * 2.4 * (j / tall) ** 2), Math.round(y - j), gust > 0.4 ? 0xe4e4a8 : 0xa4a86c);
-    };
-    for (let i = 0; i < 160; i++) blade(i);
+    for (let i = 0; i < 9; i++) { const u = (t * 0.11 + i / 9) % 1; P.rect(Math.round(60 + h2(i, 61) * 80 + u * 80 + Math.sin(u * 14 + i) * 6), Math.round(150 + h2(i, 62) * 20 + u * 74), 1, 1, i % 2 ? 0x9cac5c : 0xc8b45c); }
+    for (let i = 0; i < 110; i++) {
+      const x = Math.round(h2(i, 63) * 480), top = slope(x), y = Math.round(top + 4 + h2(i, 64) * (266 - top)), gust = Math.sin(t * 1.5 - x / 44), tall = 3 + (y - 184) / 18;
+      for (let j = 0; j < tall; j++) P.put(Math.round(x + gust * 2 * (j / tall) ** 2), y - j, gust > 0.4 ? 0xe4e8a8 : 0xa4b068);
+    }
     const turned = n === 2 && v > 2.4;
     D.drawCast(f, s, A.mem, {
-      hjonah: { person: 'jonah', x: 176, y: 212, scale: 4, dir: turned ? -1 : 1, look: n === 1 && v > 1.4 ? 'up' : turned ? 'down' : 'ahead', hold: 'staff' },
-    }, { hjonah: 176 }, { wind: 0.5 });
+      hjonah: { person: 'jonah', x: 168, y: 216, scale: 2, dir: turned ? -1 : 1, look: n === 1 && v > 1.4 ? 'up' : turned ? 'down' : 'ahead', hold: 'staff' },
+    }, { hjonah: 168 }, { wind: 0.5 });
+    f.light(168, 176, 84, 0.2 + 0.45 * called + Math.sin(t * 1.4) * 0.04, 1);
   }
   function paintJoppa(k) {
     const L = k.layer(560, 270);
@@ -72,8 +86,11 @@
     f.camera(0); D.shine(f, 400, 30, { r: 12, halo: 100 }); f.layer(A.joppa, 1, { x: -40 }); const by = 28 + Math.round(Math.sin(t * 0.9)); f.layer(A.ship.back[3], 1, { x: 246, y: by }); f.layer(A.ship.front[3], 1, { x: 246, y: by }); f.water(236, 234, 480, 270, 234, 1); // moored: the same ship
     
     const P = f.at(1); for (let x = 226; x < 336; x++) { const y = Math.round(plank(x)); P.rect(x, y, 1, 5, x % 9 < 1 ? 0x6c4838 : 0xc09060); P.put(x, y, 0xecc890); P.rect(x, y + 5, 1, 2, 0x5c4038); }
-    D.drawCast(f, s, A.mem, { pjonah: { person: 'jonah', x: v > 2 ? 284 : v < 0.4 ? 90 : 158, scale: 3, dir: 1, hold: 'sack', hand: null }, master: { person: 'phichol', x: 204, y: 240, scale: 3, dir: v < 2 ? -1 : 1, hand: v < 2 ? [8, -12] : null } }, { pjonah: 90, master: 204 }, { walk: () => ({ pace: 70, max: 2 }), feet: plank, wind: 0.4 });
-    D.drawCrowd(f, s, A.mem, 'port', 6, (i) => ({ x: 14 + i * 20, y: 214 + (i % 2) * 14, scale: 2, dir: i % 2 ? 1 : -1, hold: i % 3 === 0 ? 'sack' : i % 3 === 1 ? 'jar' : null }));
+    D.drawCast(f, s, A.mem, { pjonah: { person: 'jonah', x: v > 2 ? 284 : v < 0.4 ? 90 : 168, scale: 2, dir: 1, hold: 'sack', hand: null }, master: { person: 'phichol', x: 204, y: 236, scale: 2, dir: v < 2 ? -1 : 1, hand: v < 2 ? [8, -12] : null } }, { pjonah: 90, master: 204 }, { walk: () => ({ pace: 70, max: 2 }), feet: plank, wind: 0.4 });
+    D.drawCrowd(f, s, A.mem, 'port', 13, (i) => {
+      const knot = [18, 62, 118][i % 3], busy = Math.sin(t * 0.7 + i * 2.3);
+      return { x: Math.round(knot + (h2(i, 65) - 0.5) * 34), y: 204 + Math.round(h2(i, 66) * 24), scale: 1, dir: i % 2 ? 1 : -1, hold: i % 4 === 0 ? 'sack' : i % 4 === 1 ? 'jar' : null, look: busy > 0.6 ? 'down' : 'ahead', hand: i % 4 === 2 && busy > 0 ? [6, -14] : null };
+    });
   }
 
   // ================================================================ the ship, its side cut away (1:4-16)
@@ -121,11 +138,13 @@
 
   // ================================================================ down through the sea (1:17, 2:3-6)
   const DEEP = 640;
+  const root = (x) => 474 - Math.abs(x - 260) * 0.6 + 66 * Math.exp(-(((x - 260) / 80) ** 4)) + vnoise(x / 24, 0, 4421) * 36 + vnoise(x / 7, 0, 4422) * 7; // where the near rock begins
   function paintDeep(k) {
     const L = k.layer(520, DEEP);
     for (let y = 0; y < DEEP; y++) for (let x = 0; x < 520; x++) { const p = y / DEEP, st = vnoise(x / 60, y / 16, 4420); L.put(x, y, y < 14 + Math.sin(x / 22) * 5 + Math.sin(x / 9) * 2 ? 0xe0fcf0 : mixc(p < 0.35 ? mixc(0x7cd0c4, 0x2c8898, p / 0.35) : mixc(0x2c8898, 0x0c2440, (p - 0.35) / 0.65), 0x0c1c30, clamp((st - 0.62) * 0.5, 0, 0.3) + (bayer(x, y) - 0.5) * 0.05)); }
-    // the roots of the mountains: great buttresses of rock coming down into the dark (2:6)
-    for (let x = 0; x < 520; x++) { const top = 396 + Math.abs(x - 260) * -0.62 + 74 + vnoise(x / 22, 0, 4421) * 46 + (Math.abs(x - 260) < 70 ? 60 : 0); for (let y = Math.floor(top); y < DEEP; y++) { const m = vnoise(x / 11, y / 50, 4422) + (x < 260 ? 0.12 : -0.12) * 1.5; L.put(x, y, mixc(m > 0.62 ? 0x7c9c9c : m > 0.42 ? 0x4c6c78 : 0x2c4456, 0x0c1828, clamp((y - top) / 260 + (bayer(x, y) - 0.5) * 0.1, 0, 0.85))); } }
+    // the roots of the mountains: ranges standing on the sea floor, the far ones lost in the blue (2:6)
+    D.paintRange(L, { ridge: (x) => 440 - Math.abs(x - 300) * 0.3 + vnoise(x / 30, 1, 4423) * 50, cols: [0x3c8494, 0x2c6c80, 0x20566c, 0x18445c], foot: 0x14344c, grain: 26, light: -1, seed: 4423 });
+    D.paintRange(L, { ridge: root, cols: [0x6ca4a4, 0x447c88, 0x2c586c, 0x1c3c54], foot: 0x10283c, grain: 18, light: -1, seed: 4424 });
     for (let i = 0; i < 90; i++) { const x = h2(i, 41) * 520, y = DEEP - 8 - h2(i, 42) * 30, r = 5 + h2(i, 43) * 9; L.ellipse(x, y, r * 1.5, r, (px, py) => (py < y - r * 0.4 ? 0x6c8c90 : 0x243c50)); }
     return L;
   }
@@ -133,14 +152,24 @@
     const cy = s.track('sink', { 17: 90, 20: 0, 21: 120, 22: 236, 23: 366 }[n] ?? 90, 3.4); f.camera(0, cy); D.overcast(f); f.layer(A.deep, 1, { x: -20, y: 0 });
     const P = f.at(1), x = 226, y = Math.round(cy + (n === 23 ? 214 : n === 17 ? 204 : 196) + Math.sin(t * 0.9) * 4);
     // fronds: far ones behind him, and those wrapped about his head (2:5)
-    for (let i = 0; i < 15; i++) { const bx = 14 + i * 33, len = 70 + h2(i, 44) * 90; for (let j = 0; j < len; j++) P.rect(bx + Math.sin(j / 17 + t * 0.9 + i) * (3 + j / 16), 500 - Math.abs(bx - 240) * 0.3 - j, 3, 1, j % 9 < 4 ? 0x3c7c5c : 0x2c5c4c); }
+    for (let i = 0; i < 34; i++) {
+      const bx = Math.round(h2(i, 43) * 480), len = 26 + h2(i, 44) * 62, foot = Math.round(root(bx + 20)) + 3;
+      for (let j = 0; j < len; j++) {
+        const lean = Math.sin(j / 15 + t * 0.9 + i) * (1 + j / 14), wide = j > len * 0.8 ? 1 : 2;
+        P.rect(Math.round(bx + lean), foot - j, wide, 1, j > len * 0.6 ? 0x6ca070 : 0x3c7058);
+        if (j % 7 === 3 && j < len - 4) P.rect(Math.round(bx + lean) + (j % 14 === 3 ? 2 : -3), foot - j, 3, 1, 0x548860); // leaves, left and right by turns
+      }
+    }
     const him = () => {
       const taken = n === 17 && v > 4.4;
-      if (!taken || v < 4.9) D.person(D.scaled(f.at(1, { reveal: n === 17 ? clamp((4.9 - v) * 2, 0, 1) : 1 }), x, y, n === 17 ? 2 : 3), x, y, { who: 'jonah', dir: n === 17 ? 1 : -1, look: n === 21 || n === 23 ? 'up' : 'down', wind: Math.sin(t) * 0.5, hand: n === 21 ? [6, -25] : n === 20 ? [9, -18] : n === 22 ? [4, -22] : [7, -21], blink: n === 22 });
+      if (!taken || v < 4.9) D.person(D.scaled(f.at(1, { reveal: n === 17 ? clamp((4.9 - v) * 2, 0, 1) : 1 }), x, y, 2), x, y, { who: 'jonah', dir: n === 17 ? 1 : -1, look: n === 21 || n === 23 ? 'up' : 'down', wind: Math.sin(t) * 0.5, hand: n === 21 ? [6, -25] : n === 20 ? [9, -18] : n === 22 ? [4, -22] : [7, -21], blink: n === 22 });
     };
     if (n !== 17) him();
     f.light(x, y - 40, 110, n === 23 ? 0.9 : n === 17 ? 0.3 : 0.6, 1);
-    const weed = s.track('weed', n === 22 || n === 23 ? 1 : 0, 2.5); if (weed > 0.02) { const Q = f.at(1, { reveal: weed }).as('weeds'); for (let w = 0; w < 3; w++) for (let j = 0; j < 96; j++) { const a = j / 8 + w * 2, loose = Math.max(0, j - 46); Q.rect(x + Math.sin(loose ? 46 / 8 + w * 2 + Math.sin(loose / 13 + t) * 0.4 : a) * (13 + loose * 0.5), y - 72 + (loose ? 24 - loose * 0.9 + w * 4 : j * 0.5) + Math.cos(a) * 2, 3, 2, Math.cos(a) > -0.2 ? (j % 8 < 4 ? 0x7cb074 : 0x4c8458) : 0x2c5444); } }
+    const weed = s.track('weed', n === 22 || n === 23 ? 1 : 0, 2.5); if (weed > 0.02) { const Q = f.at(1, { reveal: weed }).as('weeds'); for (let w = 0; w < 3; w++) for (let j = 0; j < 70; j++) {
+      const loose = Math.max(0, j - 36), a = Math.min(j, 36) / 6 + w * 2 + Math.sin(loose / 11 + t) * 0.4 * (loose ? 1 : 0);
+      Q.rect(x + Math.sin(a) * (9 + loose * 0.5), y - 54 + (loose ? 20 + loose * 0.5 + w * 3 : j * 0.55) + Math.cos(a) * 2, 2, 2, Math.cos(a) > -0.2 ? (j % 8 < 4 ? 0x7cb074 : 0x4c8458) : 0x2c5444);
+    } }
     if (n === 17) { const u = clamp((v - 0.5) / 4, 0, 1), fx = Math.round(520 - (1 - (1 - u) ** 2) * 344); const shut = clamp((v - 4.5) / 0.7, 0, 1); f.layer(A.fish[Math.round((1 - shut) * 2)], 1, { x: fx, y: Math.round(cy + 58 + Math.sin(t * 0.8) * 3) }); f.at(1).as('fish'); f.light(fx + 110, cy + 120, 170, 0.3, 1); him(); }
     if (n === 21) f.light(240, cy + 10, 220, 0.9, 1);
     A.cy = cy; A.deepN = n;
@@ -158,7 +187,7 @@
     f.camera(Math.round(Math.sin(t * 0.5) * 3), Math.round(Math.sin(t * 0.8) * 2)); D.overcast(f); f.layer(A.belly, 1, { x: -20, y: 0 }); f.water(20, 216, 460, 270, 216, 1);
     const hope = s.track('hope', n === 24 ? 0.5 : n === 25 ? 0.7 : n === 26 ? 1 : n === 19 ? 0.2 : 0, 3); f.light(240, 120, 190, 0.75 + Math.sin(t * 1.1) * 0.06 + hope * 0.6, 1);
     const P = f.at(1); if (n !== 25) for (let i = 0; i < 8; i++) P.rect(200 + i * 4, 244 + (i % 3) * 2, 12, 2, i % 2 ? 0x4c8458 : 0x2c5c44);
-    D.drawCast(f, s, A.mem, { bjonah: { person: 'jonah', x: 240, y: 246, scale: 4, dir: n === 18 || n === 24 ? -1 : 1, pose: n === 26 ? 'stand' : 'kneel', look: n === 18 || n === 25 ? 'down' : 'up', hand: { 18: [5, -12], 19: [6, -21], 24: [3, -14], 25: [9, -6], 26: [7, -24] }[n] || null } }, { bjonah: 240 }, { wind: 0 });
+    D.drawCast(f, s, A.mem, { bjonah: { person: 'jonah', x: 240, y: 236, scale: 2, dir: n === 18 || n === 24 ? -1 : 1, pose: n === 26 ? 'stand' : 'kneel', look: n === 18 || n === 25 ? 'down' : 'up', hand: { 18: [5, -12], 19: [6, -21], 24: [3, -14], 25: [9, -6], 26: [7, -24] }[n] || null } }, { bjonah: 240 }, { wind: 0 });
     f.light(240, 200, 90, 0.7, 1); A.hope = hope;
   }
 
@@ -174,7 +203,7 @@
     const out = v > 1.2; f.layer(A.fishR[Math.round(2 * (1 - clamp((v - 4.2) / 1.2, 0, 1)))], 1, { x: Math.round(-212 - (v > 5 ? Math.min(190, (v - 5) * 18) : 0)), y: 106 + Math.round(Math.sin(t * 0.9) * 2) }); const P = f.at(1);
     for (let x = 0; x < 260; x++) { const y0 = 226 + Math.sin(x / 19 + t * 1.6) * 3 + (x > 150 ? (x - 150) * 0.42 : 0); for (let y = Math.round(y0); y < 270 && (x < 214 || y < 262); y++) P.put(x, y, y < y0 + 2 ? 0xfff8e4 : mixc(0x8cb0b4, 0x3c7488, (y - y0) / 30 + (bayer(x, y) - 0.5) * 0.2)); }
     if (out && v < 4) for (let i = 0; i < 40; i++) { const u = (v - 1.2) * 0.7 - h2(i, 46) * 0.5; if (u > 0 && u < 1) P.glow(212 + u * 120 * (0.6 + h2(i, 47) * 0.6), 176 - Math.sin(u * Math.PI) * 30 + u * 56 + h2(i, 48) * 16, 0xe8fcf4, 0.9); }
-    if (out) D.drawCast(f, s, A.mem, { sjonah: { person: 'jonah', x: 344, y: 246, scale: 4, dir: 1, pose: v < 3 ? 'lie' : 'kneel', look: v < 3 ? 'down' : 'up', hand: v < 3 ? null : [7, -17], fade: 0.5 } }, { sjonah: 344 }, { wind: 0.4 });
+    if (out) D.drawCast(f, s, A.mem, { sjonah: { person: 'jonah', x: 344, y: 232, scale: 2, dir: 1, pose: v < 3 ? 'lie' : 'kneel', look: v < 3 ? 'down' : 'up', hand: v < 3 ? null : [7, -17], fade: 0.5 } }, { sjonah: 344 }, { wind: 0.4 });
   }
 
   D.PEOPLE.jonah = { ...D.PEOPLE.lot, cloth: [0xe4dcc4, 0xb8a88c, 0x7c6c5c] };
@@ -213,7 +242,7 @@
     setup(k) {
       const storm = k.layer(620, 96); D.paintCloud(storm, 'bars', 4460, [0x6c7c80, 0x4c5c64, 0x303e48], 1);
       const fish = [0, 0.5, 1].map((gape) => D.paintWhale(k, gape)), fishR = fish.map((L) => D.flip(k, L));
-      return { mem: {}, hill: paintHill(k), vision: paintVision(k), joppa: paintJoppa(k), ship: paintShip(k), deep: paintDeep(k), belly: paintBelly(k), shore: paintShore(k), storm, fish, fishR, fig: D.paintPlant(k, 'oak', 4461, 0.9) };
+      return { mem: {}, hill: paintHill(k), vision: paintVision(k), joppa: paintJoppa(k), ship: paintShip(k), deep: paintDeep(k), belly: paintBelly(k), shore: paintShore(k), storm, fish, fishR, fig: D.paintPlant(k, 'oak', 4461, 1.5), olive: D.paintPlant(k, 'oak', 4462, 0.5, [0xc4ccac, 0xa0ac8c, 0x7c8c70, 0x607058, 0x485444]) };
     },
     frame(f, s, A) {
       const t = s.now, v = s.vt, n = num(s.cur), where = placeOf(n);

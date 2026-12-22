@@ -209,17 +209,18 @@
     return L;
   };
 
-  // ---------------------------------------------------------------- a rough shelter of poles and dry branches, 200 wide, 134 high
-  // People sit between `back` (the far poles) and `front` (the near poles and the thatch).
+  // ---------------------------------------------------------------- a rough shelter of poles and dry branches, 104 wide, 70 high, for people at scale 2
+  // They sit between `back` (the far poles) and `front` (the near poles and the thatch).
   D.paintBooth = function (k) {
-    const back = k.layer(230, 150), front = k.layer(230, 150), STRAW = [0xe2c690, 0xc8a670, 0xa07c50, 0x735840, 0x4e3c30];
-    const pole = (L, x, y0, y1, r, dim) => { for (let y = y0; y < y1; y++) { const cx = x + Math.sin(y / 23 + x) * 2; for (let d = -r; d <= r; d++) L.put(cx + d, y, PAL.wood[clamp(dim + (d < -r + 2 ? 0 : d < r - 1 ? 1 : 2) + (vnoise(d, y / 7, x) > 0.72 ? 1 : 0), 0, 4)]); } };
-    pole(back, 42, 30, 132, 2, 2); pole(back, 180, 30, 130, 2, 2); pole(front, 26, 24, 139, 3, 0); pole(front, 198, 26, 138, 3, 0);
-    for (let x = 14; x < 214; x++) for (let j = 0; j < 4; j++) front.put(x, 34 + j + Math.sin(x / 40) * 1.5, PAL.wood[j < 1 ? 0 : j < 3 ? 2 : 3]);
-    // the thatch: handfuls of branch laid one over another, the lower ends hanging free
-    for (let row = 0; row < 3; row++) for (let i = 0; i < 120; i++) {
-      const x = 6 + h2(i, row + 91) * 214, y = 12 + row * 7 + h2(i, row + 94) * 5 + ((x - 114) / 114) ** 2 * 5, long = 9 + h2(i, row + 97) * 6, lean = (h2(i, row + 100) - 0.5) * 10, own = Math.floor(h2(i, row + 103) * 3);
-      for (let j = 0; j < long; j++) for (let d = 0; d < 2; d++) front.put(x + (lean * j) / long + d, y + j, STRAW[clamp(own + (d ? 1 : 0) + (j > long - 3 ? 1 : 0) + (row === 2 ? 1 : 0), 0, 4)]);
+    const back = k.layer(124, 80), front = k.layer(124, 80), STRAW = [0xe2c690, 0xc8a670, 0xa07c50, 0x735840, 0x4e3c30];
+    const pole = (L, x, y0, y1, dim) => {
+      for (let y = y0; y < y1; y++) for (let d = -1; d <= 1; d++) L.put(x + Math.round(Math.sin(y / 13 + x)) + d, y, PAL.wood[clamp(dim + d + 1 + (vnoise(d, y / 5, x) > 0.72 ? 1 : 0), 0, 4)]);
+    };
+    pole(back, 26, 14, 72, 2); pole(back, 98, 14, 71, 2); pole(front, 14, 11, 77, 0); pole(front, 108, 12, 76, 0);
+    for (let x = 8; x < 116; x++) for (let j = 0; j < 3; j++) front.put(x, 17 + j + Math.round(Math.sin(x / 24)), PAL.wood[j + 1]);
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 76; i++) { // handfuls of branch laid one over another
+      const x = 4 + h2(i, row + 91) * 114, y = 6 + row * 4 + h2(i, row + 94) * 3 + ((x - 62) / 62) ** 2 * 3, long = 6 + h2(i, row + 97) * 5, lean = (h2(i, row + 100) - 0.5) * 9, own = Math.floor(h2(i, row + 103) * 3);
+      for (let q = 0; q < long; q++) front.put(x + (lean * q) / long, y + q, STRAW[clamp(own + (q > long - 3 ? 1 : 0) + (row === 2 ? 1 : 0), 0, 4)]);
     }
     return { back, front };
   };

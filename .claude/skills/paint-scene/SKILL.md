@@ -9,13 +9,35 @@ A scene is one continuous pixel-art world for one story in `data/outline.js`. As
 the passage, the world unfolds verse by verse: every verse has its own moment, and nothing pops in or out.
 The site shows the current verse inside the scene and a one-line description of the moment beneath it.
 
-Read `references/engine.md` first: it documents the API, the materials and the land kit.
+## Genesis is the standard
 
-Paint one story per session, and show it to the user before starting another or putting it on the site: a bulk run of
-scenes nobody has looked at multiplies one mistake. When asked for many, go through one book in order.
+The owner's measure of every scene is the Genesis ones. **Before planning anything, open `references/genesis.png`** (eight frames,
+at full size) and then `references/not-this.png` (six that were turned down). Reading about the style is no substitute: scenes
+painted from these words alone have drifted every time.
 
-Everything learned so far is written down here and in the reference, so
-nothing needs carrying over, and a long conversation makes every step of the next scene cost more.
+What the Genesis frames share, and the rejected ones lack:
+
+1. **The land has the frame, and people are small in it.** Wide views draw people at `scale` 1 (about 29 pixels), nearer ones at
+   2 (about 58). `scale` 3 is a close-up, for the few verses that turn on a face or a hand. Never 4. Look for the moment's
+   feeling in the size of the tree, the plain or the sky over them, not by enlarging them.
+2. **At least three depths, each its own stuff.** Far range, pale and blue with air; middle ground with its own colour and
+   slope; near ground with grass, stones or flowers that grow larger toward the reader. Not a figure before a flat backdrop.
+3. **One great thing, with quiet round it.** An oak, a well, an ark, a ladder, a tower. Everything else is small or bare, and the
+   top third is sky.
+4. **The ground is worked hardest.** `D.paintLand` with `marks`, a rise or a hollow in its line, patches of two or three soils,
+   a path, shade under every tree and wall. The sky is a plain gradient.
+5. **One light and one mood.** Every colour leans toward the hour: green noon, rose evening, violet night. No colour shouts.
+6. **Living things in their place.** Trees from `D.paintPlant`, tents, flocks grazing, a fire, set at different depths and
+   overlapping, never in a row across the front.
+7. **Crowds are clusters** of small figures with gaps between, not a line of large ones.
+
+What was turned down, in `not-this.png`: top, a ship and a whale thrown together from ovals and triangles; middle, big figures in
+a row before flat shapes; bottom, objects worked up until they looked rendered in 3D and pasted in.
+
+Read `references/engine.md` next: the API, the materials and the land kit.
+
+Paint one story, show it to the user beside Genesis, and wait for their word before painting another or putting it on the site.
+When asked for many, go through one book in order.
 
 There is no template scene, on purpose. Scenes that started from one all came out as it: a flat horizon at the
 same height, speckled ground, a row of tiny people, a black tent, two bands of blue hills. Read the `// Its own:`
@@ -69,11 +91,7 @@ Two things follow from "faithful". First, add nothing the passage doesn't suppor
 no extra characters for atmosphere. Second, render hard moments honestly but without gore; violence and death
 can be told through gesture, light and aftermath.
 
-## Things must belong
-
-The owner's test for a scene is whether it could sit among the ones already painted. Two ways of failing it: objects
-thrown together from a few ovals and boxes (a ship like a bathtub, a whale with a triangle for a mouth), and objects so
-worked up that they look rendered in 3D and pasted in. Both have been tried and turned down.
+## Objects must belong
 
 **The house style**, for anything that isn't land, sky, plants or people:
 
@@ -93,8 +111,7 @@ How to get there:
    people stand behind the rail, a jaw is hinged under the eye.
 3. **Judge it alone**, three times its size: `node tools/object.js OUT.png paintShip`. Would someone who hasn't read the verse
    name it? Do the parts join?
-4. **Judge it in company.** Put its frame at full size beside two older scenes with something like it (Genesis, Mark 4). If you can
-   tell which was painted today, it isn't done.
+4. **Judge it in company.** In the sheet from `tools/compare.js` (step 5), if you can tell which was painted today, it isn't done.
 5. **If it can't be made to look right, build the picture round something else.**
 
 Passing the lint says nothing about whether a drawing is good. Never report it as if it did.
@@ -229,10 +246,8 @@ What makes the reference scenes work:
   - Raised arms, grain, bodies and walls all look fine in code and wrong on screen: look before you polish.
   - Two scenes with the same framing (a low hill under a big sky) are twins whatever the colours: the lint will
     say so, and the fix is a new viewpoint.
-- **People are about 26 pixels tall** (`D.person`). That suits a wide view. When the moment is between two or
-  three people (bread broken, a blessing, a sentence), come close: `scale: 2` or `3` in `D.drawCast`. Give them
-  blinks, head turns (`look`), poses and hair in the wind. Unclothed figures (Eden) stay simple shapes with
-  no anatomical detail.
+- **People are small** (see "Genesis is the standard"): `scale` 1 or 2, and 3 only for a close-up. Give them blinks, head
+  turns (`look`), poses and hair in the wind. Unclothed figures (Eden) stay simple shapes with no anatomical detail.
 
 Shared pieces live in `js/diorama/characters.js` (palette, people, animals) and `nature.js` (trees). Use
 them. Add a person or animal there when it will appear in more than one scene (a recurring character such as
@@ -269,6 +284,16 @@ Then `node tools/motion.js <id>`, because a sheet of stills hides a scene that h
 and people who jump. Every place needs something that never stops (grass in the wind, smoke, water, birds, people turning to
 each other), and every verse an action that takes a few seconds to happen: someone arrives, comes down the steps, lifts a
 hand. Someone who comes back in another place gets a new key in the cast, or they start from where they last stood.
+
+Then the check that matters most:
+
+```bash
+node tools/compare.js /tmp/compare.png <id>        # your scene on the left, Genesis on the right, at full size
+```
+
+Look at it, and write down for each row which side is better and why, against the seven points above. "Ours, because it is
+bigger or bolder" is the mistake these scenes keep making. Where Genesis wins, repaint and compare again. It also names
+the verses where people are too large. Show this sheet to the user with the finished scene.
 
 Fix every warning, or decide it is right. A verse meant to hold still (a pause, a silence) goes in the scene's
 `quiet: ['4:9']` list, and the reply to the user says which verses and why.
