@@ -21,3 +21,7 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
   grey rain; a house by the Nile before the pyramids; a road over green hills to Nazareth. Its own: the star that travels, and a house cut open toward the reader.
 - New in 2, in its scene: `herod` (gold robe, crown), `magus1` to `magus3` (teal, red, saffron, with turbans), `paintCourt`, `paintJerusalem` (Herod's temple), `paintOpenHouse`, `drawStar`.
   The child is a boy from 2:19 on: `samuel` in white at scale 1 beside parents at 2, `D.child` at 1 beside parents at 1.
+- 3, `baptism`: a chalk ravine at violet dawn, looking down it to the Jordan; the river seen over the water from the near bank, under a great fruit tree,
+  by morning, stern noon, amber and glory. Its own: a crooked path made straight, and John's sayings acted out on the banks (a felled tree, a threshing floor).
+- New in 3: `baptist` (John, camel's hair, long hair) in `characters.js`; in its scene: `inWater` (hides waders below the water's face), `paintBarren` (a bare tree
+  that falls), `drawDove`, `pharisee1` and `2` (indigo, plum, white turbans), `sadducee1` and `2` (crimson, teal). 4:1 is next: the temptation, then Galilee.

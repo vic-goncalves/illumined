@@ -130,6 +130,7 @@
     mary: person(0, 1, [0x6c9cdc, 0x4470b4, 0x2c4c84], { long: true }), // the mother of Jesus
     nazjoseph: person(1, 0, [0xd89850, 0xac7038, 0x784a28], { beard: true }), // Joseph of Nazareth, the carpenter
     // Luke 24
+    baptist: person(2, 1, [0xc8a070, 0xa07848, 0x583828], { beard: true, long: true }), // John, in camel's hair with a leather girdle
     jesus: person(1, 0, [0xfaf6ec, 0xe4dccb, 0xb8aa94], { beard: true }),
     magdalene: person(0, 1, [0xc85a6a, 0xa4444e, 0x763038], { long: true }),
     joanna: person(3, 4, [0x8ab4c8, 0x6a92a8, 0x4c6c80], { long: true }),
