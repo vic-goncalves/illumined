@@ -235,7 +235,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   // the history: what was read on which day, latest first, and the year with those days coloured
   await page.click('#open-home');
   await page.click('#see-history');
-  const past = () => page.$$eval('.past', (els) => els.map((e) => [e.querySelector('strong').textContent, ...[...e.querySelectorAll('.pill')].map((b) => b.textContent)]));
+  const past = () => page.$$eval('.plan-row.past', (els) => els.map((e) => [e.querySelector('strong').textContent, ...[...e.querySelectorAll('.pill')].map((b) => b.textContent)]));
   assert.deepStrictEqual(await past(), [['Today', 'Ruth 1'], ['Monday, December 21', 'Ruth 1']]);
   assert.strictEqual(await page.locator('.weeks i').count(), 52 * 7 + 7); // to today, a Saturday
   assert.deepStrictEqual(await page.$$eval('.weeks i', (s) => s.map((i, n) => (i.dataset.times ? n : -1)).filter((n) => n >= 0)), [365, 370]);
