@@ -196,4 +196,12 @@
     }
     f.water(x0, y0, x1, 270, y0, 1);
   };
+
+  // A horse, `k` times life size, facing `d`, in three colours (lit, body, shade); `run` stretches it into a gallop.
+  D.drawHorse = function (P, x, y, k, d, c, t, run) {
+    P = P.as('horse'); const e = (dx, dy, rx, ry, q) => P.ellipse(x + d * dx * k, y + dy * k, rx * k, ry * k, q), g = run ? Math.sin(t * 9) : 0;
+    for (const [lx, ph] of [[-7, 1], [-5, -1], [5, 1], [7, -1]]) P.line(x + d * lx * k, y - 9 * k, x + d * (lx + g * ph * 4) * k, y - (run && g * ph > 0.3 ? 2 : 0), ph > 0 ? c[1] : c[2], k + 1);
+    e(0, -12, 9, 4.6, (px, py) => (py < y - 13 * k ? c[0] : py < y - 10 * k ? c[1] : c[2])); P.poly([[x + d * 5 * k, y - 15 * k], [x + d * 11 * k, y - 25 * k], [x + d * 15 * k, y - 23 * k], [x + d * 9.5 * k, y - 10 * k]], c[1]); P.poly([[x + d * 11 * k, y - 26 * k], [x + d * 14 * k, y - 26 * k], [x + d * 20 * k, y - 20 * k], [x + d * 18 * k, y - 18 * k], [x + d * 12 * k, y - 21 * k]], c[0]);
+    P.line(x + d * 11 * k, y - 26 * k, x + d * 5 * k, y - 16 * k, 0x2c2428, k); P.line(x + d * 11.5 * k, y - 26 * k, x + d * 11 * k, y - 28 * k, c[0], 2); P.line(x - d * 8 * k, y - 14 * k, x - d * (run ? 15 : 11) * k, y - (run ? 13 : 5) * k, 0x2c2428, k); P.rect(Math.round(x + d * 14 * k), Math.round(y - 24 * k), 2, 2, 0x181418);
+  };
 })(globalThis.Diorama);

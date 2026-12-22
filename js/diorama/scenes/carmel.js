@@ -31,16 +31,10 @@
     const tree = (x, y, h, c) => { L.line(x, y, x + 3, y - h * 0.5, c, 6); for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.12 + i * 0.095), r = h * (0.4 + h2(i, x) * 0.3), sx = x + 3, sy = y - h * (0.36 + (i % 3) * 0.07), ex = sx + Math.cos(a) * r, ey = sy + Math.sin(a) * r; L.line(sx, sy, ex, ey, c, 2); L.line((sx + ex) / 2, (sy + ey) / 2, (sx + ex) / 2 + Math.cos(a - 0.6) * r * 0.4, (sy + ey) / 2 + Math.sin(a - 0.6) * r * 0.4, c, 1); } }; tree(92, 196, 92, 0x6c5c54); tree(520, 180, 74, 0x7c6c60);
     return L;
   }
-  function horse(P, x, y, k, d, c, t, run) {
-    P = P.as('horse'); const e = (dx, dy, rx, ry, q) => P.ellipse(x + d * dx * k, y + dy * k, rx * k, ry * k, q), g = run ? Math.sin(t * 9) : 0;
-    for (const [lx, ph] of [[-7, 1], [-5, -1], [5, 1], [7, -1]]) P.line(x + d * lx * k, y - 9 * k, x + d * (lx + g * ph * 4) * k, y - (run && g * ph > 0.3 ? 2 : 0), ph > 0 ? c[1] : c[2], k + 1);
-    e(0, -12, 9, 4.6, (px, py) => (py < y - 13 * k ? c[0] : py < y - 10 * k ? c[1] : c[2])); P.poly([[x + d * 5 * k, y - 15 * k], [x + d * 11 * k, y - 25 * k], [x + d * 15 * k, y - 23 * k], [x + d * 9.5 * k, y - 10 * k]], c[1]); P.poly([[x + d * 11 * k, y - 26 * k], [x + d * 14 * k, y - 26 * k], [x + d * 20 * k, y - 20 * k], [x + d * 18 * k, y - 18 * k], [x + d * 12 * k, y - 21 * k]], c[0]);
-    P.line(x + d * 11 * k, y - 26 * k, x + d * 5 * k, y - 16 * k, 0x2c2428, k); P.line(x + d * 11.5 * k, y - 26 * k, x + d * 11 * k, y - 28 * k, c[0], 2); P.line(x - d * 8 * k, y - 14 * k, x - d * (run ? 15 : 11) * k, y - (run ? 13 : 5) * k, 0x2c2428, k); P.rect(Math.round(x + d * 14 * k), Math.round(y - 24 * k), 2, 2, 0x181418);
-  }
   function brook(f, s, A, t, v, n) {
     f.camera(s.track('bcam', n <= 2 ? 60 : n <= 6 ? 0 : 40, 3)); if (n <= 2) D.shine(f, 90, 96, { r: 14, halo: 140 }); else D.shine(f, s.track('bsun', n >= 16 ? 400 : 330, 3), s.track('bsuny', n >= 16 ? 84 : 44, 3), { r: 13, halo: 210 }); f.layer(A.brook, 1, { x: -40 }); const P = f.at(1), c = {}, el = { person: 'elijah', scale: 4, hold: 'staff', look: 'ahead' };
     if (n <= 2) c.elijah = { ...el, x: n === 1 ? 268 : 330, y: 246, dir: 1, pose: n === 1 ? 'kneel' : 'stand', look: n === 1 ? 'up' : 'ahead', hold: n === 1 ? null : 'staff', hand: n === 1 ? [6, -17] : null };
-    if (n >= 3 && n <= 6) { const apart = n === 6; c.ahab = { person: 'ahab', x: apart ? 392 : 290, y: 244, scale: 4, dir: apart ? 1 : -1, turban: [0xf4d070, 0xc89038], look: 'ahead', hand: { 3: [7, -14], 5: [10, -17] }[n] || null }; c.obadiah = { person: 'obadiah', x: apart ? 88 : 206, y: 250, scale: 4, dir: apart ? -1 : 1, look: n === 3 ? 'down' : 'ahead', hand: n === 3 ? [4, -14] : null }; horse(P, 412, 216, 2, -1, [0xb88460, 0x906048, 0x644438], t, false); if (n === 5) f.light(400, 196, 70, 0.4, 1); }
+    if (n >= 3 && n <= 6) { const apart = n === 6; c.ahab = { person: 'ahab', x: apart ? 392 : 290, y: 244, scale: 4, dir: apart ? 1 : -1, turban: [0xf4d070, 0xc89038], look: 'ahead', hand: { 3: [7, -14], 5: [10, -17] }[n] || null }; c.obadiah = { person: 'obadiah', x: apart ? 88 : 206, y: 250, scale: 4, dir: apart ? -1 : 1, look: n === 3 ? 'down' : 'ahead', hand: n === 3 ? [4, -14] : null }; D.drawHorse(P, 412, 216, 2, -1, [0xb88460, 0x906048, 0x644438], t, false); if (n === 5) f.light(400, 196, 70, 0.4, 1); }
     if (n >= 7 && n <= 15) { c.elijah = { ...el, x: n === 7 && v < 1 ? 330 : 306, y: 246, dir: -1, hand: null, hold: n === 8 || n === 15 ? null : 'staff' }; if (n === 8) c.elijah.hand = [10, -15]; if (n === 15) c.elijah.hand = [5, -23]; c.obadiah = { person: 'obadiah', x: 212, y: 252, scale: 4, dir: n === 10 ? -1 : 1, pose: n === 7 || n === 9 ? 'kneel' : 'stand', look: n === 7 || n === 14 ? 'down' : 'ahead', hand: { 7: [8, -8], 9: [8, -14], 10: [11, -18], 11: [9, -12], 12: [6, -21], 14: [3, -18] }[n] || null }; }
     if (n >= 16) { c.elijah = { ...el, x: 312, y: 246, dir: -1, hold: n >= 18 ? null : 'staff', hand: n === 18 ? [11, -15] : n === 19 ? [-9, -20] : null }; c.ahab = { person: 'ahab', x: n === 16 ? 150 : 204, y: 250, scale: 4, dir: 1, turban: [0xf4d070, 0xc89038], look: n === 18 ? 'down' : 'ahead', hand: n === 17 ? [11, -16] : null }; c.obadiah = { person: 'obadiah', x: n === 16 ? 96 : 110, y: 236, scale: 3, dir: 1, look: 'ahead' }; }
     D.drawCast(f, s, A.mem, c, { elijah: 350, ahab: 90, obadiah: 60 }, { walk: () => ({ pace: 60, max: 2.2 }), wind: 0.4 }); if (n === 1 || n === 12 || n === 15) f.light(290, 180, 110, 0.5, 1);
@@ -122,14 +116,14 @@
   }
   function plain(f, s, A, t, v, n) {
     f.camera(0); D.overcast(f); f.layer(A.plain.C, 0, { x: -70 + Math.sin(t * 0.05) * 20 }); f.layer(A.plain.L, 1, { x: -60 }); const P = f.at(1), x = 170, y = 242, bob = Math.round(Math.sin(t * 9)) ;
-    horse(P, x + 92, y - 6, 3, 1, [0x9c7058, 0x745044, 0x503838], t + 0.3, true); horse(P, x + 84, y, 3, 1, [0xd8ccc0, 0xb0a49c, 0x807874], t, true); P.line(x + 14, y - 26, x + 74, y - 36, 0x8c6448, 3);
+    D.drawHorse(P, x + 92, y - 6, 3, 1, [0x9c7058, 0x745044, 0x503838], t + 0.3, true); D.drawHorse(P, x + 84, y, 3, 1, [0xd8ccc0, 0xb0a49c, 0x807874], t, true); P.line(x + 14, y - 26, x + 74, y - 36, 0x8c6448, 3);
     D.drawCast(f, s, A.mem, { ahab: { person: 'ahab', x: x - 2, y: y - 14, scale: 3, dir: 1, turban: [0xf4d070, 0xc89038], look: 'ahead', hand: [9, -12] } }, { ahab: x - 2 }, { wind: 0.4 }); P.poly([[x - 24, y - 42 + bob], [x + 18, y - 50 + bob], [x + 22, y - 12], [x - 24, y - 12]], (px, py) => (py < y - 44 ? 0xf0cc70 : (px + py) % 12 < 2 ? 0xe0b458 : 0x8c3c48)); P.ellipse(x - 2, y - 10, 15, 15, (px, py) => { const q = Math.hypot(px - x + 2, py - y + 10), a = Math.atan2(py - y + 10, px - x + 2) + t * 8; return q > 11.5 ? 0x5c4038 : q < 3 ? 0xd8a860 : Math.abs(Math.sin(a * 3)) < 0.3 ? 0xb08458 : null; });
     if (n === 46) { const ex = Math.round(s.track('run', 356, 0.5)), Q = P.as('elijah'); D.person(D.scaled(Q, ex, 250, 4), ex, 250, { who: 'elijah', dir: 1, pose: 'walk', frame: t * 7, hand: [7, -13] }); f.light(ex, 200, 110, 0.75, 1); } f.light(x + 40, 206, 150, 0.5, 1);
     const fl = Math.sin(t * 0.9) > 0.985 ? 1 : 0; if (fl) f.light(330, 50, 240, 0.7, 1); A.rain = 1;
   }
 
   const wear = (who, cloth) => ({ ...D.PEOPLE[who], cloth });
-  D.PEOPLE.elijah = { ...wear('jabal', [0xb08c64, 0x846448, 0x584434]), beard: true, hair: [0x74645c, 0x4c403c] }; D.PEOPLE.ahab = { ...wear('saul', [0x8c4c94, 0x64346c, 0x442448]), beard: true }; D.PEOPLE.obadiah = { ...wear('lot', [0x6ca0b0, 0x487888, 0x345460]), beard: true };
+  D.PEOPLE.obadiah = { ...wear('lot', [0x6ca0b0, 0x487888, 0x345460]), beard: true };
   D.scene({
     id: 'carmel',
     textArea: 'top',

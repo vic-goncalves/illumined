@@ -123,6 +123,9 @@
     saul: person(2, 1, [0x9a5ab0, 0x74408c, 0x4e2a62], { beard: true }),
     david: { skin: [0xe0a078, 0xc07c58, 0x905440], hair: [0xb8643a, 0x884022], wear: 'tunic', cloth: [0xd8c49c, 0xb09870, 0x7c684c] }, // ruddy, and of a fair countenance
     jonathan: person(3, 4, [0x70a0d8, 0x4c78b0, 0x34547c], { beard: true }),
+    elijah: { ...person(3, 4, [0xb08c64, 0x846448, 0x584434], { beard: true }), hair: [0x74645c, 0x4c403c] },
+    elisha: person(2, 4, [0x7c9cb4, 0x587890, 0x3c5468], { beard: true }),
+    ahab: person(3, 4, [0x8c4c94, 0x64346c, 0x442448], { beard: true }),
     // Luke 24
     jesus: person(1, 0, [0xfaf6ec, 0xe4dccb, 0xb8aa94], { beard: true }),
     magdalene: person(0, 1, [0xc85a6a, 0xa4444e, 0x763038], { long: true }),
