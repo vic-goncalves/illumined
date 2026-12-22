@@ -28,4 +28,8 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
 - 4, `fishers`: the Judaean waste, its camera climbing a mountain to look down on the kingdoms (people at scale 1 there); the temple pinnacle from the side,
   over the Kidron at noon; the sea of Galilee under snowy Hermon, from before dawn to gold. Its own: forty days wheeling over, cities lighting one by one, sunrise on the lake.
 - New in 4: `andrew` (blue), `james` (terracotta), `john` (young, yellow) in `characters.js`, with `peter` (green); in its scene: `tempter` (dark violet, hooded),
-  `zebedee`, `paintTemple`, `paintPyramid`, `drawNet` (a casting net), `drawHeap`, and a fishing boat (hull, mast). 5:1 is next: the hill above this lake.
+  `zebedee`, `paintTemple`, `paintPyramid`, `drawNet` (a casting net), `drawHeap`, and a fishing boat (hull, mast).
+- 5, `sermon`: a flowered hillside climbing to the right over the lake, from above, by morning, noon and gold; a room at night with an arched window on a
+  lit city; one road 1000 pixels long under Jerusalem's ridge, at every hour. Its own: the blessed come up one by one and stay, and sayings acted out on the road.
+- New in 5, in its scene: `legionary` (red, steel helmet), `scribe1` and `2` (indigo, plum, white turbans), `paintFront` (a stone house front), `loaf`, `scroll` and
+  `cloak` for `held`. 6:1 is next, the same sermon: not this hillside or road again; use closed rooms, lilies and the storm on two houses.
