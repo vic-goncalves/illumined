@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Illumined</title>
+<title>Pixel Bible</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header class="bar" id="bar">
-  <span class="brand">Illumined</span>
+  <button class="brand" id="brand" aria-label="Pixel Bible, home">Pixel Bible</button>
+  <div class="place">
   <button class="passage" id="open-picker" aria-haspopup="dialog">
-    <span id="passage-label">Genesis 1</span>
-    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span id="passage-label">Find a passage</span>
+    <kbd aria-hidden="true">/</kbd>
   </button>
+  <button id="open-view" aria-label="Reading view and text size" title="Reading view and text size" aria-expanded="false" aria-controls="view-panel">Aa</button>
+  </div>
   <nav class="bar-actions">
-    <button id="open-story">Story</button>
+    <button id="open-home">Home</button>
+    <button id="open-plan">Plan</button>
     <button id="open-notes">Notes <span class="count" id="notes-count" hidden></span></button>
+    <button id="open-settings" class="badge" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M10.29 4.59L10.58 1.9A10.2 10.2 0 0 1 13.42 1.9L13.71 4.59A7.6 7.6 0 0 1 16.03 5.55L18.14 3.85A10.2 10.2 0 0 1 20.15 5.86L18.45 7.97A7.6 7.6 0 0 1 19.41 10.29L22.1 10.58A10.2 10.2 0 0 1 22.1 13.42L19.41 13.71A7.6 7.6 0 0 1 18.45 16.03L20.15 18.14A10.2 10.2 0 0 1 18.14 20.15L16.03 18.45A7.6 7.6 0 0 1 13.71 19.41L13.42 22.1A10.2 10.2 0 0 1 10.58 22.1L10.29 19.41A7.6 7.6 0 0 1 7.97 18.45L5.86 20.15A10.2 10.2 0 0 1 3.85 18.14L5.55 16.03A7.6 7.6 0 0 1 4.59 13.71L1.9 13.42A10.2 10.2 0 0 1 1.9 10.58L4.59 10.29A7.6 7.6 0 0 1 5.55 7.97L3.85 5.86A10.2 10.2 0 0 1 5.86 3.85L7.97 5.55A7.6 7.6 0 0 1 10.29 4.59zM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0z"/></svg></button>
   </nav>
 </header>
+
+<section class="home" id="home-page" aria-label="Home"></section>
 
 <main class="layout">
   <section class="stage" id="stage" aria-label="Scene">
@@ -28,6 +38,9 @@
         <p class="vo-ref" id="vo-ref"></p>
         <p class="vo-text" id="vo-text"></p>
       </div>
+      <button class="pause" id="pause" aria-label="Pause the scene" title="Pause (P)" aria-pressed="false">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="when-playing" d="M5 2v12M11 2v12" fill="none" stroke="currentColor" stroke-width="2.4"/><path class="when-paused" d="M4 2l10 6-10 6z" fill="currentColor"/></svg>
+      </button>
       <button class="expand" id="expand" aria-label="Full screen scene" title="Full screen (F)">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
@@ -47,17 +60,29 @@
         <h1 class="chapter-num" id="chapter-num"></h1>
       </header>
       <p class="note-tip" id="note-tip" hidden>
-        <span>Write in the margins: click <b>+</b> beside a verse, select words to highlight them, or press <kbd>N</kbd>.</span>
+        <span>Use the pencil beside a verse to write a note or highlight it.</span>
         <button id="tip-close" class="icon-btn" aria-label="Dismiss tip">&times;</button>
       </p>
       <div class="text" id="text"></div>
+      <nav class="stepper" aria-label="Verses">
+        <button id="step-back" class="btn outline">&larr; Previous</button>
+        <button id="step-note" class="btn outline">Note</button>
+        <button id="step-on" class="btn primary">Next &rarr;</button>
+      </nav>
+      <p class="mark-read"><span id="read-status"></span> <button id="mark-unread" class="btn ghost" hidden></button></p>
       <nav class="chapter-nav">
         <button id="prev" class="ghost">&larr; <span id="prev-label"></span></button>
-        <button id="next" class="ghost"><span id="next-label"></span> &rarr;</button>
+        <button id="next"></button>
       </nav>
       <p class="colophon">King James Version (1769). Public domain.</p>
     </div>
   </article>
+
+  <aside class="notebook" id="notebook" aria-labelledby="notebook-title">
+    <h2 id="notebook-title"></h2>
+    <div id="notebook-list"></div>
+    <button id="notebook-add" class="btn outline small"></button>
+  </aside>
 </main>
 
 <!-- Tools for the selected verse; moved in place beneath it while open. -->
@@ -72,6 +97,7 @@
       <button data-color="sky" aria-label="Sky highlight" title="Sky"></button>
       <button data-color="" class="none" aria-label="No highlight" title="No highlight"></button>
     </div>
+    <label class="tool-range"><span id="tool-from"></span> to <select id="tool-to" aria-label="Last verse of this note"></select></label>
     <span class="tool-status" id="tool-status" aria-live="polite"></span>
     <button class="tool quiet" id="tool-delete" hidden>Delete</button>
     <button class="tool" id="tool-done" title="Done (Esc)">Done</button>
@@ -90,23 +116,31 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo">Undo</button></div>
 
+
+<div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="drawer" aria-labelledby="drawer-title" hidden>
   <header class="drawer-head">
-    <h2 id="drawer-title"></h2>
+    <h2 id="drawer-title">Notes</h2>
     <button id="drawer-close" class="icon-btn" aria-label="Close">&times;</button>
   </header>
   <div class="drawer-body" id="drawer-body"></div>
 </aside>
 
-<dialog id="picker" aria-label="Choose a passage">
-  <div class="picker-head">
-    <button id="picker-back" class="ghost" hidden>&larr; Books</button>
-    <h2 id="picker-title">Books</h2>
-    <button id="picker-close" class="icon-btn" aria-label="Close">&times;</button>
+<dialog id="picker" aria-label="The Bible">
+  <form class="picker-head" id="find-form">
+    <input type="search" id="find" autocomplete="off" placeholder="A passage, any words, or an action" aria-label="Find a passage, any words or an action">
+    <button type="button" id="picker-close" class="icon-btn" aria-label="Close">&times;</button>
+  </form>
+  <div class="tabs" id="picker-tabs" role="group" aria-label="Show">
+    <button data-tab="books">Books</button>
+    <button data-tab="read">Read</button>
+    <button data-tab="unread">Unread</button>
   </div>
-  <div id="picker-body"></div>
+  <div id="picker-body" tabindex="-1" autofocus></div>
+  <footer class="picker-foot"><button id="all-actions" class="ghost">All actions</button><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd> move &nbsp; <kbd>Enter</kbd> open &nbsp; <kbd>Esc</kbd> close</span></footer>
 </dialog>
 
+<div class="popover" id="view-panel" role="group" aria-label="Reading view and text size" hidden></div>
 <script src="js/bible.js"></script>
 <script src="data/books.js"></script>
 <script src="data/outline.js"></script>
@@ -147,6 +181,7 @@
 <script src="js/diorama/scenes/red-sea.js"></script>
 <script src="js/diorama/scenes/sinai.js"></script>
 <script src="js/diorama/scenes/commandments.js"></script>
+<script src="js/diorama/scenes/crossing.js"></script>
 <script src="js/diorama/scenes/emmaus.js"></script>
 <script src="js/diorama/scenes/machpelah.js"></script>
 <script src="js/diorama/scenes/rebekah.js"></script>
@@ -188,6 +223,14 @@
 <script src="js/diorama/scenes/atonement.js"></script>
 <script src="js/diorama/scenes/meribah.js"></script>
 <script src="js/notes.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/plans.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/account.js"></script>
+<script src="js/home.js"></script>
+<script src="js/keys.js"></script>
+<script src="js/library.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

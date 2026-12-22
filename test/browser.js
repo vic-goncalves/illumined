@@ -13,8 +13,16 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   const errors = [];
   const shot = (page, name) => outDir && page.screenshot({ path: path.join(outDir, `${name}.png`) });
 
+  // in Read mode: test/reader.js covers the others
+  const reading = async (options) => {
+    const page = await browser.newPage(options);
+    page.setDefaultTimeout(8000);
+    await page.addInitScript(() => localStorage.setItem('illumined.mode', 'read'));
+    return page;
+  };
+
   // a 14-inch MacBook Pro window: 1512 wide, about 860 tall below the browser's own toolbar
-  const page = await browser.newPage({ viewport: { width: 1512, height: 860 }, deviceScaleFactor: 2 });
+  const page = await reading({ viewport: { width: 1512, height: 860 }, deviceScaleFactor: 2 });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
@@ -160,11 +168,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert.strictEqual(await page.inputValue('#tool-text'), 'Great whales!');
   await page.keyboard.press('Escape');
 
-  await page.click('#open-story');
-  const [painted, total] = await page.evaluate(() => { const all = Object.values(Bible.outline).flat(); return [all.filter((seg) => seg[3]).length, all.length]; });
-  assert.match(await page.textContent('.drawer-intro'), new RegExp(`${painted} of ${total} stories painted`));
-  await shot(page, 'desktop-story');
-  await page.click('text=The Garden of Eden');
+  await page.goto(url + '#GEN.2.4');
   await page.waitForSelector('#seg-title:text("The Garden of Eden")');
   assert.strictEqual(await page.textContent('#vo-ref'), 'Genesis 2:4');
 
@@ -198,7 +202,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert.strictEqual(await page.textContent('#vo-ref'), 'Genesis 2:23');
 
   // full screen at 1080p: whole-number 4x scaling
-  const full = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const full = await reading({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   full.on('pageerror', (e) => errors.push(e.message));
   await full.goto(url + '#GEN.1.27');
   await full.waitForTimeout(800);
@@ -210,12 +214,13 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 
   await page.click('#open-picker');
-  await page.click('#picker-body button:text("Psalms")');
+  await page.click('#picker-back');
+  await page.click('#picker-body button:has-text("Psalms")');
   await page.click('.chapter-grid button:text-is("23")');
   await page.waitForSelector('#passage-label:text("Psalms 23")');
   await shot(page, 'desktop-psalm23');
 
-  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true });
+  const phone = await reading({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true });
   phone.on('pageerror', (e) => errors.push(e.message));
   await phone.goto(url + '#GEN.15.5');
   await phone.waitForTimeout(1500);

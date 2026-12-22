@@ -273,7 +273,8 @@ Bible.outline = {
   ],
   MAR: [
     ['1:1', 'The Beginning of the Gospel', 'John prepares the way; Jesus calls fishermen and heals many.'],
-    ['4:35', 'Power Over Storm and Death', 'Jesus calms the sea, frees a man, and raises a girl.'],
+    ['4:35', 'The Storm on the Lake', 'Jesus sleeps through a great storm, and stills it with a word.', 'crossing'],
+    ['5:1', 'Power Over Death', 'Jesus frees a tormented man, raises a girl, and feeds the multitudes.'],
     ['8:27', 'The Way of the Cross', 'Jesus foretells his death and teaches servanthood.'],
     ['11:1', 'The Last Week', 'Jerusalem, the temple, and the anointing at Bethany.'],
     ['14:1', 'The Passion', 'The Last Supper, the cross, and the empty tomb.'],

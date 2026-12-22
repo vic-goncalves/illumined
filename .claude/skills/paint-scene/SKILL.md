@@ -1,6 +1,6 @@
 ---
 name: paint-scene
-description: Paints a new animated pixel-art diorama for a story in the Illumined Bible site (this repo), choreographed verse by verse, then registers it, previews every verse, and updates SCENES.md. Use this whenever the user asks to paint, add, write, animate or "do" a chapter, story, passage or scene (e.g. "paint Genesis 3", "do the Flood next", "add a scene for Cain and Abel", "make the next unpainted story"), or to redo or improve an existing scene's art or choreography.
+description: Paints a new animated pixel-art diorama for a story in the Pixel Bible site (this repo), choreographed verse by verse, then registers it, previews every verse, and updates SCENES.md. Use this whenever the user asks to paint, add, write, animate or "do" a chapter, story, passage or scene (e.g. "paint Genesis 3", "do the Flood next", "add a scene for Cain and Abel", "make the next unpainted story"), or to redo or improve an existing scene's art or choreography.
 ---
 
 # Paint a story scene
@@ -261,6 +261,7 @@ effect is visible (check the tracked value first, as `creation.js` does with its
 ```bash
 node tools/lint.js <id>       # clean, or every warning decided
 node tools/checklist.js       # updates SCENES.md with the new story and its verse descriptions
+node tools/thumbs.js <id>     # the still shown on the home page
 node test/check.js <id>       # every verse described, this scene's verses render, sprites are well formed
 ```
 

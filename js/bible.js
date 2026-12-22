@@ -61,4 +61,38 @@
     if (whole) return sc === ec ? `${book.name} ${sc}` : `${book.name} ${sc}–${ec}`;
     return sc === ec ? `${book.name} ${sc}:${sv}–${ev}` : `${book.name} ${sc}:${sv}–${ec}:${ev}`;
   };
+
+  // A passage within one chapter, { code, chapter, from, to }, is what notes, reading history and plans share.
+  B.isRange = (r) => {
+    const book = r && B.book(r.code), total = book && book.verses[r.chapter - 1];
+    return !!total && Number.isInteger(r.from) && Number.isInteger(r.to) && r.from >= 1 && r.from <= r.to && r.to <= total;
+  };
+  B.rangeLabel = ({ code, chapter, from, to }) => {
+    const book = B.book(code), verses = `${from}${to > from ? `–${to}` : ''}`;
+    if (book.verses.length === 1) return `${book.name} ${verses}`;
+    return `${book.name} ${chapter}${from === 1 && to === book.verses[chapter - 1] ? '' : `:${verses}`}`;
+  };
+
+  B.chapterName = (code, chapter) => { const b = B.book(code); return b.verses.length > 1 ? `${b.name} ${chapter}` : b.name; };
+  // The picture of a story's scene (tools/thumbs.js), or null.
+  B.still = (seg) => (seg && seg.scene ? `data/thumbs/${seg.scene}.jpg` : null);
+
+  // Reads what someone types ("Mark 4:35-41", "gen 1-3", "Luke 1:5-2:20", "Ruth") as passages, one a
+  // chapter. Null if there is no such place.
+  B.findPassage = (typed) => {
+    const m = /^\s*([1-3]?\s*[a-z][a-z ]*?)\.?\s*(?:(\d+)(?::(\d+))?(?:\s*[-–]\s*(\d+)(?::(\d+))?)?)?\s*$/i.exec(typed);
+    if (!m) return null;
+    const name = m[1].toLowerCase().replace(/\s+/g, ''), plain = (b) => b.name.toLowerCase().replace(/\s+/g, '');
+    const book = B.books.find((b) => plain(b) === name || b.code.toLowerCase() === name) || B.books.find((b) => plain(b).startsWith(name));
+    if (!book) return null;
+    let [c1, v1, c2, v2] = m.slice(2).map((n) => (n ? Number(n) : 0));
+    if (book.verses.length === 1 && c1 && !v1) [c1, v1, c2, v2] = [1, c1, 1, c2 || c1]; // "Jude 3-5"
+    else if (!c1) [c1, c2] = [1, book.verses.length];
+    else if (v1 && c2 && !v2) [c2, v2] = [c1, c2]; // "4:35-41": the last number is a verse
+    else if (v1 && !c2) [c2, v2] = [c1, v1];
+    c2 = c2 || c1;
+    const out = [];
+    for (let c = c1; c <= c2; c++) out.push({ code: book.code, chapter: c, from: c === c1 && v1 ? v1 : 1, to: c === c2 && v2 ? v2 : book.verses[c - 1] });
+    return out.length && out.every(B.isRange) ? out : null;
+  };
 })((globalThis.Bible = globalThis.Bible || {}));

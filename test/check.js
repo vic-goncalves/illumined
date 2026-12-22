@@ -30,6 +30,7 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 for (const f of fs.readdirSync(path.join(__dirname, '..', 'js/diorama/scenes')))
   assert(html.includes(`js/diorama/scenes/${f}`), `index.html does not load js/diorama/scenes/${f}`);
+for (const id of used) assert(fs.existsSync(path.join(__dirname, '..', 'data/thumbs', `${id}.jpg`)), `${id} has no still: run node tools/thumbs.js`);
 
 assert.strictEqual(B.label(B.segmentAt('GEN', 1, 5)), 'Genesis 1:1–2:3');
 assert.strictEqual(B.label(B.segmentAt('GEN', 2, 9)), 'Genesis 2:4–25');

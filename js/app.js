@@ -1,18 +1,32 @@
 // The reader: shows a chapter, keeps the diorama on the verse being read, and handles notes.
+// Three modes share one place in the text: 'immersive' shows a verse at a time under the scene and moves only
+// when told to, 'read' scrolls the chapter beside the scene, 'study' sets the chapter beside its notes.
 (function () {
   'use strict';
-  const B = window.Bible, D = window.Diorama, Notes = window.Notes;
+  const B = window.Bible, D = window.Diorama, Notes = window.Notes, Progress = window.Progress, Plans = window.Plans, Home = window.Home, Library = window.Library;
   const $ = (id) => document.getElementById(id);
-  const PLACE_KEY = 'illumined.place';
+  const PLACE_KEY = 'illumined.place', MODE_KEY = 'illumined.mode', RECENT_KEY = 'illumined.recent';
+  const MODES = ['immersive', 'read', 'study'];
   const scenes = new Map(D.scenes.map((s) => [s.id, s]));
 
-  const state = { code: 'GEN', chapter: 1, verse: 1, seg: null, def: null, verseEls: [] };
+  const state = { code: 'GEN', chapter: 1, verse: 1, seg: null, def: null, verseEls: [], mode: 'read' };
 
   // ------------------------------------------------------------ the diorama
   const canvas = $('scene'), ctx = canvas.getContext('2d');
   const img = ctx.createImageData(D.W, D.H);
   const stage = new D.Stage();
-  const now = () => performance.now() / 1000;
+  // The scene has its own clock, which stops while the reader has paused it, prefers reduced motion, or is writing.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let clock = 0, lastTick = 0, paused = false;
+  const still = () => paused || reduced.matches || !!selEl;
+  const paint = () => { stage.render(clock, img.data); ctx.putImageData(img, 0, 0); };
+  // Jumps to how the verse looks once everything in it has happened. Two steps, because a scene may start
+  // a movement some seconds into its verse, and that movement needs time to finish as well.
+  function settle() {
+    stage.render(clock, img.data);
+    clock += 8; stage.render(clock, img.data);
+    clock += 8; paint();
+  }
 
   function fitCanvas() {
     const frame = $('frame');
@@ -20,7 +34,8 @@
     const dpr = window.devicePixelRatio || 1;
     // measure the scene column (sized by the page layout), never the frame or its wrapper, which this
     // function sizes itself; and leave everything alone while the column is hidden
-    const column = $('stage').clientWidth;
+    const { paddingLeft, paddingRight } = getComputedStyle($('stage'));
+    const column = $('stage').clientWidth && $('stage').clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
     if (!full && !column) return;
     const availW = (full ? innerWidth : column) * dpr, availH = (full ? innerHeight : Infinity) * dpr;
     const fit = Math.min(availW / D.W, availH / D.H);
@@ -38,11 +53,12 @@
   addEventListener('resize', fitCanvas);
   document.addEventListener('fullscreenchange', fitCanvas);
 
-  function loop() {
-    if (stage.def && state.def) {
-      stage.render(now(), img.data);
-      ctx.putImageData(img, 0, 0);
+  function loop(ms) {
+    if (stage.def && state.def && !atHome() && state.mode !== 'study' && !still()) {
+      clock += Math.min(1, (ms - lastTick) / 1000);
+      paint();
     }
+    lastTick = ms;
     requestAnimationFrame(loop);
   }
 
@@ -51,46 +67,51 @@
   // KJV marks words the translators supplied in [brackets]; printed Bibles set them in italics.
   const verseHtml = (s) => esc(s.replace(/¶\s*/g, '')).replace(/\[([^\]]+)\]/g, '<i>$1</i>');
 
-  async function openChapter(code, chapter, verse) {
+  // Looking a passage up (a sermon, a reference, a search) leaves the reader's place alone: Home still continues from there.
+  // The place follows only reading: continuing, turning pages, the plan's readings, and finishing a chapter.
+  function isVisit(code, chapter) {
+    const place = forHome.place(), here = (r) => r.code === code && r.chapter === chapter;
+    return !!place && !here(place) && !Plans.due(today()).some(here);
+  }
+  async function openChapter(code, chapter, verse, visiting) {
+    flushPlace(); // whether this is a visit depends on it
+    visiting = visiting ?? isVisit(code, chapter);
     const book = B.book(code);
     chapter = Math.max(1, Math.min(book.verses.length, chapter));
     const text = await B.load(code);
     closeTools(); // the tools live inside the text that is about to be replaced
-    Object.assign(state, { code, chapter, verse: verse || 1 });
-    localStorage.setItem(PLACE_KEY, JSON.stringify({ code, chapter }));
-    history.replaceState(null, '', `#${code}.${chapter}${verse ? '.' + verse : ''}`);
+    if (atHome()) {
+      document.body.classList.remove('at-home');
+      markTab(null);
+      if (/^#[a-z]/.test(location.hash)) history.pushState(null, '', `#${code}.${chapter}.${verse || 1}`); // so Back returns to Home or the plan
+    }
+    Object.assign(state, { code, chapter, verse: verse || 1, visiting });
 
     $('book-name').textContent = book.name;
     $('running-chapter').textContent = book.verses.length > 1 ? `Chapter ${chapter}` : '';
     $('chapter-num').textContent = book.verses.length > 1 ? `${book.name} ${chapter}` : book.name;
     $('passage-label').textContent = book.verses.length > 1 ? `${book.name} ${chapter}` : book.name;
-    document.title = `${book.name} ${chapter} · Illumined`;
+    document.title = `${book.name} ${chapter} · Pixel Bible`;
 
     // one verse per paragraph, as printed KJVs set it; a ¶ starts a new section with more space
     $('text').innerHTML = text[chapter - 1]
       // the first verse opens with a large initial letter instead of its number
-      .map((t, i) => `<p class="v${i > 0 && t.startsWith('¶') ? ' para' : ''}${i === 0 ? ' first' : ''}" data-v="${i + 1}" tabindex="0">${i === 0 ? '' : `<span class="vn">${i + 1}</span>`}${verseHtml(t)}<button class="v-add" tabindex="-1" aria-label="Highlight or note verse ${i + 1}" title="Highlight or add a note"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></p>`)
+      .map((t, i) => `<p class="v${i > 0 && t.startsWith('¶') ? ' para' : ''}${i === 0 ? ' first' : ''}" data-v="${i + 1}" tabindex="0">${i === 0 ? '' : `<span class="vn">${i + 1}</span>`}${verseHtml(t)}<button class="v-add" tabindex="-1" aria-label="Highlight or note verse ${i + 1}" title="Note or highlight"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 13l.7-3L10.5 3.2a1.4 1.4 0 0 1 2 0l.3.3a1.4 1.4 0 0 1 0 2L6 12.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button></p>`)
       .join('');
     state.verseEls = [...$('text').querySelectorAll('.v')];
     paintNotes();
 
-    const prev = neighbour(-1), next = neighbour(1);
-    $('prev').hidden = !prev; $('next').hidden = !next;
-    if (prev) $('prev-label').textContent = chapterName(prev);
-    if (next) $('next-label').textContent = chapterName(next);
+    const prev = neighbour(-1);
+    $('prev').hidden = !prev;
+    if (prev) $('prev-label').textContent = B.chapterName(...prev);
 
     // show or hide the scene for where we're landing first: it decides where the reading line is
     const landing = B.segmentAt(code, chapter, verse || 1);
     state.def = (landing && scenes.get(landing.scene)) || null;
     document.body.classList.toggle('no-scene', !state.def);
     if (state.def) fitCanvas();
-    centerVerse(verse || 1, false);
+    if (state.mode === 'immersive') scrollTo(0, 0); else centerVerse(verse || 1, false);
     syncScene(true);
-  }
-
-  function chapterName([code, ch]) {
-    const b = B.book(code);
-    return b.verses.length > 1 ? `${b.name} ${ch}` : b.name;
   }
 
   function neighbour(dir) {
@@ -107,7 +128,7 @@
   const narrow = matchMedia('(max-width: 899px)');
   // The middle of the picture (or, on a narrow screen, of the space below it).
   function sceneLine() {
-    if (!state.def) return ($('bar').getBoundingClientRect().bottom + innerHeight) / 2;
+    if (!$('stage').clientWidth) return ($('bar').getBoundingClientRect().bottom + innerHeight) / 2;
     if (narrow.matches) return ($('stage').getBoundingClientRect().bottom + innerHeight) / 2;
     const f = $('frame').getBoundingClientRect();
     return (f.top + f.bottom) / 2;
@@ -126,6 +147,7 @@
     return L;
   }
   function currentVerse() {
+    if (state.mode === 'immersive') return state.verse; // scrolling never turns the page there
     const line = lineAt(scrollY);
     let best = 1, bestD = Infinity;
     for (const el of state.verseEls) {
@@ -139,6 +161,7 @@
   function centerVerse(v, smooth) {
     const el = state.verseEls[v - 1];
     if (!el) return;
+    if (v === 1) { scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }); return; } // with the chapter's title in view
     const r = el.getBoundingClientRect(), c = (r.top + r.bottom) / 2 + scrollY;
     const max = document.documentElement.scrollHeight - innerHeight;
     let best = 0, bestD = Infinity;
@@ -149,10 +172,40 @@
     scrollTo({ top: best, behavior: smooth ? 'smooth' : 'auto' });
   }
 
-  function syncScene(force) {
-    const v = currentVerse();
+  // Moving by keyboard, the verse leads and the page follows: every press moves one line, however short the page.
+  // Scrolling by hand gives the lead back to the page.
+  const byKeys = (on) => document.body.classList.toggle('by-keys', on);
+  const led = () => document.body.classList.contains('by-keys');
+  function keyVerse(v) {
+    byKeys(true);
+    syncScene(false, v);
+    if (state.mode !== 'immersive') centerVerse(v, true);
+  }
+  for (const type of ['wheel', 'touchmove', 'pointerdown']) addEventListener(type, () => byKeys(false), { passive: true });
+
+  function goVerse(v, smooth) {
+    if (state.mode === 'immersive') syncScene(false, v); else centerVerse(v, smooth);
+  }
+
+  // The place is saved a moment after the reader settles on a verse: Safari limits how often the address may change.
+  let placeTimer = 0;
+  function flushPlace() { if (placeTimer) savePlace(); }
+  function savePlace() {
+    clearTimeout(placeTimer);
+    placeTimer = 0;
+    if (atHome() || !state.seg) return;
+    const { code, chapter, verse } = state;
+    if (!state.visiting) localStorage.setItem(PLACE_KEY, JSON.stringify({ code, chapter, verse }));
+    const others = stored(RECENT_KEY, []).filter((r) => r.code !== code || r.chapter !== chapter);
+    localStorage.setItem(RECENT_KEY, JSON.stringify([{ code, chapter, verse, at: Date.now() }, ...others].slice(0, 12)));
+    history.replaceState(null, '', `#${code}.${chapter}.${verse}`);
+  }
+
+  function syncScene(force, v = currentVerse()) {
     if (!force && v === state.verse && state.seg) return;
     state.verse = v;
+    clearTimeout(placeTimer);
+    placeTimer = setTimeout(savePlace, 250);
     const seg = B.segmentAt(state.code, state.chapter, v);
     const def = (seg && scenes.get(seg.scene)) || null;
     state.verseEls.forEach((el) => el.classList.toggle('reading', Number(el.dataset.v) === v));
@@ -160,12 +213,18 @@
     const hadScene = !!state.def, prevSeg = state.seg;
     document.body.classList.toggle('no-scene', !def);
     Object.assign(state, { seg, def });
+    renderReadStatus();
+    renderNotebook();
+    markNear();
+    $('step-back').disabled = v === 1 && !neighbour(-1);
     if (!def) return;
     if (!hadScene) fitCanvas();
     const ref = `${state.chapter}:${v}`;
     const refs = B.refs(seg);
     const index = refs.indexOf(ref);
-    stage.show(def, refs, index, now());
+    clock += 0.001; // a skip settles whatever was last drawn before it, so it has to come after the last frame
+    stage.show(def, refs, index, clock);
+    if (still()) settle();
     if (seg !== prevSeg || force || !hadScene) renderCaption(seg, refs);
     showVerse(ref, def.verses[ref]);
     // what the scene is showing right now, in plain words, and where this verse sits in the story
@@ -206,7 +265,7 @@
     $('vo-ref').textContent = `${B.book(state.code).name} ${ref}`;
     $('vo-text').innerHTML = verseHtml(B.text[state.code][c - 1][v - 1]);
     overlay.dataset.area = (state.def && state.def.textArea) || 'top';
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (!reduced.matches)
       $('vo-text').animate([{ opacity: 0, transform: 'translateY(6px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
   }
 
@@ -214,13 +273,171 @@
   addEventListener('scroll', () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { ticking = false; syncScene(false); placeSelbar(); $('bar').classList.toggle('scrolled', scrollY > 4); });
+    requestAnimationFrame(() => { ticking = false; if (!atHome()) { if (!led()) syncScene(false); placeSelbar(); } $('bar').classList.toggle('scrolled', scrollY > 4); });
   }, { passive: true });
 
-  async function goTo(code, chapter, verse) {
-    if (code === state.code && chapter === state.chapter && verse) { centerVerse(verse, true); return; }
-    await openChapter(code, chapter, verse);
+  async function goTo(code, chapter, verse, visiting) {
+    if (!atHome() && code === state.code && chapter === state.chapter && verse) { goVerse(verse, true); return; }
+    await openChapter(code, chapter, verse, visiting);
   }
+  // The next or previous chapter: still a visit, unless that is what it was a visit from.
+  function turnTo([code, chapter], verse) { return openChapter(code, chapter, verse, state.visiting && isVisit(code, chapter)); }
+
+  // One verse on or back, over the edge of the chapter if need be.
+  function step(dir) {
+    closeTools();
+    const v = state.verse + dir;
+    if (v >= 1 && v <= state.verseEls.length) { goVerse(v, true); return; }
+    if (dir > 0) { finish(); return; }
+    const to = neighbour(-1);
+    if (to) turnTo(to, B.book(to[0]).verses[to[1] - 1]);
+  }
+
+  function setMode(mode) {
+    closeTools();
+    const v = state.verse;
+    state.mode = mode;
+    document.body.dataset.mode = mode;
+    localStorage.setItem(MODE_KEY, mode);
+    if (!state.verseEls.length || atHome()) return;
+    fitCanvas();
+    if (mode === 'immersive') scrollTo(0, 0); else centerVerse(v, false);
+    syncScene(true, v);
+  }
+
+  function setPaused(on) {
+    paused = on;
+    $('pause').setAttribute('aria-pressed', String(on));
+    $('pause').setAttribute('aria-label', on ? 'Play the scene' : 'Pause the scene');
+    $('pause').title = on ? 'Play (P)' : 'Pause (P)';
+  }
+
+  // ------------------------------------------------------------ what has been read
+  const today = () => Plans.dayOf(Date.now());
+  // Reading is counted in whole chapters, so a chapter is either read or not.
+  const inPlan = () => { const plan = Plans.current(); return plan && plan.items.some((i) => !i.doneAt && i.code === state.code && i.chapter === state.chapter) ? plan : null; };
+  function renderReadStatus() {
+    if (!state.seg) return; // still at home
+    const { code, chapter } = state, last = state.verseEls.length, at = Progress.readAt(code, chapter, 1, last), plan = inPlan(), name = B.chapterName(code, chapter);
+    const finishing = plan || !readToday(), next = neighbour(1);
+    const times = Progress.times(code, chapter), on = new Date(at).toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
+    $('read-status').textContent = plan ? `For ${plan.name}` : !at ? '' : times > 1 ? `✓ You’ve read this ${times === 2 ? 'twice' : `${times} times`}, last on ${on}` : `✓ You read ${name} on ${on}`;
+    $('mark-unread').hidden = !at || (finishing && times > 1); // beside Finish, it would be unclear which reading it meant
+    $('mark-unread').textContent = times > 1 ? 'Undo last reading' : 'Mark as unread';
+    $('open-picker').classList.toggle('is-read', !!at);
+    document.body.classList.toggle('at-end', state.verse === last); // where immersive mode offers to mark it
+    // the last Next of a chapter finishes it
+    $('step-on').textContent = finishing && state.verse === last ? 'Finish chapter' : 'Next →';
+    $('next').textContent = finishing ? 'Finish chapter' : `${next ? B.chapterName(...next) : 'Home'} →`;
+    $('next').className = finishing ? 'btn primary' : 'ghost';
+  }
+  const readToday = () => { const at = Progress.readAt(state.code, state.chapter, 1, state.verseEls.length); return !!at && Plans.dayOf(at) === today(); };
+  // One press: the chapter counts as read, at most once a day, and the next thing to read opens. That is the plan's
+  // next reading for today; or Home, when that was the last of them; or without a plan, the next chapter.
+  async function finish() {
+    const { code, chapter } = state, last = state.verseEls.length, name = B.chapterName(code, chapter), plan = inPlan(), to = neighbour(1);
+    const id = !readToday() && Progress.mark(code, chapter, 1, last), undoPlan = Plans.complete(code, chapter, Date.now());
+    const due = plan && Plans.due(today())[0], place = forHome.place(), { visiting } = state;
+    state.visiting = false; // finishing a chapter is reading, wherever it began
+    if (due) await forHome.read(due);
+    else if (to && !plan) await turnTo(to, 1);
+    else showPage('home');
+    if (id || plan) toast(plan && !due ? `${name} finished. Done for today` : `${name} finished`, () => { if (id) Progress.remove(id); undoPlan(); flushPlace(); localStorage.setItem(PLACE_KEY, JSON.stringify(place)); goTo(code, chapter, last, visiting); });
+  }
+  function markUnread() {
+    const { code, chapter } = state, { at, undo } = Progress.unread(code, chapter);
+    planChanged(`${B.chapterName(code, chapter)}: ${Progress.timesInWords(Progress.times(code, chapter))}`, both(undo, Plans.reopen(code, chapter, at)));
+  }
+  const both = (a, b) => () => { a(); b(); };
+  // Every change to a plan says what it did and can be undone.
+  function planChanged(message, undo) {
+    const refresh = () => { renderReadStatus(); forHome.redraw(); };
+    refresh();
+    toast(message, () => { undo(); refresh(); });
+  }
+
+  // ------------------------------------------------------------ home
+  const atHome = () => document.body.classList.contains('at-home');
+  const stored = (key, otherwise) => { try { return JSON.parse(localStorage.getItem(key)) || otherwise; } catch { return otherwise; } };
+  let page = 'home'; // which page shows outside the reader: home, plan or new-plan
+  function markTab(id) {
+    for (const tab of ['open-home', 'open-plan', 'open-settings']) if (tab === id) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
+  }
+  function showPage(name) {
+    closeView();
+    page = name;
+    if (state.seg && !atHome()) savePlace();
+    closeTools();
+    closeDrawer();
+    document.body.classList.add('at-home');
+    if (location.hash !== `#${name}`) history.pushState(null, '', `#${name}`);
+    document.title = 'Pixel Bible';
+    $('passage-label').textContent = 'Find a passage';
+    $('open-picker').classList.remove('is-read');
+    markTab({ home: 'open-home', plan: 'open-plan', 'new-plan': 'open-plan', settings: 'open-settings' }[name]);
+    Home.opened();
+    Home.render($('home-page'), forHome, page);
+    scrollTo(0, 0);
+  }
+  function setPlace(place) {
+    if (place && B.book(place.code)) localStorage.setItem(PLACE_KEY, JSON.stringify(place));
+    else { localStorage.removeItem(PLACE_KEY); localStorage.removeItem(RECENT_KEY); }
+  }
+  // Shows what is kept, after it changed as a whole.
+  function refresh() { paintNotes(); renderReadStatus(); renderNotebook(); forHome.redraw(); }
+  const forHome = {
+    today,
+    changed: planChanged,
+    redraw() {
+      if (!atHome()) return;
+      const focused = document.activeElement.getAttribute('aria-label'); // a ticked circle is drawn anew: keep the keyboard on it
+      Home.render($('home-page'), forHome, page);
+      const again = focused && [...$('home-page').querySelectorAll('[aria-label]')].find((el) => el.getAttribute('aria-label') === focused);
+      if (again) again.focus({ preventScroll: true });
+    },
+    place: () => stored(PLACE_KEY, null),
+    recents: () => stored(RECENT_KEY, []),
+    open: (name) => showPage(name),
+    openBible: (on) => Library.open({ on }),
+    go: (code, chapter, verse) => goTo(code, chapter, verse),
+    // where to pick a passage up: the saved place if that is inside it, else its start
+    verseIn(range) {
+      const p = forHome.place();
+      return p && p.code === range.code && p.chapter === range.chapter && p.verse > range.from && p.verse <= range.to ? p.verse : range.from;
+    },
+    read: (range) => goTo(range.code, range.chapter, forHome.verseIn(range), false),
+    look, closeSettings,
+    view: () => view,
+    modes: () => MODES.map((m) => [m, ...MODE_ABOUT[m]]),
+    mode: () => state.mode,
+    setMode,
+    saveCopy() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'illumined', version: 2, notes: Notes.all(), reading: Progress.all(), plan: Plans.current() }, null, 2)], { type: 'application/json' }));
+      a.download = `pixel-bible-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    },
+    async loadCopy(file) {
+      try {
+        const data = JSON.parse(await file.text());
+        const n = Notes.merge(data && data.notes), read = Progress.merge(data.reading), plans = Plans.merge(data.plan);
+        toast(`Imported ${n} note${n === 1 ? '' : 's'}, ${read} reading${read === 1 ? '' : 's'}, ${plans} plan${plans === 1 ? '' : 's'}`);
+        refresh();
+      } catch (err) { toast(`Could not import: ${err.message}`); }
+    },
+    deleteAll() {
+      if (!confirm(`Delete all your notes, your plan and your reading history${Account.email() ? ', here and in your account' : ''}? This cannot be undone.`)) return;
+      Notes.replace({});
+      Progress.replace([]);
+      Plans.replace(null);
+      setPlace(null);
+      refresh();
+      toast('Everything is deleted');
+    },
+    signIn: () => Account.signIn(),
+    signOut: () => Account.signOut().then((done) => toast(done ? 'Signed out. Everything is saved in your account' : 'Not signed out: your latest changes are not saved yet. Check your connection')),
+  };
 
   // ------------------------------------------------------------ highlights and notes
   // Notes are written into the page beneath their verse. Opening a verse's tools puts a writing
@@ -241,15 +458,48 @@
       const note = document.createElement('button');
       note.className = 'note-inline';
       note.dataset.v = el.dataset.v;
+      note.dataset.to = n.to || el.dataset.v;
+      note.dataset.label = n.to ? `Note · ${versesOf(el.dataset.v, n)}` : 'Note';
       note.title = 'Edit note';
       note.textContent = n.note.trim();
-      el.after(note);
+      // below the last verse it is about, after any other note that ends there
+      let last = state.verseEls[note.dataset.to - 1];
+      while (last.nextElementSibling && last.nextElementSibling.matches('.note-inline')) last = last.nextElementSibling;
+      last.after(note);
     }
+    markNear();
     const count = Object.keys(Notes.all()).length;
     $('notes-count').hidden = !count;
     $('notes-count').textContent = count;
     $('note-tip').hidden = count > 0 || localStorage.getItem(TIP_KEY) === 'done';
     paintDots();
+    renderNotebook();
+  }
+
+  const versesOf = (v, n) => (n.to ? `Verses ${v}–${n.to}` : `Verse ${v}`);
+  // The notes about the verse being read: the only ones immersive mode shows.
+  function markNear() {
+    for (const n of $('text').querySelectorAll('.note-inline')) n.classList.toggle('near', Number(n.dataset.v) <= state.verse && state.verse <= Number(n.dataset.to));
+  }
+
+  // Study mode's side panel: this chapter's notes in verse order, and a way to add one where the reader is.
+  function renderNotebook() {
+    $('notebook-title').textContent = `Notes on ${B.chapterName(state.code, state.chapter)}`;
+    $('notebook-add').textContent = `Add a note on verse ${state.verse}`;
+    const items = [];
+    for (const el of state.verseEls) {
+      const n = Notes.get(keyOf(el.dataset.v));
+      if (!n || !n.note.trim()) continue;
+      const btn = document.createElement('button');
+      btn.className = 'notebook-item' + (Number(el.dataset.v) === state.verse ? ' here' : '');
+      btn.innerHTML = '<span class="note-ref"></span><span class="note-text"></span>';
+      btn.querySelector('.note-ref').textContent = versesOf(el.dataset.v, n);
+      btn.querySelector('.note-text').textContent = n.note.trim();
+      btn.onclick = () => { goVerse(Number(el.dataset.v), false); openTools(el); };
+      items.push(btn);
+    }
+    $('notebook-list').replaceChildren(...items);
+    if (!items.length) $('notebook-list').textContent = 'Nothing written here yet.';
   }
 
   // The story dots under the scene show which verses carry a note or a highlight.
@@ -260,7 +510,8 @@
     }
   }
 
-  function openTools(el) {
+  // through: the last verse of a new note's range, if it is longer than the one verse
+  function openTools(el, through) {
     if (selEl && selEl !== el) closeTools();
     hideSelbar();
     selEl = el;
@@ -268,6 +519,10 @@
     markSwatch(n.color);
     const ta = $('tool-text');
     ta.value = n.note;
+    const from = Number(el.dataset.v);
+    $('tool-to').replaceChildren(...state.verseEls.slice(from - 1).map((_, i) => new Option(from + i, from + i)));
+    $('tool-to').value = through || n.to || from;
+    $('tool-from').textContent = `Verse ${from}`;
     $('tool-delete').hidden = !n.color && !n.note.trim();
     $('tool-status').textContent = '';
     el.classList.add('selected');
@@ -311,16 +566,15 @@
   }
 
   // Deleting is one click, and undoable for a few seconds.
-  let toastTimer = 0, undo = null;
-  function toast(text, onUndo) {
+  let toastTimer = 0;
+  function toast(text, undo) {
     $('toast-text').textContent = text;
-    $('toast-undo').hidden = !onUndo;
-    undo = onUndo;
+    $('toast-undo').hidden = !undo;
+    $('toast-undo').onclick = () => { $('toast').hidden = true; undo(); };
     $('toast').hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { $('toast').hidden = true; undo = null; }, 5000);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
   }
-  $('toast-undo').onclick = () => { if (undo) undo(); $('toast').hidden = true; undo = null; };
   $('tool-delete').onclick = () => {
     const key = keyOf(selEl.dataset.v), before = Notes.get(key);
     Notes.set(key, blank);
@@ -338,17 +592,18 @@
     const el = e.target.closest('.v');
     if (!el || String(getSelection())) return;
     closeTools();
-    centerVerse(Number(el.dataset.v), true);
+    goVerse(Number(el.dataset.v), true);
   });
   $('text').addEventListener('keydown', (e) => {
     const el = e.target.closest('.v');
-    if (el && e.key === 'Enter') { e.preventDefault(); centerVerse(Number(el.dataset.v), true); }
+    if (el && e.key === 'Enter') { e.preventDefault(); goVerse(Number(el.dataset.v), true); }
   });
   $('tools').addEventListener('click', (e) => {
     const sw = e.target.closest('[data-color]');
     if (sw) { markSwatch(sw.dataset.color); saveSelected({ color: sw.dataset.color }); $('tool-text').focus({ preventScroll: true }); }
   });
-  $('tool-text').addEventListener('input', (e) => { autosize(e.target); saveSelected({ note: e.target.value }); });
+  $('tool-text').addEventListener('input', (e) => { autosize(e.target); saveSelected({ note: e.target.value, to: Number($('tool-to').value) }); });
+  $('tool-to').onchange = () => saveSelected({ to: Number($('tool-to').value) });
   $('tool-text').addEventListener('keydown', (e) => {
     if (e.key === 'Escape' || (e.key === 'Enter' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); const el = selEl; closeTools(); el.focus({ preventScroll: true }); }
   });
@@ -385,55 +640,61 @@
     getSelection().removeAllRanges();
     hideSelbar();
     if (sw) { for (const el of verses) saveVerse(el.dataset.v, { color: sw.dataset.color }); paintNotes(); }
-    else if (e.target.closest('#sel-note')) openTools(verses[0]);
+    else if (e.target.closest('#sel-note')) openTools(verses[0], verses.length > 1 ? Number(verses[verses.length - 1].dataset.v) : 0);
   });
 
-  // ------------------------------------------------------------ drawers: story map and notes
-  function openDrawer(kind) {
+  // ------------------------------------------------------------ the notes drawer
+  function openDrawer() {
     closeTools();
-    const body = $('drawer-body');
-    body.innerHTML = '';
-    if (kind === 'story') renderStory(body); else renderNotes(body);
-    $('drawer-title').textContent = kind === 'story' ? 'The Story' : 'Notes';
-    $('drawer').hidden = false;
-    $('drawer').dataset.kind = kind;
+    closeView();
+    $('drawer-body').replaceChildren();
+    renderNotes($('drawer-body'));
+    $('drawer').hidden = $('scrim').hidden = false;
     $('drawer-close').focus();
   }
-  const closeDrawer = () => { $('drawer').hidden = true; };
+  const closeDrawer = () => {
+    if ($('drawer').contains(document.activeElement)) $('open-notes').focus();
+    $('drawer').hidden = $('scrim').hidden = true;
+  };
 
-  function renderStory(body) {
-    const all = B.books.flatMap((b) => B.segments(b.code));
-    const done = all.filter((s) => s.scene).length;
-    const intro = document.createElement('p');
-    intro.className = 'drawer-intro';
-    intro.textContent = `${done} of ${all.length} stories painted. Pick any story to read it.`;
-    body.append(intro);
-    for (const book of B.books) {
-      const det = document.createElement('details');
-      det.open = book.code === state.code;
-      const segs = B.segments(book.code);
-      const painted = segs.filter((s) => s.scene).length;
-      det.innerHTML = `<summary><span></span><small></small></summary><ol class="story-list"></ol>`;
-      det.querySelector('summary span').textContent = book.name;
-      det.querySelector('summary small').textContent = painted ? `${painted}/${segs.length}` : '';
-      for (const s of segs) {
-        const li = document.createElement('li');
-        const btn = document.createElement('button');
-        btn.className = 'story-item' + (s.scene ? ' painted' : '') + (s === state.seg || (state.seg && s.code === state.seg.code && s.index === state.seg.index) ? ' here' : '');
-        btn.innerHTML = '<span class="mark" aria-hidden="true"></span><span class="story-text"><strong></strong><small></small><span></span></span>';
-        btn.querySelector('strong').textContent = s.title;
-        btn.querySelector('small').textContent = B.label(s) + (s.scene ? ' · painted' : '');
-        btn.querySelector('.story-text > span').textContent = s.summary;
-        btn.onclick = () => { closeDrawer(); goTo(s.code, s.start[0], s.start[1]); };
-        li.append(btn);
-        det.querySelector('ol').append(li);
-      }
-      body.append(det);
-    }
-    const here = body.querySelector('.here');
-    if (here) here.scrollIntoView({ block: 'center' });
+  // ------------------------------------------------------------ view: how the page looks and turns
+  const VIEW_KEY = 'illumined.view';
+  const MODE_ABOUT = { immersive: ['Immersive', 'One verse at a time, under its scene'], read: ['Read', 'Scroll the whole chapter beside the scene'], study: ['Study', 'The chapter beside your notes'] };
+  const view = Object.assign({ size: 100, dark: false }, stored(VIEW_KEY, {}));
+  function applyView() {
+    document.documentElement.style.setProperty('--text-scale', view.size / 100);
+    document.documentElement.dataset.theme = view.dark ? 'dark' : 'light';
+    localStorage.setItem(VIEW_KEY, JSON.stringify(view));
+    if (state.seg && !atHome() && state.mode !== 'immersive') centerVerse(state.verse, false);
   }
+  function look(patch) { Object.assign(view, patch); applyView(); }
+  // A small menu under its button, so each change can be seen on the page behind it.
+  function openView() {
+    closeTools();
+    const panel = $('view-panel');
+    const { cards, about, sizes } = Home.readingControls(forHome);
+    sizes.prepend('Text size');
+    panel.replaceChildren(cards, about, sizes);
+    panel.hidden = false;
+    const at = $('open-view').getBoundingClientRect(), middle = at.left + at.width / 2 - panel.offsetWidth / 2;
+    panel.style.left = `${Math.max(16, Math.min(innerWidth - panel.offsetWidth - 16, middle))}px`;
+    $('open-view').setAttribute('aria-expanded', 'true');
+    $('modes').querySelector('[aria-pressed="true"]').focus();
+  }
+  function closeView() {
+    if ($('view-panel').contains(document.activeElement)) $('open-view').focus();
+    $('view-panel').hidden = true;
+    $('view-panel').replaceChildren(); // settings has the same controls
+    $('open-view').setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('pointerdown', (e) => { if (!$('view-panel').hidden && !e.target.closest('#view-panel, #open-view')) closeView(); });
+  // Settings opens over whatever you were doing, and closing it goes back there.
+  let cameFrom = false;
+  const inSettings = () => atHome() && page === 'settings';
+  function openSettings() { cameFrom = true; showPage('settings'); }
+  function closeSettings() { if (cameFrom) history.back(); else showPage('home'); cameFrom = false; }
 
+  // ------------------------------------------------------------ the notes panel
   async function renderNotes(body) {
     const order = new Map(B.books.map((b, i) => [b.code, i]));
     const entries = Object.entries(Notes.all()).map(([key, n]) => {
@@ -443,7 +704,7 @@
     await Promise.all([...new Set(entries.map((e) => e.code))].map((code) => B.load(code)));
 
     if (!entries.length) {
-      body.innerHTML = `<div class="notes-empty"><p>No notes yet.</p><p>Click <b>+</b> beside a verse, select words to highlight them, or press <kbd>N</kbd> to write about the verse you’re reading.</p></div>`;
+      body.innerHTML = `<div class="notes-empty"><p>No notes yet.</p><p>Use the pencil beside a verse, or select words to highlight them. Your notes gather here.</p></div>`;
     } else {
       const search = document.createElement('input');
       search.type = 'search';
@@ -466,7 +727,7 @@
           const btn = document.createElement('button');
           btn.className = `note-item${e.n.color ? ' hl-' + e.n.color : ''}`;
           btn.innerHTML = '<span class="note-ref"></span><span class="note-verse"></span><span class="note-text"></span>';
-          btn.querySelector('.note-ref').textContent = `${e.c}:${e.v} · ${new Date(e.n.updated).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+          btn.querySelector('.note-ref').textContent = `${e.c}:${e.v}${e.n.to ? `–${e.n.to}` : ''} · ${new Date(e.n.updated).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
           btn.querySelector('.note-verse').textContent = verse.length > 150 ? `${verse.slice(0, 150)}…` : verse;
           const t = btn.querySelector('.note-text');
           if (e.n.note.trim()) t.textContent = e.n.note.trim(); else t.remove();
@@ -482,116 +743,109 @@
       search.oninput = render;
       render();
     }
-
-    const foot = document.createElement('div');
-    foot.className = 'notes-foot';
-    foot.innerHTML = '<p>Notes are kept in this browser.</p><div><button class="btn outline small" id="notes-export">Export</button><label class="btn outline small">Import<input type="file" accept="application/json" hidden></label></div>';
-    body.append(foot);
-    foot.querySelector('#notes-export').onclick = () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([Notes.exportJson()], { type: 'application/json' }));
-      a.download = `illumined-notes-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    };
-    foot.querySelector('input').onchange = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const n = Notes.importJson(await file.text());
-        toast(`Imported ${n} note${n === 1 ? '' : 's'}`);
-        paintNotes();
-        openDrawer('notes');
-      } catch (err) { toast(`Could not import: ${err.message}`); }
-    };
   }
-
-  // ------------------------------------------------------------ passage picker
-  const picker = $('picker');
-  function showBooks() {
-    $('picker-title').textContent = 'Books';
-    $('picker-back').hidden = true;
-    const body = $('picker-body');
-    body.innerHTML = '';
-    for (const [title, from, to] of [['Old Testament', 0, 39], ['New Testament', 39, 66]]) {
-      const h = document.createElement('h3');
-      h.textContent = title;
-      const grid = document.createElement('div');
-      grid.className = 'book-grid';
-      for (const b of B.books.slice(from, to)) {
-        const btn = document.createElement('button');
-        btn.textContent = b.name;
-        if (b.code === state.code) btn.className = 'current';
-        btn.onclick = () => (b.verses.length === 1 ? pick(b.code, 1) : showChapters(b));
-        grid.append(btn);
-      }
-      body.append(h, grid);
-    }
-  }
-  function showChapters(b) {
-    $('picker-title').textContent = b.name;
-    $('picker-back').hidden = false;
-    const body = $('picker-body');
-    body.innerHTML = '';
-    const grid = document.createElement('div');
-    grid.className = 'chapter-grid';
-    b.verses.forEach((_, i) => {
-      const btn = document.createElement('button');
-      btn.textContent = i + 1;
-      if (b.code === state.code && i + 1 === state.chapter) btn.className = 'current';
-      btn.onclick = () => pick(b.code, i + 1);
-      grid.append(btn);
-    });
-    body.append(grid);
-  }
-  function pick(code, ch) { picker.close(); openChapter(code, ch); }
 
   // ------------------------------------------------------------ wiring
-  $('open-picker').onclick = () => { closeTools(); showBooks(); picker.showModal(); };
-  $('picker-close').onclick = () => picker.close();
-  $('picker-back').onclick = showBooks;
-  picker.addEventListener('click', (e) => { if (e.target === picker) picker.close(); });
-  $('open-story').onclick = () => openDrawer('story');
-  $('open-notes').onclick = () => openDrawer('notes');
+  Library.start({ here: () => (atHome() ? null : state), go: forHome.go, actions });
+  $('open-picker').onclick = () => { closeTools(); closeDrawer(); Library.open(); };
+  $('open-home').onclick = $('brand').onclick = () => showPage('home');
+  $('open-plan').onclick = () => showPage('plan');
+  $('open-view').onclick = () => ($('view-panel').hidden ? openView() : closeView());
+  $('open-settings').onclick = () => (inSettings() ? closeSettings() : openSettings());
+  $('scrim').onclick = closeDrawer;
+  $('open-notes').onclick = openDrawer;
   $('drawer-close').onclick = closeDrawer;
-  $('prev').onclick = () => openChapter(...neighbour(-1));
-  $('next').onclick = () => openChapter(...neighbour(1));
+  $('prev').onclick = () => turnTo(neighbour(-1));
+
+  $('next').onclick = finish;
   const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : $('frame').requestFullscreen());
   $('expand').onclick = toggleFull;
+  $('pause').onclick = () => setPaused(!paused);
+  $('step-back').onclick = () => step(-1);
+  $('step-on').onclick = () => step(1);
+  $('step-note').onclick = () => openTools(state.verseEls[state.verse - 1]);
+  $('notebook-add').onclick = () => openTools(state.verseEls[state.verse - 1]);
+  $('mark-unread').onclick = markUnread;
+  addEventListener('pagehide', savePlace);
 
-  addEventListener('keydown', (e) => {
-    if (e.target.closest('textarea, input') || picker.open) return;
-    if (e.key === 'Escape') { closeTools(); closeDrawer(); hideSelbar(); }
-    else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openTools(state.verseEls[state.verse - 1]); }
-    // H cycles the highlight colour of the verse being read
-    else if (e.key === 'h' || e.key === 'H') {
-      const n = Notes.get(keyOf(state.verse)) || blank, cycle = ['', ...Notes.COLORS];
-      saveVerse(state.verse, { color: cycle[(cycle.indexOf(n.color) + 1) % cycle.length] });
-      paintNotes();
-    }
-    // ↑ ↓ step through the story one verse at a time
-    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !e.metaKey) {
-      e.preventDefault();
-      const v = Math.max(1, Math.min(state.verseEls.length, state.verse + (e.key === 'ArrowDown' ? 1 : -1)));
-      centerVerse(v, true);
-    }
-    else if (e.key === 'ArrowLeft' && neighbour(-1)) openChapter(...neighbour(-1));
-    else if (e.key === 'ArrowRight' && neighbour(1)) openChapter(...neighbour(1));
-    else if (e.key === 'f' || e.key === 'F') toggleFull();
-  });
-
-  function initialPlace() {
-    const m = /^#([1-3A-Z]{3})\.(\d+)(?:\.(\d+))?$/.exec(location.hash);
-    if (m && B.book(m[1])) return [m[1], Number(m[2]), m[3] ? Number(m[3]) : 0];
-    try {
-      const p = JSON.parse(localStorage.getItem(PLACE_KEY));
-      if (p && B.book(p.code)) return [p.code, p.chapter, 0];
-    } catch { /* fall through to Genesis */ }
-    return ['GEN', 1, 0];
+  // Everything there is to do from here, and its key. The box in the header lists these; the keys run them.
+  function actions() {
+    const shown = (change) => () => { change(); if (inSettings()) forHome.redraw(); if (!$('view-panel').hidden) openView(); };
+    const n = !atHome() && (Notes.get(keyOf(state.verse)) || blank), plan = Plans.current();
+    return [
+      ...(atHome() ? [] : [
+        { label: 'Finish chapter', also: 'mark as read done', key: 'd', run: finish },
+        { label: 'Reading view and text size', also: 'layout mode bigger smaller', key: 'a', run: openView },
+        { label: 'Write a note', also: 'add', key: 'n', run: () => openTools(state.verseEls[state.verse - 1]) },
+        { label: 'Highlight this verse', also: 'colour color', key: 'h', run() { // each press takes the next colour, then none
+          const cycle = ['', ...Notes.COLORS];
+          saveVerse(state.verse, { color: cycle[(cycle.indexOf(n.color) + 1) % cycle.length] });
+          paintNotes();
+        } },
+        neighbour(1) && { label: 'Next chapter', key: ']', run: () => turnTo(neighbour(1)) },
+        neighbour(-1) && { label: 'Previous chapter', key: '[', run: () => turnTo(neighbour(-1)) },
+        !$('mark-unread').hidden && { label: $('mark-unread').textContent, also: 'chapter', run: markUnread },
+        state.def && state.mode !== 'study' && { label: paused ? 'Play the scene' : 'Pause the scene', also: 'stop animation', key: 'p', run: () => setPaused(!paused) },
+        state.def && state.mode !== 'study' && { label: 'Full screen', key: 'f', run: toggleFull },
+      ]),
+      !(atHome() && page === 'home') && { label: 'Home', also: 'go', key: 'g', run: () => showPage('home') },
+      { label: 'Unread chapters', also: 'left progress see', key: 'u', run: () => Library.open({ on: 'unread' }) },
+      { label: 'What you’ve read', also: 'progress chapters whole bible see', key: 'r', run: () => Library.open({ on: 'read' }) },
+      { label: 'History', also: 'calendar days read past log', key: 'c', run: () => showPage('history') },
+      { label: plan ? 'Your plan' : 'Choose a plan', also: 'reading see today start new', key: 'y', run: () => showPage('plan') },
+      plan && { label: 'Change plan', also: 'reading start new', run: () => showPage('new-plan') },
+      { label: 'All your notes', also: 'list see search', key: 'l', run: openDrawer },
+      Account.ready() && (Account.email() ? { label: 'Sign out', also: 'account google log', run: forHome.signOut } : { label: 'Sign in with Google', also: 'account log login sync', run: forHome.signIn }),
+      { label: 'Settings', also: 'account profile reading view text size colours save load copy export import backup delete', key: 's', run: () => (inSettings() ? closeSettings() : openSettings()) },
+      ...MODES.map((m, i) => ({ label: `${MODE_ABOUT[m][0]} view`, also: 'mode how to', key: String(i + 1), run: shown(() => setMode(m)) })),
+      { label: view.dark ? 'Light colours' : 'Dark colours', also: 'mode theme night', key: 't', run: shown(() => look({ dark: !view.dark })) },
+      view.size < 180 && { label: 'Larger text', also: 'bigger size', key: '+', run: shown(() => look({ size: view.size + 10 })) },
+      view.size > 80 && { label: 'Smaller text', also: 'size', key: '-', run: shown(() => look({ size: view.size - 10 })) },
+    ].filter(Boolean);
   }
 
-  addEventListener('hashchange', () => openChapter(...initialPlace()));
-  openChapter(...initialPlace());
-  fitCanvas();
+  addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if ($('picker').open) $('picker').close(); else $('open-picker').click();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || $('picker').open || e.target.closest('textarea')) return;
+    if ([' ', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) byKeys(false); // the browser scrolls
+    const reading = !atHome() && $('drawer').hidden && $('view-panel').hidden;
+    if (e.key === 'Escape') { if (inSettings() && $('drawer').hidden) closeSettings(); closeTools(); closeDrawer(); closeView(); hideSelbar(); return; }
+    if (Keys.isArrow(e) && !reading) { Keys.move(!$('view-panel').hidden ? $('view-panel') : !$('drawer').hidden ? $('drawer') : $('home-page'), e); return; }
+    if (e.target.closest('input, select')) return;
+    if (e.key === '/' || e.key === '?') { e.preventDefault(); closeTools(); closeDrawer(); closeView(); Library.open({ query: e.key === '?' ? '?' : '' }); return; }
+    if (!$('drawer').hidden) return;
+    if (e.key === 'Enter' && e.target === document.body && atHome() && $('continue')) { e.preventDefault(); $('continue').click(); return; }
+    // up and down go verse by verse; left and right turn the page, which in immersive mode is a verse
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      keyVerse(Math.max(1, Math.min(state.verseEls.length, state.verse + (e.key === 'ArrowDown' ? 1 : -1))));
+      return;
+    }
+    const turn = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (turn && state.mode === 'immersive') { step(turn); return; }
+    if (turn) { if (neighbour(turn)) turnTo(neighbour(turn)); return; }
+    const key = e.key === '=' ? '+' : e.key.toLowerCase(), action = actions().find((a) => a.key === key);
+    if (action) { e.preventDefault(); action.run(); }
+  });
+
+  // The address says where we are: a passage (#MAR.4.35), or home.
+  // The address as it was asked for: by the time the event comes, saving the place may have written over it.
+  function route(e) {
+    const hash = e ? new URL(e.newURL).hash : location.hash;
+    const m = /^#([1-3A-Z]{3})\.(\d+)(?:\.(\d+))?$/.exec(hash);
+    if (m && B.book(m[1])) openChapter(m[1], Number(m[2]), m[3] ? Number(m[3]) : 0);
+    else showPage(['#plan', '#new-plan', '#history', '#settings'].includes(hash) ? hash.slice(1) : 'home');
+  }
+  addEventListener('hashchange', route);
+  applyView();
+  setMode(MODES.includes(localStorage.getItem(MODE_KEY)) ? localStorage.getItem(MODE_KEY) : 'immersive');
+  if (!location.hash) history.replaceState(null, '', '#home');
+  paintNotes(); // the count in the header
+  route();
   requestAnimationFrame(loop);
+  Account.start({ place: forHome.place, setPlace, refresh, toast, redraw: forHome.redraw });
 })();
