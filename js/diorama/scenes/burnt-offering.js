@@ -8,7 +8,8 @@
 // pasture far above, and last from before the door in the dark.
 (function (D) {
   'use strict';
-  const { PAL, h2, vnoise, bayer, clamp, mixc } = D;
+  const { PAL, h2, vnoise, bayer, clamp, mixc, paintHangings, paintAltar, paintTabernacle, drawCloud, rise } = D;
+  const { LINEN, BRONZE, DYED, SKIN_RED } = D.TABERNACLE;
 
   const SKIES = {
     dawn: { cols: [0x4a5a9c, 0x8a80b4, 0xe09a9c, 0xfcc088, 0xffe8b4], amb: [1.02, 0.92, 0.88] },
@@ -24,88 +25,13 @@
   const skyName = (n) => (n <= 2 ? 'dawn' : n <= 6 ? 'morning' : n <= 9 ? 'noon' : n === 10 ? 'pasture' : n <= 13 ? 'honey' : n === 14 ? 'coral' : n <= 16 ? 'night' : 'deep');
   const placeOf = (n) => (n <= 2 ? 'plain' : n <= 9 ? 'court' : n === 10 ? 'hill' : n <= 13 ? 'north' : n === 14 ? 'bough' : 'east');
 
-  const LINEN = [0xfffcf2, 0xf2ece0, 0xd6d4dc, 0xaab0c8];
-  const BRONZE = [0xffd08a, 0xd8944e, 0xa8663a, 0x784430, 0x4c2c2a];
-  const SKIN_RED = [0xe07858, 0xbc4c40, 0x943638, 0x6c2832, 0x48202c];
   const GRANITE = [0xf4b088, 0xcc7a60, 0x9a5258, 0x684058];
-  const DYED = [[0x5c84d8, 0x3a58ac, 0x263a78], [0xa06ac0, 0x744494, 0x4c2c68], [0xe85c50, 0xb83840, 0x7e2434]]; // blue, purple, scarlet
   const PRIEST = { cloth: [0xfffaf0, 0xe8e0d4, 0xb4acb0], turban: [0xfffaf0, 0xc8c0c4] };
   const GRASS = [0xc0d088, 0x9cbc68, 0x7ca24e, 0x5e8840, 0x466c36, 0x34542e];
   const TUFTS = [0xc4dc7c, 0x7ca44c, 0x345a30];
   const FLOWERS = [['grass', 1.2, [0xf8dc70, 0xe8a0a8, 0x4c7838]], ['grass', 0.8, [0xe86458, 0xb84848, 0x4c7838]]];
 
   // ---- what every place in the court is made of
-
-  // The linen hangings of the court on their pillars, silver above and brass below. gate: [from, to] of the dyed hanging.
-  function paintHangings(L, x0, x1, base, h, step, gate) {
-    for (let x = x0; x < x1; x++) {
-      const along = D.mod(x - x0, step) / step, top = Math.round(base - h + Math.sin(along * Math.PI) * h * 0.07);
-      const dyed = gate && x >= gate[0] && x < gate[1];
-      for (let y = top; y <= base - 1; y++) {
-        const u = (y - top) / h, fold = Math.sin(x * 0.9 + Math.sin(x / 7) * 2) * 0.5 + (vnoise(x / 3, u * 2, 901) - 0.5);
-        if (dyed) L.put(x, y, DYED[Math.floor(u * 6) % 3][clamp(Math.floor(0.8 + fold + bayer(x, y) * 0.8), 0, 2)]);
-        else L.put(x, y, LINEN[clamp(Math.floor(0.5 + fold * 1.1 + u * 0.9 + bayer(x, y) * 0.8), 0, 3)]);
-      }
-    }
-    const thick = h > 40 ? 3 : 2;
-    for (let x = x0; x <= x1; x += step) {
-      for (let y = base - h - 2; y <= base; y++) for (let i = 0; i < thick; i++) {
-        L.put(x + i, y, y < base - h + 2 ? (i ? 0xb8c0cc : 0xf4f8fc) : y > base - 3 ? BRONZE[1 + i] : i ? PAL.wood[2] : PAL.wood[0]);
-      }
-    }
-  }
-
-  // The altar of brass-covered wood (Exodus 27:1-8): w wide, a horn at each corner, a grate half way up its side.
-  function paintAltar(k, w) {
-    const h = Math.round(w * 0.58), horn = Math.round(w * 0.12), L = k.layer(w + 4, h + horn), base = h + horn - 1, mid = horn + Math.round(h * 0.46), big = w > 60;
-    for (let y = horn; y <= base; y++) for (let x = 2; x < w + 2; x++) {
-      const u = (x - 2) / w, v = (y - horn) / h;
-      let tone = 0.9 + u * 1.3 + v * 0.9 + (vnoise(x / 6, y / 5, 903) - 0.5) * 1.1;
-      const edge = Math.min(x - 2, w + 1 - x);
-      if (y - horn < (big ? 4 : 2) || edge < (big ? 4 : 2)) tone = 0.3 + u * 1.2;
-      else if (y - horn === (big ? 4 : 2)) tone = 3.6;
-      if (y > mid) {
-        const g = big ? 5 : 4, cross = D.mod(x + y, g) === 0 || D.mod(x - y, g) === 0;
-        if (edge >= (big ? 4 : 2) && y < base - 3) tone = cross ? 1 + u : 4.4;
-      }
-      if (y === mid) tone = 0.2 + u;
-      L.put(x, y, BRONZE[clamp(Math.floor(tone + bayer(x, y) * 0.7), 0, 4)]);
-    }
-    for (const [hx, d] of [[2, -1], [w + 1, 1]]) for (let j = 0; j < horn; j++) {
-      const wide = Math.max(1, Math.round((1 - j / horn) * horn * 0.7));
-      for (let i = 0; i < wide; i++) L.put(hx - d * i + Math.round(d * (j / horn) ** 2 * 2), horn - j, i === 0 ? BRONZE[d < 0 ? 0 : 2] : BRONZE[1 + (i > wide / 2)]);
-    }
-    return L;
-  }
-
-  // The tabernacle from its long side, door to the right: rams' skins dyed red over the gilded boards, badgers'
-  // skins over them, and at the end the hanging of the door on its gilt pillars. s: size.
-  function paintTabernacle(k, s) {
-    const W = Math.round(300 * s), H = Math.round(116 * s), L = k.layer(W + 40, H + 4), base = H + 3, end = Math.round(262 * s), roof = 4;
-    const lap = (x) => roof + H * 0.3 + Math.abs(Math.sin((x / (22 * s)) * Math.PI)) * 4 * s;
-    const hem = (x) => base - 15 * s + Math.abs(Math.sin((x / (31 * s)) * Math.PI)) * 4 * s;
-    for (let x = 0; x < end; x++) {
-      const sag = Math.sin((x / (62 * s)) * Math.PI) ** 2 * 3 * s, top = Math.round(roof + sag), panel = D.mod(x, Math.round(31 * s));
-      for (let y = top; y <= base; y++) {
-        const v = (y - top) / H, fold = Math.sin(x / (4.2 * s) + Math.sin(y / (17 * s)) * 0.8) * 0.45 + (vnoise(x / 8, y / 14, 905) - 0.5) * 1.4;
-        let c;
-        if (y < lap(x)) c = [0x9c8c94, 0x6c6478, 0x4c4a62, 0x343650][clamp(Math.floor(0.4 + v * 5 + fold * 0.8 + (y > lap(x) - 2 ? 1.4 : 0) + bayer(x, y) * 0.7), 0, 3)];
-        else if (y < hem(x)) c = SKIN_RED[clamp(Math.floor(0.5 + (v - 0.3) * 2.2 + fold * 0.9 + (y < lap(x) + 3 ? 1.6 : 0) + (panel < 1 ? 1.3 : 0) + bayer(x, y) * 0.7), 0, 4)];
-        else c = y > base - 3 * s ? [0xe4e8f0, 0xa4acbc][x % 7 < 5 ? 0 : 1] : [0xffe08c, 0xe8b04c, 0xa87030][panel % Math.max(4, Math.round(8 * s)) < 1 ? 2 : bayer(x, y) < 0.4 ? 0 : 1];
-        L.put(x, y, y === top ? 0xb8a8a8 : c);
-      }
-    }
-    for (let x = end; x < W; x++) { // the east end, narrow and in its own light
-      const u = (x - end) / (W - end), top = Math.round(roof + 1 + u * 7 * s), low = Math.round(base - u * 2 * s);
-      for (let y = top; y <= low; y++) {
-        const v = (y - top) / (low - top), post = D.mod(x - end, Math.round(9 * s)) < Math.max(1.5, 2.4 * s);
-        const c = v < 0.07 ? SKIN_RED[2] : post ? (v > 0.95 ? BRONZE[2] : v < 0.12 ? 0xfff0b0 : D.mod(x - end, Math.round(9 * s)) < 1 ? 0xffe08c : 0xc88c3c) : DYED[Math.floor(v * 9) % 3][clamp(Math.floor(vnoise(x / 2, y / 20, 907) * 2 + bayer(x, y)), 0, 2)];
-        L.put(x, y, c);
-      }
-    }
-    for (let i = 0; i < 9; i++) { const x = Math.round((14 + i * 31) * s); if (x < end) L.line(x, hem(x), x - 5 * s, base, 0xd8c8a0); }
-    return L;
-  }
 
   // The tabernacle from the east: the hanging of the door between five gilt pillars, the skins falling down either side.
   function paintDoor(k, w, h) {
@@ -183,23 +109,6 @@
     return L;
   }
 
-  // The cloud upon the tabernacle (Exodus 40:34-38), lying along its roof and always turning over; fire: 0 by day to 1 at night.
-  const CLOUD = [0xffffff, 0xf4f2f4, 0xd8deec, 0xb4c0dc, 0x909cc4];
-  const FLAME = [[1, 0.98, 0.82], [1, 0.86, 0.5], [0.98, 0.62, 0.28], [0.8, 0.36, 0.26], [0.44, 0.2, 0.34]];
-  function drawCloud(P, t, cx, base, rx, ry, fire) {
-    for (let dx = -rx; dx <= rx; dx++) {
-      const u = dx / rx, heap = Math.sqrt(1 - u * u), knob = 0.62 + 0.5 * Math.abs(Math.sin(dx / (ry * 0.42) + Math.sin(t * 0.13) * 0.6)) * (0.6 + vnoise(dx / 21, t * 0.1, 911) * 0.8);
-      const tall = ry * heap * Math.min(1.1, knob), sink = ry * 0.16 * heap * (0.6 + vnoise(dx / 9, t * 0.15, 912));
-      for (let y = Math.round(-tall); y <= sink; y++) {
-        const v = -y / Math.max(1, tall), n = vnoise(dx / 13 + t * 0.12, y / 8 + t * 0.1, 913) * 0.65 + vnoise(dx / 5 - t * 0.1, y / 4, 914) * 0.35;
-        const tone = (1 - v) * 2.1 + u * 0.8 + (0.5 - n) * 4 + bayer(cx + dx, base + y) * 0.8;
-        const grey = CLOUD[clamp(Math.floor(tone), 0, 4)];
-        if (fire > 0) P.glow(cx + dx, base + y, mixc(mixc(grey, 0x3c2c5c, 0.45), FLAME[clamp(Math.floor(v * 3 + (0.5 - n) * 5 + Math.abs(u) * 1.4 + bayer(cx + dx, base + y) * 0.8), 0, 4)], fire), 0.95);
-        else P.put(cx + dx, base + y, CLOUD[clamp(Math.floor(tone), 0, 4)]);
-      }
-    }
-  }
-
   // Wood laid in order on the altar, the parts on it, and the fire. (x, y): the middle of the altar's top.
   function drawBurning(f, t, x, y, w, wood, parts, fire, shine) {
     const P = f.at(1);
@@ -212,22 +121,6 @@
     }
     if (parts > 0.02) for (let i = 0; i < 4; i++) f.at(1, { reveal: parts }).ellipse(x + (i - 1.5) * w * 0.15, y - log * 3 - (i % 2), w * 0.07, w * 0.045, i % 2 ? 0xe8c8a0 : 0x9c4c40);
     f.light(x, y - w * 0.2, w * 2.4, shine * fire, 1);
-  }
-
-  // The smoke going up, in post: one column that widens and leans as it climbs, lit on its left side. (x, y) on the
-  // screen; size its half width at birth; k how much; lean how far it has drifted by the top of the frame.
-  function rise(f, t, x, y, size, k, lean, tint) {
-    if (k <= 0.02) return;
-    const dark = mixc(tint, 0x5c5470, 0.5);
-    for (let row = 0; row < y; row++) {
-      const up = y - row, u = up / y, half = size * (0.8 + u * 3.6), cx = x + lean * u * u + Math.sin(up / 19 - t * 0.8) * size * (0.25 + u * 0.9);
-      const thin = Math.min(1, k) * Math.min(1, up / 5) * (1 - u * 0.72);
-      for (let d = -Math.ceil(half); d <= half; d++) {
-        const e = 1 - (d / half) ** 2, n = vnoise(d / 6 + 40, (up - t * 14) / 8, 921) * 0.7 + vnoise(d / 2.6 + 40, (up - t * 20) / 4, 922) * 0.3;
-        const a = e * 1.5 * thin + (n - 0.6) * 2.2;
-        if (a > bayer(Math.round(cx + d), row) * 0.8) f.blend(cx + d, row, d / half + (0.5 - n) * 1.4 > 0.15 ? dark : tint, 0.3 + 0.3 * thin);
-      }
-    }
   }
 
   const wash = (P, t, x, y, half) => { for (let d = -half; d <= half; d++) P.put(x + d, y + (Math.abs(d) > half * 0.7 ? -1 : 0), Math.sin(d * 0.9 + t * 5) > 0.3 ? 0xe8f8fc : 0x74b0cc); };

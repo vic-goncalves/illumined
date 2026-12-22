@@ -36,7 +36,19 @@ What the Genesis frames share, and the rejected ones lack:
 What was turned down, in `not-this.png`: top, a ship and a whale thrown together from ovals and triangles; middle, big figures in
 a row before flat shapes; bottom, objects worked up until they looked rendered in 3D and pasted in.
 
-Read `references/engine.md` next: the API, the materials and the land kit.
+Then read `references/cookbook.md`: every painter there is, how to call it, and the wiring of a scene. It replaces reading the shared
+files. `references/engine.md` has the rest of the API (reading state, layers, post effects); look up a section when you need it.
+
+## Spend little, look hard
+
+Everything read or printed is carried through every later step, so the cost of a scene is mostly what was dragged along. None of
+these touch what the reader sees:
+
+- Don't print the shared files or whole scenes. Read one function with `sed`, and add what was missing to the cookbook.
+- Plan fully, then write the scene once. After that change only the lines that need it; never write the file out again.
+- After a look, write down every fault, fix them all, then check once. Put work that doesn't depend on each other in one step.
+- Open `genesis.png` and `not-this.png` once each, and send long output to a file.
+- Never save on these: looking at every place at full size, comparing with Genesis, and repainting what loses.
 
 Paint one story, show it to the user beside Genesis, and wait for their word before painting another or putting it on the site.
 When asked for many, go through one book in order.
@@ -44,7 +56,7 @@ When asked for many, go through one book in order.
 There is no template scene, on purpose. Scenes that started from one all came out as it: a flat horizon at the
 same height, speckled ground, a row of tiny people, a black tent, two bands of blue hills. Read the `// Its own:`
 paragraph at the top of the scenes before and after yours (`grep -A4 "Its own:" js/diorama/scenes/*.js`) to learn
-what is already taken. Don't read whole scenes to learn how; read the one function that does what you need:
+what is already taken. Read the one function that does what you need:
 
 | To paint | Read |
 |---|---|
@@ -95,26 +107,17 @@ can be told through gesture, light and aftermath.
 
 ## Objects must belong
 
-**The house style**, for anything that isn't land, sky, plants or people:
+**The house style**, for anything that isn't land, sky, plants or people: seen from the side, with at most a narrow shaded end, never tilted
+or from above; fine single pixels, never blocks; four or five colours of one material, rich, not grey; a real outline drawn through
+points, not a stack of ovals and boxes. The cookbook has the way to tone it, and `paintHull` in `references/examples/crossing.js` is the pattern.
 
-- seen from the side, with at most a narrow shaded end; no tilted, overhead or three-quarter view
-- fine single pixels, never blocks of 2 x 2, even beside people drawn at `scale` 3
-- four or five colours of one material from light to dark (weathered wood, honey stone: rich, not grey), chosen with a tone built from the form (where light falls), a little
-  `vnoise` grain, and the seams of the material (planks, bricks, feathers), then a light `bayer` dither: see `paintHull` in
-  `references/examples/crossing.js`, which is the pattern to copy
-- a real outline, drawn through points and smooth, not a stack of `ellipse`, `rect` and `poly`
-
-How to get there:
-
-1. **Look for it first.** `js/diorama/objects.js` has a ship, whale, winged bull, throne, booth, jar, temple tower and city wall;
-   `materials.js` the ark; `land.js` tents, houses and towns; and scenes hold more (the boat in `references/examples/crossing.js`, the tower in
-   `babel.js`, the painted hall in `bondage.js`). Use one, or start from the nearest.
-2. **Know how the real one is built.** List its parts and what joins what: a hull is planks running up into stem and stern,
-   people stand behind the rail, a jaw is hinged under the eye.
-3. **Judge it alone**, three times its size: `node tools/object.js OUT.png paintShip`. Would someone who hasn't read the verse
-   name it? Do the parts join?
-4. **Judge it in company.** In the sheet from `tools/compare.js` (step 5), if you can tell which was painted today, it isn't done.
+1. **Look for it first,** in the cookbook and in the scene that has the nearest thing (the tower in `babel.js`, the painted hall in `bondage.js`).
+2. **Know how the real one is built.** List its parts and what joins what: people stand behind the rail, a jaw is hinged under the eye.
+3. **Judge it alone**, three times its size: `node tools/object.js OUT.png paintShip`. Would someone who hasn't read the verse name it?
+4. **Judge it in company,** beside Genesis. If you can tell which was painted today, it isn't done.
 5. **If it can't be made to look right, build the picture round something else.**
+6. **If the next stories will need it,** put it in `objects.js` and the cookbook. Never edit another scene's file, and never change how a
+   shared painter already draws: a new look is a new option or a new painter.
 
 Passing the lint says nothing about whether a drawing is good. Never report it as if it did.
 
@@ -126,11 +129,7 @@ The story is a segment in `data/outline.js`: `[start, title, summary, sceneId?]`
 segment starts. Get its exact verse list and text:
 
 ```bash
-node -e "
-const { loadOutline } = require('./tools/load'); const B = loadOutline();
-require('./data/bible/GEN.js');                       // the book's code
-const seg = B.segmentAt('GEN', 4, 1);                  // any verse in the story
-console.log(B.label(seg)); for (const r of B.refs(seg)) { const [c, v] = r.split(':'); console.log(r, B.text.GEN[c - 1][v - 1]); }"
+node tools/verses.js GEN 4 1        # the story that holds this verse, with its text
 ```
 
 If the user names a chapter that spans several segments, or a story the outline splits awkwardly, propose a
@@ -221,11 +220,8 @@ What makes the reference scenes work:
 - **Lighting does the mood.** Set `f.ambient` from the tracked sky; add warm point lights (`f.light`) for
   fire, lamps, divine light and glows; set `f.haze` for how much light hangs in the air. Emissive things
   (fire, glowing fruit, stars) use `glow()`.
-- **Use the kit for the plumbing, not for the look**: `D.daylight`, `D.shine` (the sun, which also sets where
-  shadows fall), `D.paintLand` (ground), `D.paintRange` (mountains), `D.paintPlant`, `D.paintTent`,
-  `D.paintHouse`, `D.paintGrove` (a wood you stand inside), `D.place`, `D.drawCast`. They have no default look: the skyline, palette and texture are
-  arguments, and copying those from another scene copies the scene. Don't use `D.paintTree`
-  in new scenes; it gives the old flat, speckled look.
+- **Use the kit for the plumbing, not for the look.** The skyline, palette and texture are arguments, and copying those from another
+  scene copies the scene. Don't use `D.paintTree`; it gives the old flat, speckled look.
 - **Everything stands on something.** Give things a shadow (`D.place`, and people get one by themselves), end
   land in a shore, a slope or a drop, and let no layer stop in a straight vertical edge inside the frame.
   Check both ends of every layer at every camera position.
@@ -254,29 +250,21 @@ What makes the reference scenes work:
 - **People are small** (see "Genesis is the standard"): `scale` 1 or 2, and 3 only for a close-up. Give them blinks, head
   turns (`look`), poses and hair in the wind. Unclothed figures (Eden) stay simple shapes with no anatomical detail.
 
-Shared pieces live in `js/diorama/characters.js` (palette, people, animals) and `nature.js` (trees). Use
-them. Add a person or animal there when it will appear in more than one scene (a recurring character such as
-Abraham, or a common animal such as a camel); anything that appears in only this story stays in the scene
-file. New people get daylight colours in `PEOPLE`; new animals are hand-placed sprites in `SPRITES`, every
-row of a frame the same width.
+Add a person to `PEOPLE` in `characters.js` only when they will be in more than one scene; otherwise make them in the scene.
 
 ### 4. Register it
 
 - Add `<script src="js/diorama/scenes/<id>.js"></script>` to `index.html`, after the other scene scripts.
 - Put the scene id as the fourth element of the story's segment in `data/outline.js`.
 
-### 5. Review: the lint first, then look once or twice
-
-Images are the most expensive thing to check, so let the lint find problems first, and look at a sheet only once
-it is clean:
+### 5. Review
 
 ```bash
-node tools/review.js /tmp/review <id> --neighbours
+sh tools/scene.sh <id> /tmp/<id>
 ```
 
-It runs `tools/lint.js`, times every frame, and writes `<id>-sheet-N.png` (24 verses on a sheet, native size, every
-second or third verse when there are more; `--every N` to choose) and `<id>-neighbours.png` (six verses each of
-this scene and the two on either side of it, half size). For the lint alone, `node tools/lint.js <id>`.
+One command, one short answer: the lint and frame times, whether everything moves, the verses, and two pictures to look at:
+`<id>-sheet-0.png` (its verses) and `compare.png` (its verses on the left, Genesis on the right, at full size). Get the warnings clean before looking.
 
 | Warning | What it means | Usual fix |
 |---|---|---|
@@ -285,18 +273,11 @@ this scene and the two on either side of it, half size). For the lint alone, `no
 | cut off at the edge | a person or named figure touches the edge of the frame | move it in, or move the camera |
 | looks like (another scene) | more than 30% of its verses could pass for verses of that scene: the land in them has the same layout and colours | change the framing first, then light and colour (see "What makes it its own"). Nudging a hue to get under the limit leaves the same picture |
 
-Then `node tools/motion.js <id>`, because a sheet of stills hides a scene that has stopped. It lists verses where nothing moves
-and people who jump. Every place needs something that never stops (grass in the wind, smoke, water, birds, people turning to
+A sheet of stills hides a scene that has stopped, so the motion check lists verses where nothing moves and people who jump. Every place needs something that never stops (grass in the wind, smoke, water, birds, people turning to
 each other), and every verse an action that takes a few seconds to happen: someone arrives, comes down the steps, lifts a
 hand. Someone who comes back in another place gets a new key in the cast, or they start from where they last stood.
 
-Then the check that matters most:
-
-```bash
-node tools/compare.js /tmp/compare.png <id>        # your scene on the left, Genesis on the right, at full size
-```
-
-Look at it, and write down for each row which side is better and why, against the seven points above. "Ours, because it is
+**`compare.png` is the check that matters most.** Look at it, and write down for each row which side is better and why, against the seven points above. "Ours, because it is
 bigger or bolder" is the mistake these scenes keep making. Where Genesis wins, repaint and compare again, up to three
 rounds; if it still loses, tell the user which places and why instead of calling it done. It also names
 the verses where people are too large. Show this sheet to the user with the finished scene.
@@ -311,8 +292,7 @@ faithful? Is the top of the frame calm for the text? Do people stand on the grou
 be in front of? Is anything blotchy, muddy or blown out? Does any layer end in a hard edge, does the sun shine at
 night, is fire cut off flat at its base?
 
-In the neighbours sheet, could you tell which story each row belongs to, with the people covered up? If not, go
-back to "The picture": the framing is wrong, and more detail won't fix it.
+With the people covered up, could you tell this story from its neighbours? If not, go back to "The picture".
 
 Sheets hide bad drawing. For every place in the story, also look at one frame at full size, and at each big object in
 it. Otherwise open a full-size frame only where a sheet leaves real doubt (`node tools/preview.js /tmp/scene <id>`), and crop it
@@ -331,16 +311,11 @@ effect is visible (check the tracked value first, as `creation.js` does with its
 ### 7. Finish
 
 ```bash
-node tools/lint.js <id>       # clean, or every warning decided
-node tools/checklist.js       # updates SCENES.md with the new story and its verse descriptions
-node tools/thumbs.js <id>     # the still shown on the home page
-node test/check.js <id>       # every verse described, this scene's verses render, sprites are well formed
+node tools/thumbs.js <id>; node tools/checklist.js     # the still for the Scenes page, and SCENES.md
 ```
 
-**Check only this scene.** The lint, `check.js <id>`, `motion.js <id>` and `compare.js` cover it, and nothing else can have broken if
-only its own file, its line in the outline and its script tag changed. Don't run the whole `check.js` or the browser tests for a scene.
-If you changed how an existing shared painter draws, also run `check.js` on one or two scenes that use it (adding a new one needs nothing).
-The browser tests in `test/` are for changes to the page itself: run the one for the part you touched.
+**Check only this scene.** `tools/scene.sh` covers it: nothing else can have broken if only its own file, its line in the outline and its
+script tag changed. Don't run the whole `check.js` or the browser tests; those are for changes to the engine or the page.
 Then open the site at the story
 (`open "index.html#GEN.4"`) and scroll through it once as a reader would.
 
