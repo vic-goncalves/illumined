@@ -84,6 +84,30 @@
     return D.shapes(S);
   };
 
+  // Many people at once, each with a place of their own per verse: person(i) returns { x, y, pose, dir,
+  // scale, who, ...person options }, or null for someone not in the picture. They walk to a new place over
+  // dur seconds, dissolve in and out, and nearer ones are drawn over farther ones. Name them with
+  // figure: 'crowd' (the default) so the lint lets them run off the frame.
+  D.FOLK = ['amram', 'jochebed', 'shem', 'wife', 'lot', 'milcah', 'nahor', 'bilhah', 'jabal', 'daughter', 'japheth', 'zilpah', 'son', 'joanna', 'cainan', 'daughter2'];
+  D.drawCrowd = function (f, s, mem, key, count, person, o) {
+    o = o || {};
+    const t = s.now, seen = (mem[`${key}Crowd`] = mem[`${key}Crowd`] || {}), out = [];
+    for (let i = 0; i < count; i++) {
+      const want = person(i), shown = s.track(`${key}${i}Shown`, want ? 1 : 0, o.fade || 1.6);
+      if (want) seen[i] = want;
+      const last = seen[i];
+      if (!last || shown <= 0.01) continue;
+      const [x, y] = s.track(`${key}${i}At`, [last.x, last.y], o.dur || 3);
+      out.push({ i, last, shown, x, y, walking: Math.hypot(last.x - x, last.y - y) > 1.5 });
+    }
+    for (const { i, last, shown, x: ex, y: ey, walking } of out.sort((a, b) => a.y - b.y)) {
+      const x = Math.round(ex), y = Math.round(ey), P = f.at(1, { reveal: shown });
+      D.person(last.scale ? D.scaled(P, x, y, last.scale) : P, x, y, { who: D.FOLK[i % D.FOLK.length], figure: 'crowd', ...last,
+        pose: walking ? 'walk' : last.pose || 'stand', dir: walking && Math.abs(last.x - x) > 2 ? Math.sign(last.x - x) : last.dir || 1, hand: walking ? null : last.hand,
+        frame: t * 4 + i, blink: (t + i * 0.7) % 4.6 < 0.12, wind: Math.sin(t * 0.9 + i) * (o.wind ?? 0.4) });
+    }
+  };
+
   // ---- shared props and water
 
   // The ark (Genesis 6:14-16): a great round-bellied hull, four people high, its planks sweeping up at
