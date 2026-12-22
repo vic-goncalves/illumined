@@ -281,7 +281,7 @@ Bible.outline = {
     ['3:1', 'The Baptism of Jesus', 'John preaches in the wilderness, and baptizes Jesus in the Jordan.', 'baptism'],
     ['4:1', 'The Temptation and the First Disciples', 'Jesus is tempted in the wilderness, then calls fishermen by the sea of Galilee.', 'fishers'],
     ['5:1', 'The Sermon on the Mount', 'Jesus blesses the poor and the meek, and teaches love for enemies.', 'sermon'],
-    ['6:1', 'The Lord’s Prayer and the Wise Builder', 'Jesus teaches prayer and trust, and tells of two houses in a storm.'],
+    ['6:1', 'The Lord’s Prayer and the Wise Builder', 'Jesus teaches prayer and trust, and tells of two houses in a storm.', 'two-houses'],
     ['8:1', 'Miracles and Mission', 'Jesus heals, calms the storm, and sends out the twelve.'],
     ['13:1', 'The Parables', 'The sower, the mustard seed, and the pearl of great price.'],
     ['14:1', 'Bread and Water', 'Five thousand are fed, and Jesus walks on the sea.'],

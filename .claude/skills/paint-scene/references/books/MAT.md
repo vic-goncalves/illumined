@@ -32,4 +32,8 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
 - 5, `sermon`: a flowered hillside climbing to the right over the lake, from above, by morning, noon and gold; a room at night with an arched window on a
   lit city; one road 1000 pixels long under Jerusalem's ridge, at every hour. Its own: the blessed come up one by one and stay, and sayings acted out on the road.
 - New in 5, in its scene: `legionary` (red, steel helmet), `scribe1` and `2` (indigo, plum, white turbans), `paintFront` (a stone house front), `loaf`, `scroll` and
-  `cloak` for `held`. 6:1 is next, the same sermon: not this hillside or road again; use closed rooms, lilies and the storm on two houses.
+  `cloak` for `held`.
+- 6-7, `two-houses`: a synagogue corner beside a house cut open toward us, with a door that opens and shuts, at every hour; a valley of red lilies under a great fig tree,
+  its camera moving right to a wall with a broad gate and a narrow one; two houses over a dry stream bed, in sun and flood. Its own: lilies opening, the beam, a house falling in pieces.
+- New in 6-7, in its scene: `hypocrite` and `hypocrite2` (plum, indigo, white turbans), `masonry` (a stone front, whole or in pieces), a wolf in a fleece, pigs, a chest, a clay oven,
+  and `fish`, `purse`, `trumpet`, `lily`, `figs` and `lampInHand` for `held`.
