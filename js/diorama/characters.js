@@ -126,6 +126,9 @@
     elijah: { ...person(3, 4, [0xb08c64, 0x846448, 0x584434], { beard: true }), hair: [0x74645c, 0x4c403c] },
     elisha: person(2, 4, [0x7c9cb4, 0x587890, 0x3c5468], { beard: true }),
     ahab: person(3, 4, [0x8c4c94, 0x64346c, 0x442448], { beard: true }),
+    // Matthew 1-2, Luke 1-2
+    mary: person(0, 1, [0x6c9cdc, 0x4470b4, 0x2c4c84], { long: true }), // the mother of Jesus
+    nazjoseph: person(1, 0, [0xd89850, 0xac7038, 0x784a28], { beard: true }), // Joseph of Nazareth, the carpenter
     // Luke 24
     jesus: person(1, 0, [0xfaf6ec, 0xe4dccb, 0xb8aa94], { beard: true }),
     magdalene: person(0, 1, [0xc85a6a, 0xa4444e, 0x763038], { long: true }),
