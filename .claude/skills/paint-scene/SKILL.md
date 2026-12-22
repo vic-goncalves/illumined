@@ -55,7 +55,7 @@ these touch what the reader sees:
 - Never save on these: looking at every place at full size, comparing with Genesis, and repainting what loses.
 
 Paint one story, show it to the user beside Genesis, and wait for their word before painting another or putting it on the site.
-When asked for many, go through one book in order.
+When asked for many, go through one book in order, and take the books in the order given in step 1: New Testament first.
 
 There is no template scene, on purpose. Scenes that started from one all came out as it: a flat horizon at the
 same height, speckled ground, a row of tiny people, a black tent, two bands of blue hills. The book's page says what is
@@ -137,7 +137,15 @@ node tools/verses.js GEN 4 1        # the story that holds this verse, with its 
 
 If the user names a chapter that spans several segments, or a story the outline splits awkwardly, propose a
 change to the outline first (a segment should be one continuous place and time, roughly 10 to 40 verses) and
-confirm it before painting. "The next unpainted story" means the first unchecked item in `SCENES.md`.
+confirm it before painting.
+
+**The New Testament comes first.** "The next unpainted story" means the first unchecked item in `SCENES.md` from Matthew 1 on,
+through Revelation. Only when every New Testament story is checked, go back to the first unchecked item from Leviticus on.
+This prints it:
+
+```bash
+awk '/^## /{nt = nt || /^## Matthew/} /^## Leviticus/{lev=1} /^- \[ \]/{if (nt) {print; found=1; exit} if (lev && !ot) ot=$0} END{if (!found) print ot}' SCENES.md
+```
 
 Read every verse. Understand the historical setting (landscape, dwellings, clothing, animals, time of day)
 well enough to paint it truthfully.
