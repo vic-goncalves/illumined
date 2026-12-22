@@ -64,7 +64,7 @@ what is already taken. Don't read whole scenes to learn how; read the one functi
 | a room | `paintHall` in `gerar.js` |
 | a climbing camera | `CAMX`, `CAMY` in `moriah.js` |
 | someone climbing away into weather | `drawMoses` and `heap` in `sinai.js` |
-| a close-up at a table | `paintRoom` in `emmaus.js` |
+| a close-up at a table | `paintRoom` in `references/examples/emmaus.js` |
 | a story told three times over | `drawHill`, `drawDoor`, `drawValley` in `generations.js` |
 
 ## The art brief
@@ -101,13 +101,13 @@ can be told through gesture, light and aftermath.
 - fine single pixels, never blocks of 2 x 2, even beside people drawn at `scale` 3
 - four or five colours of one material from light to dark (weathered wood, honey stone: rich, not grey), chosen with a tone built from the form (where light falls), a little
   `vnoise` grain, and the seams of the material (planks, bricks, feathers), then a light `bayer` dither: see `paintHull` in
-  `crossing.js`, which is the pattern to copy
+  `references/examples/crossing.js`, which is the pattern to copy
 - a real outline, drawn through points and smooth, not a stack of `ellipse`, `rect` and `poly`
 
 How to get there:
 
 1. **Look for it first.** `js/diorama/objects.js` has a ship, whale, winged bull, throne, booth, jar, temple tower and city wall;
-   `materials.js` the ark; `land.js` tents, houses and towns; and scenes hold more (the boat in `crossing.js`, the tower in
+   `materials.js` the ark; `land.js` tents, houses and towns; and scenes hold more (the boat in `references/examples/crossing.js`, the tower in
    `babel.js`, the painted hall in `bondage.js`). Use one, or start from the nearest.
 2. **Know how the real one is built.** List its parts and what joins what: a hull is planks running up into stem and stern,
    people stand behind the rail, a jaw is hinged under the eye.
@@ -337,9 +337,11 @@ node tools/thumbs.js <id>     # the still shown on the home page
 node test/check.js <id>       # every verse described, this scene's verses render, sprites are well formed
 ```
 
-Check only this scene: the lint and `check.js <id>` cover it, and other scenes are untouched. Run the whole
-`node test/check.js` and the browser checks (see the README) only when you changed shared code (`engine.js`,
-`land.js`, `materials.js`, `characters.js`, `nature.js`, the page). Then open the site at the story
+**Check only this scene.** The lint, `check.js <id>`, `motion.js <id>` and `compare.js` cover it, and nothing else can have broken if
+only its own file, its line in the outline and its script tag changed. Don't run the whole `check.js` or the browser tests for a scene.
+If you changed how an existing shared painter draws, also run `check.js` on one or two scenes that use it (adding a new one needs nothing).
+The browser tests in `test/` are for changes to the page itself: run the one for the part you touched.
+Then open the site at the story
 (`open "index.html#GEN.4"`) and scroll through it once as a reader would.
 
 Tell the user which story you painted and what makes its scene its own (light, framing, signature), show

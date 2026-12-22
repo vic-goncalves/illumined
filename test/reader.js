@@ -6,7 +6,7 @@ const assert = require('assert');
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright-core');
 
 const outDir = process.argv[2];
-const url = 'file://' + path.join(__dirname, '..', 'index.html');
+const url = require('./site')();
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 (async () => {
