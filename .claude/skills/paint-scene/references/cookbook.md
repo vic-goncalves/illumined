@@ -64,7 +64,7 @@ D.paintLand(land, {
 });
 ```
 
-`D.ridge(seed, base, height, length, rough)`. `paintRange`: `cols` lit, mid, shade, deep; `light` -1 sun on the left, 1 right; `grain` 14 near to 28 far;
+`D.ridge(seed, base, height, length, rough)`; where it goes above row 0 the peaks are cut off flat, so stretch it to fit the layer (`fitted` in `peace-offering.js`). `paintRange`: `cols` lit, mid, shade, deep; `light` -1 sun on the left, 1 right; `grain` 14 near to 28 far;
 `snow` rows of snow; `strata` band height. It fills everything under its ridge. `marks`: `grass`, `stone`, `ripple`, `crack`, `clod`, with how many per 1000 pixels
 (2 sparse, 12 lush); the third line above is wild flowers. Colours that worked: spring as above; loess `[0xe8c4b0, 0xd8a894, 0xbc8878, 0x986860]`; desert
 `[0xf8e4b8, 0xecd0a0, 0xd8b88c, 0xc0a078, 0xa48868]`; grey stone `[0xd0ccc4, 0xb0aca8, 0x8c8a8c, 0x6c6c74]`.
@@ -110,7 +110,7 @@ D.drawCrowd(f, s, A.mem, 'people', 40, (i) => {                    // null: not 
 ```
 
 `D.creature(P, kind, x, y, { dir, pose: 'graze', frame: t * 3 })`: `sheep ox goat donkey deer calf` (all but calf graze), `lion` (`rest`), `rabbit lizard`; `D.camel(P, x, y, { dir, pose, frame })`.
-Bigger: `D.scaled(P, x, y, 2)` as the painter. A grazing flock: `x: x0 + Math.sin(t * 0.2 + i * 2) * 6`, facing the way it moves.
+Bigger: `D.scaled(P, x, y, 2)` as the painter; true to size beside people at scale 1 or 2, `paintBeast` in `peace-offering.js` (cow, sheep, goat, drawn with `D.piece`). A grazing flock: `x: x0 + Math.sin(t * 0.2 + i * 2) * 6`, facing the way it moves.
 
 ## Buildings and things
 
