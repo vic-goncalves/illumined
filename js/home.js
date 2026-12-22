@@ -234,19 +234,54 @@
     update();
     return { cards, about, sizes: h('div', { className: 'sizes' }, smaller, size, larger) };
   }
-  // ------------------------------------------------------------ every scene painted so far, book by book
+  // ------------------------------------------------------------ how much of the Bible is painted: every book, story by story
+  const SHOWN = { all: 'All books', started: 'In progress', done: 'Finished', none: 'Not started' };
+  let shownBooks = 'all';
+  const openBooks = new Set(); // which books are open, for as long as the page is
+  const tracked = () => B.books.map((book) => {
+    const stories = B.segments(book.code).map((seg) => ({ seg, verses: B.refs(seg).length })), painted = stories.filter(({ seg }) => seg.scene);
+    return { book, stories, painted, verses: sum(stories), done: sum(painted), state: painted.length === stories.length ? 'done' : painted.length ? 'started' : 'none' };
+  });
+  const sum = (stories) => stories.reduce((n, { verses }) => n + verses, 0);
+  const share = (part, all) => (part && part / all < 0.01 ? 'under 1%' : `${Math.floor((part / all) * 100)}%`);
+
   function renderScenes(body, app) {
-    const books = B.books.map((book) => ({ book, painted: B.segments(book.code).filter((seg) => seg.scene) })).filter(({ painted }) => painted.length);
-    body.append(h('p', { className: 'quiet', textContent: `${plural(books.reduce((n, { painted }) => n + painted.length, 0), 'scene')} from ${plural(books.length, 'book')} so far` }));
-    for (const { book, painted } of books) {
-      body.append(h('section', { className: 'home-section' }, h('div', { className: 'section-head' }, h('h2', { textContent: book.name }), h('small', { textContent: plural(painted.length, 'scene') })),
-        h('div', { className: 'tiles' }, ...painted.map((seg) => {
-          const [chapter, verse] = B.parse(B.refs(seg)[0]), flagged = Flags.has(seg.scene);
-          return h('button', { className: 'tile', onclick: () => app.go(book.code, chapter, verse) }, h('img', { src: B.still(seg), alt: '', width: 480, height: 270, loading: 'lazy' }),
-            h('strong', { textContent: seg.title }), h('small', { textContent: `${B.label(seg)}${flagged ? ' · Flagged for redesign' : ''}` }));
-        }))));
+    const books = tracked(), total = (key) => books.reduce((n, b) => n + b[key], 0), stories = books.flatMap((b) => b.stories), painted = books.flatMap((b) => b.painted);
+    const verses = total('verses'), done = total('done'), flagged = painted.filter(({ seg }) => Flags.has(seg.scene)).length;
+    body.append(row(`${share(done, verses)} of the Bible painted`, `${done.toLocaleString()} of ${verses.toLocaleString()} verses · ${painted.length} of ${stories.length} stories · ${plural(books.filter((b) => b.state === 'done').length, 'book')} finished${flagged ? ` · ${flagged} flagged` : ''}`, done / verses, null));
+    const choose = pills(Object.entries(SHOWN).map(([value, label]) => [value, `${label} ${value === 'all' ? books.length : books.filter((b) => b.state === value).length}`]), (value) => { shownBooks = value; app.redraw(); }, 'Which books');
+    choose.pick(shownBooks);
+    body.append(choose);
+    for (const [name, part] of [['Old Testament', books.slice(0, 39)], ['New Testament', books.slice(39)]]) {
+      const listed = part.filter((b) => shownBooks === 'all' || b.state === shownBooks);
+      if (listed.length) body.append(h('section', { className: 'home-section' }, h('div', { className: 'section-head' }, h('h2', { textContent: name }), h('small', { textContent: share(sum(part.flatMap((b) => b.painted)), sum(part.flatMap((b) => b.stories))) })), ...listed.map((b) => trackedBook(b, app))));
     }
     return 'Scenes';
+  }
+
+  // A book: its name, a strip with a block for each story (as wide as the story is long), and how far along it is. It opens to the stories.
+  function trackedBook({ book, stories, painted, verses, done, state }, app) {
+    const look = ({ seg }) => (!seg.scene ? '' : Flags.has(seg.scene) ? 'flagged' : 'painted');
+    const strip = h('span', { className: 'strip', ariaHidden: 'true' }, ...stories.map((story) => {
+      const block = h('i', { className: look(story), title: `${B.label(story.seg)}: ${story.seg.title}` });
+      block.style.flexGrow = story.verses;
+      return block;
+    }));
+    const count = state === 'done' ? '✓ Finished' : state === 'none' ? 'Not started' : `${painted.length} of ${stories.length} · ${share(done, verses)}`;
+    const el = h('details', { className: `track ${state}`, open: openBooks.has(book.code) }, h('summary', {}, h('strong', { textContent: book.name }), strip, h('small', { textContent: count })));
+    const fill = () => {
+      if (el.open) openBooks.add(book.code); else openBooks.delete(book.code);
+      if (el.open && el.children.length === 1) el.append(h('div', { className: 'tiles' }, ...stories.map((story) => trackedStory(book, story, app))));
+    };
+    el.addEventListener('toggle', fill);
+    fill();
+    return el;
+  }
+  function trackedStory(book, { seg, verses }, app) {
+    const [chapter, verse] = B.parse(B.refs(seg)[0]), flagged = seg.scene && Flags.has(seg.scene);
+    return h('button', { className: `tile ${seg.scene ? '' : 'unpainted'}`, onclick: () => app.go(book.code, chapter, verse) },
+      seg.scene ? h('img', { src: B.still(seg), alt: '', width: 480, height: 270, loading: 'lazy' }) : h('span', { className: 'no-art', textContent: 'Not painted yet' }),
+      h('strong', { textContent: seg.title }), h('small', { textContent: `${B.label(seg)} · ${plural(verses, 'verse')}${flagged ? ' · Flagged for redesign' : ''}` }));
   }
 
   function renderSettings(body, app) {
