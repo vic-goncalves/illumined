@@ -290,7 +290,8 @@ Bible.outline = {
   ],
   LUK: [
     ['1:1', 'Two Births Foretold', 'The angel Gabriel visits Zacharias and Mary.'],
-    ['2:1', 'The Nativity', 'Jesus is born in a stable, and angels appear to shepherds.'],
+    ['2:1', 'The Nativity', 'Jesus is born in a stable, and angels appear to shepherds.', 'nativity'],
+    ['2:21', 'The Child in the Temple', 'Simeon and Anna see the child; at twelve he sits among the teachers.'],
     ['3:1', 'The Ministry Begins', 'Baptism, temptation, and rejection in Nazareth.'],
     ['6:17', 'Teaching and Healing', 'The sermon on the plain, a widow’s son raised, a sinful woman forgiven.'],
     ['10:25', 'The Good Samaritan', 'Who is my neighbour? Martha and Mary; teaching on prayer.'],
