@@ -112,7 +112,8 @@ Bible.outline = {
     ['31:1', 'Moses’ Song and Death', 'Moses commissions Joshua, sings his last song, sees the land, and dies.'],
   ],
   JOS: [
-    ['1:1', 'Be Strong and Courageous', 'Joshua takes command, and Rahab hides the spies in Jericho.'],
+    ['1:1', 'Be Strong and Courageous', 'Joshua takes command, and the people promise to follow him.'],
+    ['2:1', 'Rahab and the Spies', 'Rahab hides two spies in Jericho and lets them down the wall by a cord.', 'rahab'],
     ['3:1', 'Crossing the Jordan', 'The river stops so Israel can cross into the land.', 'jordan'],
     ['5:1', 'Passover at Gilgal', 'Israel renews the covenant, keeps the Passover, and the manna stops.'],
     ['5:13', 'The Walls of Jericho', 'Israel marches around Jericho, and its walls fall.', 'jericho'],
@@ -124,7 +125,9 @@ Bible.outline = {
   JDG: [
     ['1:1', 'A Cycle of Forgetting', 'Israel turns from God again and again, and God raises up judges.'],
     ['4:1', 'Deborah and Barak', 'A prophetess leads Israel to victory, and Jael defeats Sisera.'],
-    ['6:1', 'Gideon', 'God calls a fearful farmer, who defeats Midian with three hundred men.'],
+    ['6:1', 'Gideon', 'God calls a fearful farmer, and answers him with a fleece.'],
+    ['7:1', 'The Three Hundred', 'Gideon defeats Midian with three hundred men, trumpets and lamps.', 'gideon'],
+    ['8:1', 'Gideon and the Kings of Midian', 'Gideon pursues two kings, and will not be made one.'],
     ['9:1', 'Abimelech', 'Gideon’s son seizes power, and destruction follows.'],
     ['13:1', 'Samson', 'A child promised by an angel grows into a man of great strength, who fights the Philistines alone.'],
     ['16:1', 'Samson and Delilah', 'Delilah betrays him, and he dies bringing down the temple of Dagon.', 'samson'],
