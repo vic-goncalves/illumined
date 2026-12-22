@@ -196,7 +196,7 @@ Bible.outline = {
   ],
   EST: [
     ['1:1', 'Esther Becomes Queen', 'A Jewish orphan becomes queen of Persia.'],
-    ['3:1', 'Haman’s Plot', 'Haman plots to destroy the Jews.'],
+    ['3:1', 'Haman’s Plot', 'Haman plots to destroy the Jews, and Mordecai sends word to the queen.', 'mordecai'],
     ['5:1', 'For Such a Time as This', 'Esther risks her life before the king, and her people are saved.'],
   ],
   JOB: [
