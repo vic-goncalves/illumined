@@ -84,6 +84,15 @@
     return D.shapes(S);
   };
 
+  // The ark of the covenant on its poles, a priest before and behind, at (x, y), k times life size. still: the
+  // bearers stand where they are.
+  D.drawArk = function (f, t, x, y, dir, k, still) {
+    const P = f.at(1), A = D.scaled(P, x, y, k).as('ark'), bob = still ? 0 : Math.floor(t * 4) % 2;
+    for (const dx of [-11, 10]) D.person(D.scaled(P, x + dx * k, y, k), x + dx * k, y, { who: 'eleazar', figure: 'crowd', cloth: [0xfcf8ec, 0xe4dcc8, 0xb4aa98], turban: [0xfcf8ec, 0xc8bca8], dir, pose: still ? 'stand' : 'walk', frame: t * 5 + dx, hand: [2, -18] });
+    A.rect(x - 15, y - 18 - bob, 31, 1, 0xd8a040); A.rect(x - 7, y - 25 - bob, 14, 8, 0xe8b040); A.rect(x - 7, y - 25 - bob, 14, 1, 0xfff0a8); A.rect(x - 7, y - 19 - bob, 14, 1, 0xa87028); A.rect(x - 6, y - 29 - bob, 2, 4, 0xffe48c); A.rect(x + 4, y - 29 - bob, 2, 4, 0xffe48c); A.rect(x - 4, y - 28 - bob, 3, 1, 0xffe48c); A.rect(x + 1, y - 28 - bob, 3, 1, 0xffe48c);
+    f.light(x, y - 24 * k, 46 * k, 0.45, 1);
+  };
+
   // Many people at once, each with a place of their own per verse: person(i) returns { x, y, pose, dir,
   // scale, who, ...person options }, or null for someone not in the picture. They walk to a new place over
   // dur seconds, dissolve in and out, and nearer ones are drawn over farther ones. Name them with

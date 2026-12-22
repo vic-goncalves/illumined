@@ -67,13 +67,6 @@
     D.person(P, x, y, { who: D.FOLK[(i * 5) % 16], figure: 'crowd', cloth: priest ? [0xfcf8ec, 0xe4dcc8, 0xb4aa98] : undefined, turban: priest ? [0xfcf8ec, 0xc8bca8] : undefined, dir, pose: o.still ? 'stand' : 'walk', frame: t * 5 + i, blink: true, hold: kind === 'armed' ? 'staff' : null, hand: cheer ? [Math.floor(t * 3 + i) % 2 ? 5 : 7, -21] : priest && o.blow ? [6, -17] : null });
     if (priest) { const u = o.blow ? 0 : 7; P.line(x + dir * 4, y - 16 + u, x + dir * 9, y - 18 + u, 0xe8d8b0, 2); P.line(x + dir * 9, y - 18 + u, x + dir * 12, y - 22 + u, 0xc8a878, 2); }
   }
-  function drawArk(f, t, x, y, dir, k) {
-    const P = f.at(1), A = D.scaled(P, x, y, k).as('ark'), bob = Math.floor(t * 4) % 2;
-    for (const dx of [-11, 10]) D.person(D.scaled(P, x + dx * k, y, k), x + dx * k, y, { who: 'eleazar', figure: 'crowd', cloth: [0xfcf8ec, 0xe4dcc8, 0xb4aa98], turban: [0xfcf8ec, 0xc8bca8], dir, pose: 'walk', frame: t * 5 + dx, hand: [2, -18] });
-    A.rect(x - 15, y - 18 - bob, 31, 1, 0xd8a040); A.rect(x - 7, y - 25 - bob, 14, 8, 0xe8b040); A.rect(x - 7, y - 25 - bob, 14, 1, 0xfff0a8); A.rect(x - 7, y - 19 - bob, 14, 1, 0xa87028); A.rect(x - 6, y - 29 - bob, 2, 4, 0xffe48c); A.rect(x + 4, y - 29 - bob, 2, 4, 0xffe48c); A.rect(x - 4, y - 28 - bob, 3, 1, 0xffe48c); A.rect(x + 1, y - 28 - bob, 3, 1, 0xffe48c);
-    f.light(x, y - 24 * k, 46 * k, 0.45, 1);
-  }
-
   function city(f, s, A, t, v, n) {
     const down = n > 20 || (n === 20 && v > 1.6), shake = n === 20 && v > 1.2 && v < 3.4 ? Math.round(Math.sin(t * 40) * 1.4) : 0;
     f.camera(shake, 0);
@@ -88,7 +81,7 @@
     A.turn = (A.turn || 0) + (slow ? 0 : clamp(t - (A.last ?? t), 0, 0.1)) * (n === 15 ? 0.3 : n === 14 ? 0.2 : 0.07); A.last = t;
     const line = LINE.map((kind, i) => { const a = 0.9 + A.turn - i * 0.085 - (i > 27 ? 0.1 : 0) - (i > 26 ? 0.1 : 0); return { kind, i, a, x: Math.round(CX + Math.cos(a) * 204), y: Math.round(176 + Math.sin(a) * 78) }; }).sort((a, b) => a.y - b.y);
     const opt = { still: slow, blow: n !== 10 && n !== 17 && n !== 18 && n !== 19, shout: n === 20 || (n === 16 && v > 2.5) };
-    const draw = (q) => { if (out < 0.02) return; const dir = Math.sin(q.a) > 0 ? -1 : 1; if (q.kind === 'ark') { if (out > 0.5) drawArk(f, slow ? 0 : t, q.x, q.y, dir, 1); } else marcher(f.at(1, { reveal: out }), t, q.kind, q.x, q.y, q.i, dir, opt); };
+    const draw = (q) => { if (out < 0.02) return; const dir = Math.sin(q.a) > 0 ? -1 : 1; if (q.kind === 'ark') { if (out > 0.5) D.drawArk(f, slow ? 0 : t, q.x, q.y, dir, 1); } else marcher(f.at(1, { reveal: out }), t, q.kind, q.x, q.y, q.i, dir, opt); };
     for (const q of line) if (q.y < 176) draw(q);
     const fall = s.track('fall', down ? 1 : 0, 2.2), burnt = s.track('burnt', n > 24 || (n === 24 && v > 3) ? 1 : 0, 3);
     if (fall < 0.99) f.layer(C.farWall, 1, { y: 60 + Math.round(fall * fall * 30), reveal: clamp(1.7 - fall * 1.7, 0, 1) });
