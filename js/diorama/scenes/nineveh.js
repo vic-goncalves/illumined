@@ -29,8 +29,30 @@
     D.paintLand(L, { top: 0, line: 158, seed: 5403, cols: [0xccc490, 0xb4b080, 0x9c9c70, 0x848860, 0x6c7254], marks: [['grass', 26, [0xdcd8a0, 0xa8ac74, 0x6c7850]]] });
     for (let y = 158; y < 270; y++) { const p = (y - 158) / 112, c = 460 - p * 250 + Math.sin(p * 5) * 26, w = 2 + p * 24; for (let d = -w; d <= w; d++) L.put(40 + c + d, y, mixc(0xecdcb4, 0xc8b08c, h2(Math.round(d / 2), y) * 0.6)); } L.rect(488, 145, 46, 10, 0xb09c8c); L.rect(504, 134, 13, 14, 0xbca894); return L;
   }
+  // What people do while they stand about: every few seconds each turns a head, or lifts a hand to say something.
+  const idle = (t, i) => {
+    const r = h2(Math.floor(t / 2.2 + h2(i, 61) * 5), i + 62);
+    return { look: r < 0.2 ? 'down' : r > 0.86 ? 'up' : 'ahead', hand: r > 0.55 && r < 0.8 ? [6, -14 - Math.round(Math.sin(t * 3 + i) * 1.5)] : null, turn: r > 0.3 && r < 0.42 ? -1 : 1 };
+  };
+  const ease = (u) => { const q = clamp(u, 0, 1); return q * q * (3 - 2 * q); };
+
   function steppe(f, s, A, t, v, n) {
-    f.camera(0); D.shine(f, 420, 104, { r: 13, halo: 170 }); f.layer(A.steppe, 1, { x: -40 }); D.drawCast(f, s, A.mem, { jonah: { x: n === 1 ? 170 : 226, y: 246, scale: 4, dir: 1, pose: n === 1 ? 'sit' : 'stand', look: n === 1 ? 'up' : 'ahead', hold: n === 2 ? 'staff' : null, hand: n === 1 ? [5, -12] : null } }, { jonah: 170 }, { walk: () => ({ pace: 40, max: 2 }), wind: 0.4 }); f.light(200, 170, 130, n === 1 ? 0.6 : 0.35, 1);
+    f.camera(0); D.shine(f, 420, 104, { r: 13, halo: 170 }); f.layer(A.steppe, 1, { x: -40 });
+    const P = f.at(1), gone = n === 2 && v > 0.9;
+    D.flock(P, t, 6, 58, 0x7c7468);
+    // the wind goes over the grass in waves, light on the bent blades
+    const blade = (i) => {
+      const y = 176 + h2(i, 21) * 92, x = h2(i, 22) * 480, p = (y - 158) / 112, road = 460 - p * 250 + Math.sin(p * 5) * 26, tall = 3 + p * 8;
+      if (Math.abs(x - road) < 6 + p * 26) return;
+      const gust = Math.sin(t * 1.5 - x / 46 + y / 60), bend = gust * (1 + p * 3);
+      for (let j = 0; j < tall; j++) P.put(Math.round(x + bend * (j / tall) ** 2), Math.round(y - j), gust > 0.35 ? 0xdcd8a0 : j > tall * 0.6 ? 0xa8ac74 : 0x7c8458);
+    };
+    for (let i = 0; i < 330; i++) if (h2(i, 21) < 0.75) blade(i);
+    D.drawCast(f, s, A.mem, {
+      jonah: { x: gone ? 334 : 170, scale: 4, dir: 1, pose: n === 1 ? 'sit' : 'stand', look: n === 1 && v > 1.4 ? 'up' : 'ahead', hold: n === 2 ? 'staff' : null, hand: n === 1 ? [5, v > 2.2 ? -15 : -7] : null },
+    }, { jonah: 170 }, { walk: () => ({ pace: 30, max: 5.5 }), feet: (x) => 246 - Math.max(0, x - 200) * 0.2, wind: 0.6 });
+    f.light(200, 170, 130, n === 1 ? 0.35 + 0.4 * ease((v - 0.6) / 2) + Math.sin(t * 1.3) * 0.05 : 0.35, 1);
+    for (let i = 0; i < 330; i++) if (h2(i, 21) >= 0.75) blade(i); // the nearest blades, in front of him
   }
 
   // ================================================================ the gate with the winged bulls (3:3-5)
@@ -52,9 +74,32 @@
     return L;
   }
   function gate(f, s, A, t, v, n) {
-    f.camera(0); D.shine(f, 240, 74, { r: 10, halo: 60 }); f.layer(A.inside, 1, { x: 150, y: 36 }); f.layer(A.gate, 1, { x: -20 }); const sack = n === 5 ? clamp((v - 0.6) / 2, 0, 1) : 0;
-    D.drawCrowd(f, s, A.mem, 'ninevites', 30, (i) => { const r = i % 3, q = Math.floor(i / 3), x = [178, 26, 14][r] + q * [14, 48, 50][r] + (r ? 0 : 0); if (r && Math.abs(x - 240) < (n === 3 ? 60 : 48)) return null; if (n === 3 && r === 0 && q % 2) return null; const on = sack > h2(i, 41) * 0.9; return x > 470 ? null : { who: D.FOLK[(i * 7) % 16], cloth: on ? SACK : undefined, x, y: [214, 240, 258][r], scale: [1, 2, 3][r], dir: x < 240 ? 1 : -1, pose: n === 5 && on && i % 2 ? 'kneel' : n === 3 && r === 0 ? 'walk' : 'stand', look: n === 5 && on ? 'down' : 'ahead', hand: n === 4 && i % 4 === 1 ? [5, -18] : n === 5 && on ? [4, -14] : null }; }, { dur: 1.6 });
-    D.drawCast(f, s, A.mem, { jonah: { x: 240, y: n === 3 ? 252 : 246, scale: 3, dir: n === 4 && v > 2.6 ? -1 : 1, look: n === 3 ? 'up' : 'ahead', hold: n === 3 ? 'staff' : null, hand: n === 4 ? [8, -21] : null } }, { jonah: 120 }, { walk: () => ({ pace: 60, max: 2 }), wind: 0.4 }); f.light(240, 214, 100, 0.55, 1);
+    f.camera(0); D.shine(f, 240, 74, { r: 10, halo: 60 }); f.layer(A.inside, 1, { x: 150, y: 36 });
+    const street = f.at(1);
+    D.flock(street, t * 0.7, 5, 66, 0x5c5450);
+    // people crossing the street inside; they stop when he cries out
+    const busy = s.track('busy', n === 3 ? 1 : 0, 1.2);
+    if (busy > 0.02) for (let i = 0; i < 7; i++) {
+      const dir = i % 2 ? 1 : -1, x = Math.round(150 + ((h2(i, 71) * 180 + t * (9 + h2(i, 72) * 6) * dir) % 180 + 180) % 180);
+      D.person(f.at(1, { reveal: busy }), x, 206 + (i % 3) * 4, { who: D.FOLK[(i * 5) % 16], figure: 'crowd', pose: 'walk', dir, frame: t * 4 + i, hold: i % 3 ? null : 'jar' });
+    }
+    f.layer(A.gate, 1, { x: -20 });
+    D.drawCrowd(f, s, A.mem, 'ninevites', 30, (i) => {
+      const r = i % 3, q = Math.floor(i / 3), x = [178, 26, 14][r] + q * [14, 48, 50][r], y = [214, 240, 258][r];
+      if (x > 470 || (r && Math.abs(x - 240) < (n === 3 ? 60 : 48)) || (n === 3 && r === 0)) return null;
+      const far = Math.hypot(x - 240, (y - 246) * 2), side = x < 240 ? 1 : -1, me = idle(t, i);
+      const heard = n === 4 && v > 0.8 + far / 130, on = n === 5 && v > 0.5 + far / 75 + h2(i, 41) * 0.5; // it spreads outward from him
+      const look = on ? 'down' : me.look, person = { who: D.FOLK[(i * 7) % 16], cloth: on ? SACK : undefined, x, y, scale: r + 1, dir: side, pose: 'stand', look, hand: null };
+      if (on) return { ...person, pose: i % 2 ? 'kneel' : 'stand', hand: [4, -13 - Math.round(Math.abs(Math.sin(t * 1.6 + i)) * 4)] };
+      if (heard) return { ...person, look: 'ahead', hand: i % 3 === 1 ? [4, -18 + Math.round(Math.sin(t * 2.4 + i))] : i % 3 === 2 ? [7, -13] : null };
+      return { ...person, dir: side * me.turn, hand: me.hand };
+    }, { dur: 1.6 });
+    // he comes in along the street from the left; then he cries out, turning from one side to the other
+    const cry = Math.floor(v / 1.7) % 2;
+    D.drawCast(f, s, A.mem, {
+      gjonah: { person: 'jonah', x: n === 3 && v < 0.4 ? 34 : 240, y: n === 3 ? 252 : 246, scale: 3, dir: n === 4 && cry ? -1 : 1, look: n === 3 && v > 3.4 ? 'up' : 'ahead', hold: n === 3 ? 'staff' : null, hand: n === 4 ? [8, -20 + Math.round(Math.sin(v * 4) * 2)] : n === 5 && v > 2 ? [4, -13] : null },
+    }, { gjonah: 34 }, { walk: () => ({ pace: 56, max: 3.6 }), wind: 0.4 });
+    f.light(240, 214, 100, 0.55 + Math.sin(t * 1.1) * 0.05, 1);
   }
 
   // ================================================================ the king off his throne (3:6-9)
@@ -68,11 +113,45 @@
     const throne = [false, true].map((robe) => D.paintThrone(k, robe)); return { wall: L, throne };
   }
   function hall(f, s, A, t, v, n) {
-    f.camera(0); f.layer(A.hall.wall, 1, { x: -20 }); const P = f.at(1), down = n > 6 || v > 2.6; f.layer(A.hall.throne[0], 1, { x: 238, y: 84 }); const robe = s.track('robe', down ? 1 : 0, 0.8); if (robe > 0.02) f.layer(A.hall.throne[1], 1, { x: 238, y: 84, reveal: robe }); /* the robe is left on the throne */ for (const x of [44, 450]) { P.rect(x - 2, 176, 5, 44, 0xa07838); P.ellipse(x, 174, 12, 5, 0xd8a848); D.fire(P.as('lamp'), t, x, 172, 7, 13, 1); f.light(x, 164, 170, 0.9, 1); } f.light(300, 190, 150, 0.6, 1);
-    P.ellipse(214, 250, 66, 9, (x, y) => (vnoise(x / 4, y / 2, 5422) > 0.5 ? 0xb8b0ac : 0x84807f)); const c = {}; if (!down) c.kingup = { person: 'saul', cloth: [0x7c4c9c, 0x54306c, 0x38204c], turban: CROWN, x: 316, y: v < 1.2 ? 202 : 244, scale: 4, dir: -1, look: 'ahead', hand: v < 1.2 ? null : [5, -15], fade: 0.8 }; else c.king = { person: 'saul', cloth: SACK, x: 214, y: 250, scale: 4, dir: n === 7 ? 1 : -1, pose: n === 8 ? 'kneel' : 'sit', look: n === 9 ? 'up' : n === 6 ? 'down' : 'ahead', hand: { 7: [9, -14], 8: [6, -18], 9: [5, -15] }[n] || [5, -5], fade: 0.8 };
-    for (let i = 0; i < 3; i++) c[`noble${i}`] = { person: ['jared', 'cainan', 'nahor'][i], cloth: n >= 8 ? SACK : undefined, x: [92, 130, 402][i], y: [244, 236, 246][i], scale: 3, dir: i === 2 ? -1 : n === 7 && i === 0 && v > 1.6 ? -1 : 1, pose: n >= 8 ? 'kneel' : 'stand', look: n >= 8 ? 'down' : 'ahead', hand: n === 7 ? [8, -16] : null, fade: 0.9 }; for (const q of Object.values(c)) if (!q.cloth) delete q.cloth;
-    D.drawCast(f, s, A.mem, c, { kingup: 340, king: 214, noble0: 92, noble1: 130, noble2: 402 }, { walk: () => ({ pace: 50, max: 1.4 }), wind: 0 });
-    const beasts = s.track('beasts', n === 8 ? 1 : 0, 1.4); if (beasts > 0.02) { const Q = f.at(1, { reveal: beasts }); for (const [kind, x, y, k, d] of [['ox', 330, 256, 4, -1], ['sheep', 290, 262, 3, -1], ['goat', 370, 264, 3, -1]]) { D.creature(D.scaled(Q, x, y, k), kind, x, y, { dir: d }); const w = kind === 'ox' ? 30 : 15; for (let yy = y - k * (kind === 'ox' ? 12 : 9); yy < y - k * 4; yy++) for (let xx = x - w * 0.6; xx < x + w * 0.7; xx++) Q.put(Math.round(xx), Math.round(yy), (Math.round(xx) + Math.round(yy)) % 4 < 1 ? 0x5c5048 : 0x9c8c74); } } if (n === 9) f.light(214, 160, 100, 0.6, 1);
+    f.camera(0); f.layer(A.hall.wall, 1, { x: -20 });
+    const P = f.at(1), risen = n > 6 || v > 1.3, sits = n > 6 || v > 4.2;
+    f.layer(A.hall.throne[0], 1, { x: 238, y: 84 });
+    const robe = s.track('robe', risen ? 1 : 0, 0.5); // he leaves it on the throne
+    if (robe > 0.02) f.layer(A.hall.throne[1], 1, { x: 238, y: 84, reveal: robe });
+    for (const x of [44, 450]) {
+      P.rect(x - 2, 176, 5, 44, 0xa07838); P.ellipse(x, 174, 12, 5, 0xd8a848);
+      D.fire(P.as('lamp'), t, x, 172, 7, 13, 1);
+      f.light(x, 164, 170, 0.88 + Math.sin(t * 7 + x) * 0.05 + Math.sin(t * 11.3 + x) * 0.04, 1);
+    }
+    f.light(300, 190, 150, 0.6, 1);
+    P.ellipse(214, 250, 66, 9, (x, y) => (vnoise(x / 4, y / 2, 5422) > 0.5 ? 0xb8b0ac : 0x84807f));
+
+    // the king rises, lays off his robe, comes down the steps in sackcloth and sits in the ashes
+    const c = {}, plead = Math.round(Math.sin(t * 1.4) * 1.5);
+    if (!risen) c.crowned = { person: 'saul', cloth: [0x7c4c9c, 0x54306c, 0x38204c], turban: CROWN, x: 316, scale: 4, dir: -1, look: 'ahead', fade: 0.5 };
+    else {
+      c.king = { person: 'saul', cloth: SACK, x: 214, scale: 4, dir: n === 7 ? 1 : -1, pose: !sits ? 'stand' : n === 8 ? 'kneel' : 'sit', fade: 0.5,
+        look: n === 9 && v > 0.8 ? 'up' : n === 6 ? 'down' : 'ahead', hand: { 7: [9, -14 + plead], 8: [6, -18 + plead], 9: [5, v > 1.4 ? -17 + plead : -7] }[n] || [5, -5] };
+    }
+    // his nobles go out with the order, and come back in sackcloth
+    for (let i = 0; i < 3; i++) {
+      const out = n === 7 && i < 2 && v > 1 + i * 0.3, me = idle(t, i + 40), noble = { person: ['jared', 'cainan', 'nahor'][i], x: out ? -50 : [92, 130, 402][i], y: [244, 236, 246][i], scale: 3, dir: i === 2 || out ? -1 : 1, fade: 0.9 };
+      if (n >= 8) Object.assign(noble, { cloth: SACK, pose: v > 2.2 || n === 9 ? 'kneel' : 'stand', look: 'down', hand: [4, -12 + Math.round(Math.sin(t * 1.5 + i))] });
+      else Object.assign(noble, { look: me.look, hand: n === 7 && !out ? [8, -15 + plead] : me.hand });
+      c[`noble${i}`] = noble;
+    }
+    D.drawCast(f, s, A.mem, c, { crowned: 316, king: 316, noble0: 92, noble1: 130, noble2: 402 },
+      { walk: (key) => (key === 'king' ? { pace: 40, max: 2.7 } : { pace: 70, max: 2.2 }), feet: (x) => 250 - 44 * clamp((x - 238) / 46, 0, 1), wind: 0 });
+
+    // the beasts are led in, in sackcloth too
+    const near = s.track('beasts', n === 8 ? 1 : 0, 2.6);
+    if (near > 0.01) for (const [kind, x0, y, k] of [['sheep', 290, 262, 3], ['ox', 334, 256, 4], ['goat', 380, 264, 3]]) {
+      const x = Math.round(x0 + (1 - near) * 240), walking = near < 0.98 || n !== 8, Q = f.at(1);
+      D.creature(D.scaled(Q, x, y, k), kind, x, y, { dir: -1, pose: walking ? 'walk' : 'stand', frame: t * 4 });
+      const w = kind === 'ox' ? 30 : 15, step = walking ? Math.round(Math.abs(Math.sin(t * 6))) : 0;
+      for (let yy = y - k * (kind === 'ox' ? 12 : 9); yy < y - k * 4; yy++) for (let xx = Math.round(x - w * 0.6); xx < x + w * 0.7; xx++) Q.put(xx, yy - step, (xx + yy) % 4 < 1 ? 0x5c5048 : 0x9c8c74);
+    }
+    if (n === 9) f.light(214, 160, 100, 0.6 * ease((v - 0.6) / 2), 1);
   }
 
   // ================================================================ the hill east of the city (3:10-4:11)
@@ -94,12 +173,27 @@
     for (const l of LEAF) { const g = clamp((grow - l.u * 0.75) * 4, 0, 1); if (g < 0.05) continue; const r = l.r * g * (1 - dead * 0.45), dy = dead * (10 + l.u * 22) + Math.sin(t * 1.1 + l.u * 20) * (1.5 - dead), cx = l.x, cy = l.y + dy, pal = dead > 0.5 ? [0xb89860, 0x94744c, 0x6c543c] : [0x9ccc6c, 0x68a050, 0x447844]; P.ellipse(cx, cy, r, r * (0.72 - dead * 0.3), (x, y) => { const a = Math.atan2(y - cy, x - cx), q = Math.hypot(x - cx, (y - cy) / 0.72) / r; if (q > 0.86 + Math.cos(a * 5) * 0.14) return null; return Math.abs(Math.sin(a * 2.5)) < 0.12 || q < 0.1 ? pal[0] : y < cy - r * 0.15 ? pal[0] : y < cy + r * 0.25 ? pal[1] : pal[2]; }); }
     if (grow > 0.9 && dead < 0.5) for (const [x, y] of [[70, 142], [150, 138]]) { P.ellipse(x, y, 7, 10, (px) => (px < x ? 0xf0d068 : 0xc89c40)); P.rect(x - 1, y - 14, 3, 5, 0x5c8848); }
   }
+  function living(P, t, n) { // the country goes on below him: smoke from the ovens, light on the river, birds, grass on the hill
+    const hot = n >= 18 && n <= 20;
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 26; j++) {
+      const u = (t * 0.09 + j / 26 + i * 0.3) % 1, x = [262, 306, 398, 446][i] + Math.sin(u * 5 + i + t * 0.3) * 5 * u + u * (hot ? -34 : 12), y = 118 - u * 38;
+      for (let d = 0; d < 1 + u * 4; d++) if (bayer(Math.round(x) + d, Math.round(y)) > u) P.put(Math.round(x + d), Math.round(y), 0xcfc0b0);
+    }
+    for (let i = 0; i < 26; i++) { const x = h2(i, 35) * 184, wave = Math.sin(t * 1.8 + i * 2.3); if (wave > 0.3) P.rect(Math.round(x), Math.round(176 - (x * 0.5 + 40) * 0.09 * 2 + Math.sin((x + 40) / 60) * 7 + 3 + h2(i, 36) * 3), wave > 0.7 ? 5 : 3, 1, 0xd8ecec); }
+    if (!hot) D.flock(P, t * 0.8, 5, 72, 0x5c5058);
+    for (let i = 0; i < 60; i++) {
+      const x = h2(i, 37) * 330, y = 226 + h2(i, 38) * 40 + Math.max(0, x - 220) * 0.22, sway = Math.sin(t * (hot ? 4 : 1.6) - x / 34) * (hot ? 4 : 2) - (hot ? 3 : 0);
+      for (let j = 0; j < 7; j++) P.put(Math.round(x + sway * (j / 7) ** 2), Math.round(y - j), j > 4 ? 0xd8c890 : 0x94885c);
+    }
+  }
   function hill(f, s, A, t, v, n) {
-    f.camera(0); if (n >= 18 && n <= 20) D.shine(f, 130, 40, { r: 20, halo: 260 }); else if (n === 17) D.overcast(f); else D.shine(f, 420, n === 21 || (n >= 13 && n <= 15) ? 92 : 62, { r: 13, halo: 140 }); if ((n >= 13 && n <= 15) || n === 17 || n === 21) D.drawStars(f, t, A.stars, 0.3); f.layer(A.hill.L, 0.5, { x: -40 }); f.layer(A.hill.N, 1, { x: -40 }); const P = f.at(1), booth = s.track('booth', n >= 15 ? 1 : 0, 1.6), grow = s.track('grow', n >= 16 ? 1.05 : 0, 3.4), dead = s.track('dead', n >= 18 || (n === 17 && v > 2) ? 1 : 0, 2.6);
+    f.camera(0); if (n >= 18 && n <= 20) D.shine(f, 130, 40, { r: 20, halo: 260 }); else if (n === 17) D.overcast(f); else D.shine(f, 420, n === 21 || (n >= 13 && n <= 15) ? 92 : 62, { r: 13, halo: 140 }); if ((n >= 13 && n <= 15) || n === 17 || n === 21) D.drawStars(f, t, A.stars, 0.3); f.layer(A.hill.L, 0.5, { x: -40 }); f.layer(A.hill.N, 1, { x: -40 }); const P = f.at(1); living(P, t, n);
+    const booth = s.track('booth', n >= 15 ? 1 : 0, 1.6), grow = s.track('grow', n >= 16 ? 1.05 : 0, 3.4), dead = s.track('dead', n >= 18 || (n === 17 && v > 2) ? 1 : 0, 2.6);
     if (booth > 0.02) f.layer(A.hill.booth.back, 1, { x: 0, y: 114, reveal: booth });
     if (n === 17 && v < 5) { const wx = Math.round(46 - Math.min(v, 2) * 6), W = P.as('worm'); for (let i = 0; i < 6; i++) W.ellipse(wx + i * 4, 246 - Math.abs(Math.sin(t * 4 + i)) * 2, 3, 3, i % 2 ? 0xf4e0b0 : 0xd8a878); f.light(44, 238, 50, 0.7, 1); }
-    const sit = n >= 15 && n !== 18, faint = n === 18 && v > 2.4; D.drawCast(f, s, A.mem, { jonah: { x: n <= 11 ? 150 : n <= 14 ? 130 : 108, y: 250, scale: 4, dir: n === 11 || n === 14 ? -1 : 1, pose: faint ? 'lie' : n === 13 ? 'kneel' : sit ? 'sit' : 'stand', look: n === 12 || n === 13 ? 'up' : n === 14 || n === 17 || n === 19 ? 'down' : n === 16 ? 'up' : 'ahead', smile: n === 16, hold: null, hand: { 10: [4, -15], 11: [5, -10], 12: [8, -18], 13: [5, -17], 16: [7, -19], 17: [6, -9], 18: [4, -19], 19: [9, -11], 21: [5, -9] }[n] || null } }, { jonah: 90 }, { walk: () => ({ pace: 50, max: 2 }), wind: n === 18 ? 1 : 0.4 }); if (booth > 0.02) f.layer(A.hill.booth.front, 1, { x: 0, y: 114, reveal: booth }); if (grow > 0.02) gourd(P, grow, dead, t);
-    f.light(130, 200, 110, 0.4, 1); const spare = s.track('spare', n === 10 || n === 21 ? 1 : 0, 2); if (spare > 0.02) { f.light(318, 146, 150, (n === 21 ? 0.3 : 0.95) * spare, 1); if (n === 21) for (let i = 0; i < 60; i++) if (Math.sin(t * 0.6 + i * 2) > -0.5) P.glow(Math.round(172 + h2(i, 46) * 284), Math.round(132 + h2(i, 47) * 34), 0xffe08c, 1), P.glow(Math.round(172 + h2(i, 46) * 284) + 1, Math.round(132 + h2(i, 47) * 34), 0xffc060, 1), P.glow(Math.round(172 + h2(i, 46) * 284), Math.round(132 + h2(i, 47) * 34) + 1, 0xffc060, 1); } if (n === 21) for (let i = 0; i < 12; i++) D.creature(P, i % 3 ? 'sheep' : 'ox', 270 + (i * 31) % 180, 188 + (i * 7) % 16, { dir: i % 2 ? 1 : -1, pose: 'graze' });
+    const sit = n >= 15 && n !== 18, faint = n === 18 && v > 2.4; D.drawCast(f, s, A.mem, { hjonah: { person: 'jonah', x: n === 10 && v < 0.4 ? 30 : n <= 11 ? 150 : n <= 14 ? 130 : 108, y: 250, scale: 4, dir: (n === 11 && v > 1.2) || (n === 14 && v > 1.4) ? -1 : 1, pose: faint ? 'lie' : n === 13 ? 'kneel' : sit ? 'sit' : 'stand', look: n === 12 || n === 13 ? 'up' : (n === 14 && v > 1.8) || n === 17 || n === 19 ? 'down' : n === 16 ? 'up' : 'ahead', smile: n === 16, hold: null, hand: { 10: [4, -15], 11: [5, -10], 12: [8, -17 - Math.round(Math.abs(Math.sin(v * 2.2)) * 4)], 13: [5, -15 - Math.round(Math.abs(Math.sin(v * 1.6)) * 3)], 16: [7, -19], 17: [6, -9], 18: [4, -19], 19: [9, -11 - Math.round(Math.abs(Math.sin(v * 2.4)) * 4)], 21: [5, -9] }[n] || null } }, { hjonah: 30 }, { walk: () => ({ pace: 42, max: 3 }), wind: n === 18 ? 1 : 0.4 }); if (booth > 0.02) f.layer(A.hill.booth.front, 1, { x: 0, y: 114, reveal: booth }); if (grow > 0.02) gourd(P, grow, dead, t);
+    f.light(130, 200, 110, 0.4, 1); const spare = s.track('spare', n === 10 || n === 21 ? 1 : 0, 2); if (spare > 0.02) { f.light(n === 10 ? 236 + 150 * ease(v / 3.6) : 318, 146, 150, (n === 21 ? 0.3 : 0.95) * spare, 1); // it passes over the city from one end to the other
+     if (n === 21) for (let i = 0; i < 60; i++) if (Math.sin(t * 0.6 + i * 2) > -0.5) P.glow(Math.round(172 + h2(i, 46) * 284), Math.round(132 + h2(i, 47) * 34), 0xffe08c, 1), P.glow(Math.round(172 + h2(i, 46) * 284) + 1, Math.round(132 + h2(i, 47) * 34), 0xffc060, 1), P.glow(Math.round(172 + h2(i, 46) * 284), Math.round(132 + h2(i, 47) * 34) + 1, 0xffc060, 1); } if (n === 21) for (let i = 0; i < 12; i++) D.creature(P, i % 3 ? 'sheep' : 'ox', Math.round(270 + (i * 31) % 180 + Math.sin(t * 0.22 + i * 1.7) * 9), 188 + (i * 7) % 16, { dir: Math.cos(t * 0.22 + i * 1.7) > 0 ? 1 : -1, pose: Math.sin(t * 0.5 + i * 2.1) > 0.1 ? 'graze' : 'walk', frame: t * 2 + i });
     A.wind = n === 18 ? 1 : 0;
   }
 

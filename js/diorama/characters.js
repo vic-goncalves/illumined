@@ -462,6 +462,14 @@
     else { P.put(x - 1, y, c); P.put(x + 1, y, c); P.put(x - 2, y + 1, c); P.put(x + 2, y + 1, c); }
   };
 
+  // A few birds crossing the sky far off, near row y, for as long as the scene is open.
+  D.flock = function (P, t, count, y, color) {
+    for (let i = 0; i < count; i++) {
+      const x = (D.h2(i, 31) * 520 + t * (13 + D.h2(i, 32) * 5)) % 520 - 20;
+      D.bird(P, Math.round(x), Math.round(y + D.h2(i, 33) * 26 + Math.sin(t * 0.8 + i) * 4), { frame: t * 5 + i, color });
+    }
+  };
+
   // Eases a value toward 1 over a window of seconds: handy for staggered entrances.
   D.window = (t, start, dur) => clamp((t - start) / dur, 0, 1);
 })(globalThis.Diorama);

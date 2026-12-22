@@ -265,6 +265,11 @@ this scene and the two on either side of it, half size). For the lint alone, `no
 | cut off at the edge | a person or named figure touches the edge of the frame | move it in, or move the camera |
 | looks like (another scene) | more than 30% of its verses could pass for verses of that scene: the land in them has the same layout and colours | change the framing first, then light and colour (see "What makes it its own"). Nudging a hue to get under the limit leaves the same picture |
 
+Then `node tools/motion.js <id>`, because a sheet of stills hides a scene that has stopped. It lists verses where nothing moves
+and people who jump. Every place needs something that never stops (grass in the wind, smoke, water, birds, people turning to
+each other), and every verse an action that takes a few seconds to happen: someone arrives, comes down the steps, lifts a
+hand. Someone who comes back in another place gets a new key in the cast, or they start from where they last stood.
+
 Fix every warning, or decide it is right. A verse meant to hold still (a pause, a silence) goes in the scene's
 `quiet: ['4:9']` list, and the reply to the user says which verses and why.
 
