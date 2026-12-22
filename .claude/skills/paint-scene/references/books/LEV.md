@@ -38,6 +38,9 @@ Painters, all in the cookbook: `D.paintTabernacle` (the tent from the side), `D.
   tent, laver and altar in one wide world under a great oak behind the wall. Its own: the high priest's garments, put on piece by piece.
 - 9, `altar-fire`, dawn to dusk: a green bowl of hills with the people on both its slopes and the tent at its heart, under one red mountain; the altar
   on a green mound with an earthen ramp, before blue cliffs and a pink tamarisk. Its own: the ramp, and fire running from the tent to the altar.
+- 10, `strange-fire`, coral dusk to full moon: the tent seen between the gate's drawn curtains; a long hillside above the camp with an acacia, in the
+  afterglow; beside the altar under a snow mountain by moonlight, and palms by a stream past the wall's end. Its own: the curtains, the brothers carried in their coats.
+- New in 10, in its scene: `paintCurtains` (the gate, drawn aside), `drawWrapped` (a body in a coat), `loaves`, `morsel`. Mishael `joshua` in teal, Elzaphan `gideon` in ochre.
 - New in 9: `D.highPriest` (shared), Aaron in all his garments. On the mound people walk in two lanes, one `drawCast` for each.
 - New in 8, in its scene: `paintLaver`, `vestments` (blue robe, ephod, breastplate, mitre) with `clothed` to put them on a cast entry; Nadab `son`, Abihu `seth`.
 - New in 7, in its scene: `loaf`, `wafers`, `meat`, `hide`, all for `held`. `D.smooth` does not clamp: a land line made with it swings up past its end.

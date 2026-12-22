@@ -91,7 +91,7 @@ Bible.outline = {
     ['7:1', 'The Priests’ Portion', 'What is burned, what is eaten and when, and what is given to the priests.', 'priests-portion'],
     ['8:1', 'The Priests Ordained', 'Moses washes, clothes and anoints Aaron and his sons, and for seven days they keep the door of the tent.', 'priests-ordained'],
     ['9:1', 'Fire on the Altar', 'On the eighth day Aaron makes his first offerings and blesses the people, and fire comes out from the LORD.', 'altar-fire'],
-    ['10:1', 'Nadab and Abihu', 'Two of Aaron’s sons offer strange fire and die; Aaron holds his peace.'],
+    ['10:1', 'Nadab and Abihu', 'Two of Aaron’s sons offer strange fire and die; Aaron holds his peace.', 'strange-fire'],
     ['11:1', 'Clean and Unclean', 'Laws about food, childbirth, skin disease and purity.'],
     ['16:1', 'The Day of Atonement', 'Once a year the high priest atones for the people, and the scapegoat carries their sins away.'],
     ['17:1', 'Be Holy', '“Be holy, for I am holy”: laws for worship, neighbors and justice.'],
