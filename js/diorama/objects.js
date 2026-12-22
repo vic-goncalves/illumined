@@ -342,3 +342,256 @@
   };
   D.TABERNACLE = { LINEN, BRONZE, DYED, SKIN_RED };
 })(globalThis.Diorama);
+
+// Cattle, sheep and goats true to size, for the scenes of the offerings.
+(function (D) {
+  'use strict';
+  const { vnoise } = D;
+  const FACE = [0xa47c60, 0x7c5848, 0x5c4038, 0x402c2c, 0x2c2024];
+
+  // ================================================================ the beasts, from the side, facing right
+  // pose: 'stand' (step 0 to 2 for walking), 'graze' or 'down'; z: 1 beside people at scale 1, 2 beside people at scale 2.
+  const SHAPES = {
+    cow: {
+      w: 50, h: 31, hoof: 30, legs: [[8, 4], [31, 4]], belly: 17,
+      body: [[4, 9], [9, 7], [20, 8], [28, 6], [34, 5], [38, 9], [36, 16], [30, 20], [22, 19], [11, 19], [5, 15]],
+      head: [[34, 5], [38, 4], [42, 6], [46, 12], [45, 15], [41, 14], [36, 13]],
+      low: [[34, 7], [39, 11], [43, 20], [46, 26], [44, 29], [40, 27], [37, 20], [32, 15]],
+    },
+    sheep: {
+      w: 38, h: 24, hoof: 23, legs: [[9, 3], [22, 3]], belly: 15,
+      body: [[5, 8], [8, 5], [13, 6], [17, 4], [22, 5], [27, 7], [28, 13], [24, 17], [18, 16], [12, 18], [6, 15]],
+      head: [[25, 4], [29, 3], [34, 8], [34, 11], [30, 11], [26, 10]],
+      low: [[25, 9], [29, 11], [34, 19], [33, 22], [30, 21], [26, 15]],
+    },
+    goat: {
+      w: 38, h: 29, hoof: 28, legs: [[8, 3], [22, 3]], belly: 17,
+      body: [[4, 11], [9, 9], [18, 10], [24, 8], [28, 11], [27, 17], [22, 20], [15, 19], [8, 20], [4, 16]],
+      head: [[24, 11], [26, 4], [30, 3], [35, 8], [34, 10], [30, 10], [28, 15]],
+      low: [[24, 11], [28, 13], [34, 22], [33, 26], [30, 25], [26, 18]],
+    },
+  };
+  function paintBeast(k, kind, cols, z, pose, step) {
+    const S = SHAPES[kind], L = k.layer(S.w * z, S.h * z), down = pose === 'down', drop = down ? S.hoof - S.belly - 4 : 0;
+    const at = (pts, dy) => pts.map(([x, y]) => [x * z, (y + dy) * z]);
+    const skin = kind === 'sheep' ? FACE : cols, stride = step ? (step === 1 ? 3 : -2) : 0;
+    const leg = ([x, thick], sway, base) => {
+      D.piece(L, skin, at([[x, S.belly - 1], [x + thick, S.belly - 1], [x + thick - 1 + sway * 0.5, S.hoof - 5], [x + thick - 1 + sway, S.hoof], [x + sway, S.hoof], [x + sway * 0.4, S.hoof - 5]], 0), base);
+    };
+    if (!down) S.legs.forEach(([x, thick], i) => leg([x + 4, thick], i ? -stride : stride, 2));
+    if (kind === 'cow') L.line(4 * z, (10 + drop) * z, 2 * z, (22 + drop / 3) * z, cols[3], z);
+    if (kind === 'goat') D.piece(L, cols, at([[5, 11], [1, 6], [3, 6], [7, 10]], drop), 0);
+    D.piece(L, cols, at(S.body, drop), 0);
+    if (kind === 'sheep') {
+      // the broad, fat tail of the Levant's sheep, and curls in the wool
+      D.piece(L, cols, at([[3, 7], [8, 6], [9, 12], [8, 18], [4, 19], [1, 14]], down ? drop - 1 : 0), 1);
+      for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (L.mask[y * L.w + x] && y < (S.belly + drop) * z && x < 28 * z && D.mod(x + (y >> 1) * 3, 5) === 0 && y % 2) L.put(x, y, cols[vnoise(x / 4, y / 4, 77) > 0.5 ? 0 : 2]);
+    }
+    if (!down) S.legs.forEach((l, i) => leg(l, i ? stride : -stride, 0));
+    else D.piece(L, skin, at([[12, S.hoof - 2], [26, S.hoof - 2], [31, S.hoof - 1], [28, S.hoof], [14, S.hoof]], 0), 1);
+    const low = pose === 'graze', dy = down ? drop + 5 : 0, head = at(low ? S.low : S.head, low ? 0 : Math.min(dy, S.hoof - (kind === 'cow' ? 16 : kind === 'goat' ? 16 : 12)));
+    D.piece(L, skin, head, 0);
+    const [hx, hy] = head[1], [ex, ey] = low ? head[2] : [head[2][0], head[2][1]];
+    L.rect(ex - (low ? 2 : 2) * z, ey + (low ? 1 : 1) * z, z, down ? 1 : z, 0x140e14);
+    if (kind === 'cow') {
+      L.line(hx, hy, hx + 4 * z, hy - 3 * z, 0xf8ecd0, z);
+      L.line(hx - z, hy + z, hx - 4 * z, hy + 2 * z, cols[3], z);
+    } else if (kind === 'goat') {
+      L.line(hx + z, hy, hx - 2 * z, hy - 3 * z, 0xd8c8a4, z);
+      L.line(hx - 2 * z, hy - 3 * z, hx - 5 * z, hy - 2 * z, 0xb09c80, z);
+      L.line(ex + 2 * z, ey + 4 * z, ex + z, ey + 6 * z, cols[2], z);
+    } else L.line(hx, hy + 2 * z, hx - 2 * z, hy + 5 * z, FACE[2], z);
+    return L;
+  }
+  D.beasts = function (k, kind, cols, z) {
+    const make = (pose, step) => { const R = paintBeast(k, kind, cols, z, pose, step); return { 1: R, '-1': D.flip(k, R) }; };
+    return { stand: make('stand', 0), one: make('stand', 1), two: make('stand', 2), graze: make('graze', 0), down: make('down', 0) };
+  };
+  // Stands at (x, foot row); name: for the one the verse is about.
+  D.drawBeast = function (f, B, x, y, o) {
+    const L = B[o.pose || 'stand'][o.dir || 1], show = o.show === undefined ? 1 : o.show;
+    if (show <= 0.01) return;
+    const x0 = Math.round(x - L.w / 2), y0 = y - L.h + 1;
+    f.at(1).shadow(x, y, L.w * 0.36, L.h * 0.5);
+    if (!o.name) { f.layer(L, 1, { x: x0, y: y0, reveal: show }); return; }
+    const P = f.at(1, { reveal: show }).as(o.name);
+    for (let j = 0; j < L.h; j++) for (let i = 0; i < L.w; i++) {
+      const q = j * L.w + i;
+      if (L.mask[q]) P.put(x0 + i, y0 + j, [L.alb[q * 3], L.alb[q * 3 + 1], L.alb[q * 3 + 2]]);
+    }
+  };
+  D.gait = (t, walking) => (walking ? (Math.floor(t * 4) % 2 ? 'one' : 'two') : 'stand');
+})(globalThis.Diorama);
+
+// The court seen from its gate, and the holy place within (Exodus 26:31-37, 27:9-19, 30:1-6).
+(function (D) {
+  'use strict';
+  const { vnoise, bayer, clamp, lerp, mixc } = D;
+  const { LINEN, BRONZE, DYED, SKIN_RED } = D.TABERNACLE;
+  const GOLD = [0xffeeb0, 0xf4c868, 0xc88c3c, 0x8c5a34, 0x54362c];
+  const pick = (cols, tone, x, y) => cols[clamp(Math.floor(tone + bayer(x, y) * 0.7), 0, cols.length - 1)];
+
+  D.paintCourtWalls = function (L, FAR) { // on a 560 layer drawn at x -40; FAR: the foot of the far wall
+    D.paintHangings(L, 150, 411, FAR, 19, 20);
+    for (let x = 0; x < 560; x++) {
+      const out = x < 150 ? (150 - x) / 150 : x > 410 ? (x - 410) / 150 : -1;
+      if (out < 0) continue;
+      const q = out ** 1.25, base = Math.round(FAR + q * 88), h = 19 + q * 52, left = x < 280;
+      const along = D.mod(Math.log(1 + out * 2.2) * 7.5, 1), post = along < 0.05 + 0.05 * (1 - out), top = base - h + Math.sin(along * Math.PI) * h * 0.06;
+      for (let y = Math.round(top); y <= base; y++) {
+        const u = (y - top) / h, fold = Math.sin(along * 26) * 0.45 + (vnoise(x / 5, u * 2, 31) - 0.5);
+        L.put(x, y, post ? (u < 0.07 ? 0xf4f8fc : u > 0.94 ? BRONZE[1] : 0x8c6448) : LINEN[clamp(Math.floor((left ? 1.2 : 0.3) + fold + u * 0.8 + bayer(x, y) * 0.8), 0, 3)]);
+      }
+    }
+  };
+
+  // The tent from the front: the dyed hanging of the door on its pillars, and the skins falling away on either side.
+  D.paintTentFront = function (k) {
+    const L = k.layer(104, 62), base = 61;
+    for (let x = 0; x < 104; x++) for (let y = 3; y <= base; y++) {
+      const out = Math.max(20 - x, x - 83, 0), top = 4 + ((x - 52) / 32) ** 2 * 1.6, flare = 3 + (y / base) ** 1.5 * 15;
+      if (y < top || out > flare) continue;
+      const fold = Math.sin((x + out * y * 0.03) / 2.4) * 0.5 + (vnoise(x / 4, y / 12, 41) - 0.5);
+      L.put(x, y, y < top + 7 ? pick([0xa494a0, 0x746c84, 0x504e6a, 0x383a56], (y - top) / 3 + fold, x, y) : pick(SKIN_RED, 0.7 + out / 9 + fold + (x > 52 ? 0.7 : 0), x, y));
+    }
+    D.paintHangings(L, 20, 81, base, 46, 15, [20, 83]);
+    return L;
+  };
+
+  // The holy place, looking west: the veil between gilded walls, the lampstand on the south, the table on the north.
+  const WIDE = [128, 352], ROOF = 20, FLOOR = 200, LAMPS = [-30, -20, -10, 0, 10, 20, 30];
+  D.HOLY = { WIDE, ROOF, FLOOR };
+  // Woven in gold thread: a robed figure with its wings spread on either side, feathers hanging from the edge of each.
+  function paintCherub(L, cx, dir) {
+    const THREAD = [0xfce8a4, 0xe0b458, 0xb07c44, 0x785050];
+    for (const side of [-1, 1]) for (let i = 0; i <= 80; i++) {
+      const u = i / 80, x = cx + side * (4 + u * 36), top = 106 - 34 * Math.sin(u * 2.1) + (side === dir ? -4 : 6) * u, quill = D.mod(u * 9, 1);
+      const long = (14 + 40 * u) * (1 - Math.max(0, u - 0.82) * 2.6) * (0.86 + 0.14 * Math.sin(quill * Math.PI));
+      for (let y = Math.round(top); y < top + long; y++) {
+        const v = (y - top) / long;
+        L.put(Math.round(x), y, v < 0.09 ? THREAD[0] : quill < 0.16 && v > 0.3 ? THREAD[3] : Math.abs(v - 0.32) < 0.03 ? THREAD[3] : pick(THREAD, 0.5 + v * 1.5 + quill * 0.5, x, y));
+      }
+    }
+    for (let y = 100; y < 170; y++) {
+      const half = 5 + ((y - 100) / 70) ** 1.4 * 9;
+      for (let x = Math.round(cx - half); x <= cx + half; x++) L.put(x, y, y % 11 === 5 || y > 166 ? THREAD[0] : pick(THREAD, 1 + ((x - cx) / half) * 0.9 + (D.mod(x - cx, 5) === 0 ? 1 : 0), x, y));
+    }
+    L.ellipse(cx - dir, 91, 6, 7, THREAD[3]);
+    L.rect(dir > 0 ? cx - 1 : cx - 4, 87, 6, 9, THREAD[0]);
+    L.rect(cx - 6, 84, 13, 2, THREAD[1]);
+    L.put(cx + dir * 3, 90, 0x503048);
+  }
+  D.paintHolyPlace = function (k) {
+    const L = k.layer(480, 270), [A0, A1] = WIDE;
+    for (let x = 0; x < 480; x++) {
+      const q = x < A0 ? x / A0 : x >= A1 ? (479 - x) / (479 - A1) : 1, top = lerp(-34, ROOF, q), low = lerp(268, FLOOR, q), left = x < 240;
+      for (let y = 0; y < 270; y++) {
+        let c;
+        if (y < top || (q === 1 && y < ROOF)) { // the roof of ten curtains, joined across
+          const near = (ROOF - y) / (ROOF + 34), band = Math.floor(Math.log(1 + near * 5) * 5);
+          c = mixc(band % 2 ? DYED[band % 3][1] : 0x8c7c98, 0x181434, 0.45 + bayer(x, y) * 0.15);
+        } else if (y > low) c = pick([0xb88c68, 0x94684f, 0x70493f, 0x503434], 0.4 + Math.abs(x - 240) / 150 + (vnoise(x / 19, y / 3, 71) - 0.5) * 2.2, x, y);
+        else if (q < 1) { // gilded boards, and the bars that hold them
+          const v = (y - top) / (low - top), deep = 1 / (1.9 - q), board = D.mod(deep * 19, 1), bar = [0.2, 0.5, 0.8].some((b) => Math.abs(v - b) < 0.016);
+          const tone = 0.9 + (left ? 0 : 0.4) + (vnoise(x / 11, y / 40, 72) - 0.5) * 1.4 + (board < 0.12 ? 1.4 : board > 0.88 ? -0.9 : 0) + Math.abs(v - 0.55) * 1.6;
+          c = v > 0.96 ? pick([0xf0f4fc, 0xa8b0c4, 0x6c7490], board * 2.4, x, y) : bar ? GOLD[board < 0.1 ? 3 : 0] : pick(GOLD, tone, x, y);
+        } else {
+          const fold = Math.sin(x / 5.2 + Math.sin(y / 46 + x / 40) * 1.2), edge = Math.min(x - A0, A1 - 1 - x, y - ROOF - 6, FLOOR - 4 - y);
+          const dye = edge < 5 ? DYED[2] : edge < 7 ? GOLD : edge < 15 ? DYED[1] : [0x4870c4, 0x30509c, 0x223a7c, 0x182858];
+          c = pick(dye, 1 + fold * 0.8 + (vnoise(x / 9, y / 30, 73) - 0.5) + (y - ROOF < 8 ? 1 : 0), x, y);
+        }
+        L.put(x, y, c);
+      }
+    }
+    paintCherub(L, 192, 1);
+    paintCherub(L, 288, -1);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 7; j++) { // the four pillars, seen over and under the veil
+      const x = A0 + j + Math.round((i * (A1 - A0 - 7)) / 3);
+      for (let y = ROOF; y < FLOOR + 2; y++) if (i % 3 === 0 || y < ROOF + 6) L.put(x, y, y > FLOOR - 5 ? 0xc8d0e0 : pick(GOLD, j * 0.55, x, y));
+    }
+    return { room: L, lampstand: paintLampstand(k), incense: paintIncense(k), table: paintTable(k) };
+  };
+  function paintLampstand(k) {
+    const L = k.layer(70, 68), c = 35, bar = (x, y, wide) => { for (let i = 0; i < wide; i++) L.put(Math.round(x) + i, Math.round(y), GOLD[i === 0 ? 0 : i < wide - 1 ? 1 : 3]); };
+    for (let y = 7; y < 62; y++) bar(c - 1, y, 4);
+    for (const r of [10, 20, 30]) for (let a = 0; a <= 1; a += 0.008) for (const d of [-1, 1]) bar(c + d * r * Math.cos(a * Math.PI / 2), 9 + r * 1.05 * Math.sin(a * Math.PI / 2), 3);
+    for (const x of LAMPS) { L.rect(c + x - 3, 6, 8, 2, GOLD[0]); L.rect(c + x - 2, 8, 6, 2, GOLD[2]); }
+    for (const y of [20, 30, 40, 50]) L.rect(c - 3, y, 8, 3, (x) => GOLD[x < c ? 0 : x < c + 3 ? 1 : 3]);
+    D.piece(L, GOLD, [[c - 3, 58], [c + 4, 58], [c + 8, 63], [c + 15, 67], [c - 14, 67], [c - 7, 63]], 0);
+    return L;
+  }
+  function paintIncense(k) {
+    const L = k.layer(30, 44);
+    for (let y = 10; y < 44; y++) for (let x = 5; x < 25; x++) {
+      const rim = x < 8 || x > 21 || y < 13 || y > 40;
+      L.put(x, y, y === 13 || (x === 8 && !(y > 40)) ? GOLD[3] : pick(GOLD, (rim ? 0.5 : 1.3) + (x - 5) / 13 + y / 60, x, y));
+    }
+    L.rect(3, 7, 24, 3, (x) => GOLD[x < 18 ? 0 : 1]);
+    for (const x of [3, 24]) D.piece(L, GOLD, [[x, 7], [x + 2, 7], [x + (x < 9 ? 0 : 3), 1]], 0);
+    return L;
+  }
+  // The seven flames of a lampstand placed at (x, foot row).
+  D.drawLamps = function (P, t, x, y) {
+    for (const [i, dx] of LAMPS.entries()) {
+      const tall = 5 + Math.sin(t * 6 + i * 2) * 1.2;
+      for (let j = 0; j < tall; j++) P.glow(x + 1 + dx, y - 63 - j, j < 2 ? 0xffe8a0 : 0xffb850, 1.2);
+      P.glow(x + 2 + dx, y - 63, 0xfff4d0, 1.3);
+      P.glow(x + 2 + dx, y - 64, 0xffd880, 1.2);
+    }
+  };
+  function paintTable(k) {
+    const L = k.layer(62, 50);
+    for (const x of [5, 52]) L.rect(x, 22, 4, 28, (px) => GOLD[px === x ? 0 : px > x + 2 ? 3 : 1]);
+    L.rect(2, 19, 58, 5, (x, y) => GOLD[y === 19 ? 0 : y === 23 ? 3 : 1 + (x > 36)]);
+    L.rect(6, 38, 50, 2, GOLD[2]);
+    for (const x of [10, 34]) for (let i = 0; i < 6; i++) L.rect(x + (i % 2), 17 - i * 3, 18, 2, (px, y) => [0xf4cc88, 0xd89c58, 0xa86c40][(px > x + 12) + ((y + i) % 2)]);
+    return L;
+  }
+})(globalThis.Diorama);
+
+// Small things the offerings need, and the camp from far away.
+(function (D) {
+  'use strict';
+  const { h2, vnoise, bayer, clamp } = D;
+  const { LINEN, BRONZE } = D.TABERNACLE;
+
+  // A bronze bowl or dish with its rim at (x, y). fat: 0 to 1, heaped in it; kidneys: on top of the fat.
+  D.drawVessel = function (P, x, y, half, fat, kidneys) {
+    P.rect(x - half, y, half * 2 + 1, 2, BRONZE[0]);
+    P.rect(x - half + 1, y + 2, half * 2 - 1, 1, BRONZE[2]);
+    if (!fat) return;
+    for (let d = 2 - half; d <= half - 2; d++) for (let j = 1; j <= (4 - Math.abs(d) * 0.5) * fat; j++) {
+      P.put(x + d, y - j, kidneys && Math.abs(Math.abs(d) - 3) < 1.2 ? 0xa03c40 : j > 2 ? 0xfff8e4 : 0xecd4b0);
+    }
+  };
+
+  // The pale heap where the altar's ashes are poured out (Leviticus 4:12, 6:11), for D.place.
+  D.paintAshHeap = function (k) {
+    const L = k.layer(100, 26), ASH = [0xf8f4f0, 0xdcd8dc, 0xb4b0bc, 0x888494];
+    for (let x = 0; x < 100; x++) {
+      const e = 1 - ((x - 50) / 50) ** 2, tall = 21 * e ** 0.8 * (0.82 + 0.3 * vnoise(x / 11, 1, 88));
+      for (let y = Math.round(25 - tall); y < 26 - 5 * (1 - e) ** 2; y++) {
+        L.put(x, y, ASH[clamp(Math.floor(0.2 + x / 60 + (vnoise(x / 7, y / 3, 89) - 0.4) * 2 + bayer(x, y) * 0.7), 0, 3)]);
+      }
+    }
+    return L;
+  };
+
+  // The camp from a hill: tents all round the tabernacle, whose court has its near wall on row y. Over 280 px of land from x - 126.
+  // dark: 0 to 1, fire in the cloud; lit(i): whether tent i has its lamp burning.
+  D.paintCamp = (k, cols) => ({ tent: D.paintTabernacle(k, 0.17), dots: [0, 1].map((i) => D.paintTent(k, { w: 17 + i * 5, h: 8 + i, poles: 1, shut: true, cols: cols[i] })) });
+  D.drawCamp = function (f, t, C, x, y, depth, dark, lit) {
+    const P = f.at(depth), white = (px) => LINEN[px % 9 ? 0 : 3];
+    for (let i = 0; i < 46; i++) {
+      const tx = Math.round(x - 126 + h2(i, 11) * 280), ty = Math.round(y - 32 + i);
+      if (Math.abs(tx - x) < 50 && ty > y - 25 && ty < y + 5) continue;
+      f.layer(C.dots[i % 2], depth, { x: tx, y: ty - 8 });
+      if (lit && lit(i)) for (let j = 0; j < 12; j++) P.glow(tx + 8 + (j % 4), ty - 1 - (j >> 2), j > 7 ? 0xffa848 : 0xffd880, 1.2);
+    }
+    P.rect(x - 38, y - 14, 84, 5, white);
+    f.layer(C.tent, depth, { x: x - 32, y: y - 25 });
+    D.drawCloud(P, t, x - 9, y - 23, 24, 12, dark);
+    if (dark > 0.1) f.light(x - 9, y - 27, 60, dark * 0.8, depth);
+    P.rect(x - 40, y - 6, 88, 6, white);
+  };
+})(globalThis.Diorama);

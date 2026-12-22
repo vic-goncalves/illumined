@@ -110,7 +110,8 @@ D.drawCrowd(f, s, A.mem, 'people', 40, (i) => {                    // null: not 
 ```
 
 `D.creature(P, kind, x, y, { dir, pose: 'graze', frame: t * 3 })`: `sheep ox goat donkey deer calf` (all but calf graze), `lion` (`rest`), `rabbit lizard`; `D.camel(P, x, y, { dir, pose, frame })`.
-Bigger: `D.scaled(P, x, y, 2)` as the painter; true to size beside people at scale 1 or 2, `paintBeast` in `peace-offering.js` (cow, sheep, goat, drawn with `D.piece`). A grazing flock: `x: x0 + Math.sin(t * 0.2 + i * 2) * 6`, facing the way it moves.
+Bigger: `D.scaled(P, x, y, 2)` as the painter; true to size beside people at scale 1 or 2, `D.beasts(k, 'cow' | 'sheep' | 'goat', cols, z)` in setup, `z` 1 or 2; then
+`D.drawBeast(f, B, x, y, { dir, pose: 'stand' | 'graze' | 'down' | D.gait(t, walking), name, show })`; `name` for the one the verse is about. Five coat colours, light to dark. A grazing flock: `x: x0 + Math.sin(t * 0.2 + i * 2) * 6`, facing the way it moves.
 
 ## Buildings and things
 
@@ -118,6 +119,11 @@ Bigger: `D.scaled(P, x, y, 2)` as the painter; true to size beside people at sca
 - `D.paintTown(L, { rise: (x) => 20, rows: 3, seed, cols: [4], haze: 0.35, hazeCol, lit: 0.4, x0, x1 })`: houses 18 to 40 px wide, standing on the layer's bottom.
 - **The tabernacle:** `D.paintTabernacle(k, size)` (300 px long at 1, door to the right), `D.paintAltar(k, width)`, both layers for `D.place`; `D.paintHangings(L, x0, x1, base, height, step, [gateFrom, gateTo])`;
   `D.drawCloud(P, t, x, row, halfWide, high, fire)` over it, `fire` 1 at night. Colours in `D.TABERNACLE`: `LINEN BRONZE DYED SKIN_RED`. Used in `burnt-offering.js`.
+- **The court from its gate, looking west:** `D.paintCourtWalls(L, farRow)` on a 560 x 270 layer drawn at x -40, `D.paintTentFront(k)` for `D.place` (104 x 62).
+  **Inside it:** `D.paintHolyPlace(k)` returns `{ room, lampstand, incense, table }`, for people at scale 2: `room` is the whole frame (the veil between `D.HOLY`
+  `WIDE ROOF FLOOR`), the others go to `D.place` at about (82, 230), (258, 222), (404, 226); `D.drawLamps(P, t, 82, 230)` lights the lampstand. Used in `sin-offering.js`.
+- `D.drawVessel(P, x, y, half, fat, kidneys)` a bronze bowl or dish; `D.paintAshHeap(k)` for `D.place`; the camp from a hill: `D.paintCamp(k, [cols, cols])`, then
+  `D.drawCamp(f, t, camp, x, y, depth, dark, (i) => lampLit)`, 280 px wide, all in `sin-offering.js`.
 - `D.drawArk(f, t, x, y, dir, k, still)` the ark of the covenant on its poles; `D.drawHorse(P, x, y, k, dir, [lit, body, shade], t, run)`; `D.paintArk` Noah's.
 - `D.paintShip`, `paintWhale`, `paintBull`, `paintThrone`, `paintBooth`, `paintJar`, `paintZiggurat`, `paintCityWall`: see the end of `engine.md`.
 

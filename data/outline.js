@@ -86,7 +86,7 @@ Bible.outline = {
     ['1:1', 'The Burnt Offering', 'God speaks to Moses out of the tabernacle: how a bullock, a sheep or a dove is to be offered whole.', 'burnt-offering'],
     ['2:1', 'The Grain Offering', 'Fine flour, oil and frankincense, baked without leaven and never without salt.', 'grain-offering'],
     ['3:1', 'The Peace Offering', 'An offering from the herd or the flock, its fat burned on the altar for the LORD.', 'peace-offering'],
-    ['4:1', 'The Sin Offering', 'What the priest, the people, a ruler or anyone else is to bring after sinning unawares.'],
+    ['4:1', 'The Sin Offering', 'What the priest, the people, a ruler or anyone else is to bring after sinning unawares.', 'sin-offering'],
     ['5:1', 'The Trespass Offering', 'Confession, offerings even the poor can bring, and paying back what was taken.'],
     ['6:8', 'The Fire Never Goes Out', 'The priests keep the altar fire burning, and eat their share in the holy place.'],
     ['7:1', 'The Priests’ Portion', 'What is burned, what is eaten and when, and what is given to the priests.'],
