@@ -10,6 +10,8 @@ function loadScenes() {
   require(path.join(ROOT, 'js/diorama/nature.js'));
   require(path.join(ROOT, 'js/diorama/materials.js'));
   require(path.join(ROOT, 'js/diorama/land.js'));
+  require(path.join(ROOT, 'js/diorama/solid.js'));
+  require(path.join(ROOT, 'js/diorama/objects.js'));
   const dir = path.join(ROOT, 'js/diorama/scenes');
   for (const f of fs.readdirSync(dir).sort()) {
     if (!f.endsWith('.js')) continue;

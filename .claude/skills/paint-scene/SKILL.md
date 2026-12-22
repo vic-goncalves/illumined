@@ -11,7 +11,10 @@ The site shows the current verse inside the scene and a one-line description of 
 
 Read `references/engine.md` first: it documents the API, the materials and the land kit.
 
-Paint one story per session. Everything learned so far is written down here and in the reference, so
+Paint one story per session, and show it to the user before starting another or putting it on the site: a bulk run of
+scenes nobody has looked at multiplies one mistake. When asked for many, go through one book in order.
+
+Everything learned so far is written down here and in the reference, so
 nothing needs carrying over, and a long conversation makes every step of the next scene cost more.
 
 There is no template scene, on purpose. Scenes that started from one all came out as it: a flat horizon at the
@@ -65,6 +68,28 @@ This is the bar every scene is held to (from the project's owner):
 Two things follow from "faithful". First, add nothing the passage doesn't support: no lanterns in Creation,
 no extra characters for atmosphere. Second, render hard moments honestly but without gore; violence and death
 can be told through gesture, light and aftermath.
+
+## Things must look real
+
+The commonest failure is not framing but objects: a ship like a bathtub, a whale with a triangle for a mouth, a
+statue made of an oval and four tubes. Land, plants, sky and people have their own kit. Everything else that is
+solid (ships, beasts bigger than life, statues, thrones, towers, furniture, jars, altars, gates) is **modelled with
+`D.sculpt`**, which gives it volume, perspective, light from one side and real shadows. `P.rect`, `P.ellipse` and
+`P.poly` are for flat or tiny things only: a scroll, a patch of ash, a window far away.
+
+1. **Look for it first.** `js/diorama/objects.js` has the ship, whale, winged bull, ziggurat, throne, booth and jar.
+   Reuse one, at another angle, scale or colour (`view`, `ramp`), before modelling anything.
+2. **Know how the real one is built** before writing it. List its parts, its proportions and what joins what (a hull
+   is planks curving up into the stem and stern; people stand behind the rail, not on it; a jaw swings on a hinge
+   below the eye). If you can't list them, look it up.
+3. **Judge it alone.** `node tools/object.js OUT.png sculptShip` shows it at three times its size on grey. Would
+   someone who has not read the verse name it at once? Do its parts join? Fix it there, not in the scene.
+4. **Then join it to the scene.** It sits in water, on a floor or behind a rail, never just above one. Use `split` so
+   people stand inside it. Check the contact at full size.
+5. **If it can't be made to look right, build the picture round something else.** A striking idea badly drawn is
+   worse than a plain one drawn well.
+
+Passing the lint says nothing about whether a drawing is good. Never report it as if it did.
 
 ## Workflow
 
@@ -179,6 +204,8 @@ What makes the reference scenes work:
   check it is visible. A crowd (an army, passers-by) is drawn with `figure: 'crowd'` in its `D.person`
   options: the lint still checks it can be seen, but lets it run off the frame's edges. A vision drawn faint on purpose uses
   `figure: 'vision'`, which the lint lets be faint.
+- **Write code that can be redrawn.** One statement a line, lines under about 160 characters. A scene packed into
+  700-character lines can't be corrected when a drawing is wrong.
 - **Texture at the right scale.** Marks on the ground grow toward the viewer (`D.paintLand`'s `marks`), which is
   what makes it lie flat. Blotches of noise read as camouflage, a constant dither as halftone, warped lines as
   scales: shade by form first (lit side, shaded side) and add texture last, sparingly.
@@ -243,7 +270,8 @@ night, is fire cut off flat at its base?
 In the neighbours sheet, could you tell which story each row belongs to, with the people covered up? If not, go
 back to "The picture": the framing is wrong, and more detail won't fix it.
 
-Open a full-size frame only where a sheet leaves real doubt (`node tools/preview.js /tmp/scene <id>`), and crop it
+Sheets hide bad drawing. For every place in the story, also look at one frame at full size, and at each big object in
+it. Otherwise open a full-size frame only where a sheet leaves real doubt (`node tools/preview.js /tmp/scene <id>`), and crop it
 to the part in question (`sips -c HEIGHT WIDTH --cropOffset Y X in.png --out crop.png`) instead of reading the whole
 1920x1080 frame.
 

@@ -43,29 +43,22 @@
     for (let y = 196; y < 270; y++) for (let x = 0; x < 300 - (y - 196) * 0.35; x++) L.put(x, y, y < 199 ? 0xfcecd0 : y > 236 && x > 0 ? mixc(0xb8a48c, 0x7c6c68, (y - 236) / 34 + ((y % 12 < 1 || (x + Math.floor(y / 12) * 13) % 26 < 1) ? 0.5 : 0)) : mixc(0xe0ccaa, 0xc0a88c, (y - 199) / 40 + (vnoise(x / 9, y / 4, 4406) - 0.5) * 0.4));
     return L;
   }
+  const plank = (x) => 228 - Math.max(0, x - 226) * 0.62; // from the quay up to the rail
   function joppa(f, s, A, t, v) {
-    f.camera(0); D.shine(f, 400, 30, { r: 12, halo: 100 }); f.layer(A.joppa, 1, { x: -40 }); f.water(236, 234, 480, 270, 234, 1);
-    f.layer(A.ship[3], 1, { x: 200, y: 44 + Math.round(Math.sin(t * 0.9)) }); // moored: the same ship
-    const P = f.at(1); P.poly([[216, 214], [292, 186], [298, 189], [224, 221]], 0x9c7450);
-    D.drawCast(f, s, A.mem, { jonah: { x: v > 2.4 ? 232 : 196, y: 226, scale: 3, dir: 1, hold: 'sack', hand: null }, master: { person: 'phichol', x: 268, y: 226, scale: 3, dir: -1, hand: v < 2.4 ? [7, -12] : null } }, { jonah: 90, master: 268 }, { walk: () => ({ pace: 60, max: 2 }), wind: 0.5 });
-    D.drawCrowd(f, s, A.mem, 'port', 6, (i) => ({ x: 18 + i * 22, y: 214 + (i % 2) * 14, scale: 2, dir: i % 2 ? 1 : -1, hold: i % 3 === 0 ? 'sack' : i % 3 === 1 ? 'jar' : null }));
+    f.camera(0); D.shine(f, 400, 30, { r: 12, halo: 100 }); f.layer(A.joppa, 1, { x: -40 }); const by = 28 + Math.round(Math.sin(t * 0.9)); f.layer(A.ship.back[3], 1, { x: 246, y: by }); f.layer(A.ship.front[3], 1, { x: 246, y: by }); f.water(236, 234, 480, 270, 234, 1); // moored: the same ship
+    
+    const P = f.at(1); for (let x = 226; x < 336; x++) { const y = Math.round(plank(x)); P.rect(x, y, 1, 5, x % 9 < 1 ? 0x6c4838 : 0xc09060); P.put(x, y, 0xecc890); P.rect(x, y + 5, 1, 2, 0x5c4038); }
+    D.drawCast(f, s, A.mem, { jonah: { x: v > 2 ? 284 : 158, scale: 3, dir: 1, hold: 'sack', hand: null }, master: { person: 'phichol', x: 204, y: 240, scale: 3, dir: v < 2 ? -1 : 1, hand: v < 2 ? [8, -12] : null } }, { jonah: 90, master: 204 }, { walk: () => ({ pace: 70, max: 2 }), feet: plank, wind: 0.4 });
+    D.drawCrowd(f, s, A.mem, 'port', 6, (i) => ({ x: 14 + i * 20, y: 214 + (i % 2) * 14, scale: 2, dir: i % 2 ? 1 : -1, hold: i % 3 === 0 ? 'sack' : i % 3 === 1 ? 'jar' : null }));
   }
 
   // ================================================================ the ship, its side cut away (1:4-16)
-  // Painted level into a buffer, then turned to seven angles of heel. DECK is the row people stand on.
-  const SW = 400, SH = 236, PX = 200, DECK = 134, HOLD = 176, ANG = 7, tilt = (a) => (a - 3) * 0.055;
+  // One ship, modelled level and then turned to seven angles of heel. People stand between its back and its near side,
+  // and the near side comes away only while we look in on Jonah asleep. DECK and HOLD are the rows people stand on.
+  const PX = 200, DECK = 167, HOLD = 200, ANG = 7, tilt = (a) => (a - 3) * 0.055;
   function paintShip(k) {
-    const buf = new Int32Array(SW * SH).fill(-1), S = D.shapes({ put(x, y, c) { x = Math.round(x); y = Math.round(y); if (typeof c === 'function') c = c(x, y); if (Array.isArray(c)) c = (Math.round(c[0] * 255) << 16) | (Math.round(c[1] * 255) << 8) | Math.round(c[2] * 255); if (c !== null && c !== undefined && x >= 0 && y >= 0 && x < SW && y < SH) buf[y * SW + x] = c; } });
-    const W = [0xc8935c, 0xa06c44, 0x7c5038, 0x54362c];
-    const keel = (x) => { const u = (x - PX) / 158; return DECK + 62 * Math.sqrt(Math.max(0, 1 - Math.abs(u) ** 3)); }, rail = (x) => DECK - 8 - 46 * Math.abs((x - PX) / 158) ** 4;
-    for (let x = 42; x <= 358; x++) for (let y = Math.round(rail(x)); y <= keel(x); y++) { const d = keel(x) - y, open = y > DECK + 5 && d > 6 && x > 78 && x < 322; S.put(x, y, open ? mixc(0x8c6448, 0x4c3434, clamp((y - DECK) / 60 + (vnoise(x / 9, y / 5, 4410) - 0.5) * 0.4 + ((x % 34) < 3 ? -0.5 : 0), 0, 1)) : (y - Math.round(rail(x))) % 7 < 1 ? W[3] : d < 3 ? W[3] : y < rail(x) + 3 ? W[0] : W[1 + (h2(x >> 3, Math.floor((y - rail(x)) / 7)) > 0.6 ? 1 : 0)]); }
-    for (let x = 80; x < 320; x++) { for (let y = DECK; y < DECK + 6; y++) S.put(x, y, y < DECK + 2 ? 0xd8a870 : (x % 26 < 7 ? W[1] : W[3])); if (keel(x) > HOLD + 3) for (let y = HOLD; y < HOLD + 4; y++) S.put(x, y, y < HOLD + 1 ? 0xb88458 : W[2]); }
-    for (const [x, d] of [[42, -1], [358, 1]]) for (let j = 0; j < 40; j++) S.rect(x + d * Math.sin(j / 22) * 9 - 4, DECK - 50 - j * 0.6, 8, 3, j % 2 ? W[1] : W[2]); // stem and stern posts
-    S.rect(PX - 4, 8, 8, DECK - 8, W[2]); S.rect(PX - 4, 8, 2, DECK - 8, W[0]); S.rect(PX - 86, 17, 172, 5, W[1]); S.rect(PX - 86, 17, 172, 1, W[0]);
-    for (let x = PX - 84; x < PX + 84; x++) for (let y = 22; y < 31 + Math.abs(Math.sin((x - PX) / 13)) * 5; y++) S.put(x, y, y > 28 ? 0xb0a08c : 0xe4d4b8); // the sail, furled
-    for (const [a, b] of [[PX, 60], [PX, 340], [PX - 84, 110], [PX + 84, 290]]) S.line(a, a === PX ? 10 : 20, b, DECK - 10, 0x8c7860, 1);
-    for (const [i, x] of [104, 120, 136, 268, 284, 300].entries()) { S.ellipse(x, HOLD - 9, 7, 10, (px) => (px < x - 2 ? 0xc88458 : px < x + 3 ? 0xa0603f : 0x74443a)); S.rect(x - 3, HOLD - 23, 6, 5, 0xb87450); if (i % 2) S.ellipse(x - 8, HOLD - 26, 6, 8, 0x8c5840); }
-    return Array.from({ length: ANG }, (_, a) => { const L = k.layer(SW, SH), c = Math.cos(tilt(a)), q = Math.sin(tilt(a)); for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const dx = x - PX, dy = y - 170, sx = Math.round(PX + dx * c + dy * q), sy = Math.round(170 - dx * q + dy * c); if (sx >= 0 && sy >= 0 && sx < SW && sy < SH && buf[sy * SW + sx] >= 0) L.put(x, y, buf[sy * SW + sx]); } return L; });
+    const whole = D.sculptShip(k, {}), open = D.sculptShip(k, { cutaway: true }), heeled = (L) => Array.from({ length: ANG }, (_, a) => D.heel(k, L, tilt(a), PX, 170));
+    return { back: heeled(whole.back), front: heeled(whole.front), open: heeled(open) };
   }
   function swell(P, t, base, amp, seed, cols, x0, x1) { // one row of heaving water, crest to the bottom of the frame
     for (let x = x0; x < x1; x++) { const y0 = Math.round(base + Math.sin(x / 58 + t * 1.1 + seed) * amp + Math.sin(x / 23 - t * 1.7 + seed * 2) * amp * 0.4); for (let y = y0; y < 270; y++) { const d = y - y0; P.put(x, y, d < 2 && amp > 3 ? cols[0] : d < 5 && amp > 3 && h2(x >> 1, Math.floor(t * 4) + d) > 0.5 ? cols[0] : mixc(cols[1], cols[2], clamp(d / 46 + (bayer(x, y) - 0.5) * 0.16 + (Math.sin((x + d * 3) / 15 + t) > 0.86 ? -0.25 : 0), 0, 1))); } }
@@ -76,27 +69,29 @@
     D.drift(f, t, A.storm, 0.1, 8 + rough * 10, { y: -6, reveal: clamp(rough, 0, 1) });
     const P = f.at(1), sea = [0xd4e8dc, 0x4c7c78, 0x14343c].map((c, i) => mixc([0xffecc0, 0x90b0a8, 0x3c7088][i], c, clamp(rough, 0, 1)));
     swell(P, t * 0.7, 150, 3 + rough * 9, 1, sea.map((c) => mixc(c, 0x8c9c98, 0.3)), 0, 480);
-    const roll = Math.sin(t * 0.85) * rough, a = clamp(Math.round(3 + roll * 3), 0, 6), bob = Math.round(Math.sin(t * 1.1 + 1) * (1 + rough * 6)), sx = 40, sy = 34 + bob;
-    f.layer(A.ship[a], 1, { x: sx, y: sy });
+    const roll = Math.sin(t * 0.85) * rough, a = clamp(Math.round(3 + roll * 3), 0, 6), bob = Math.round(Math.sin(t * 1.1 + 1) * (1 + rough * 6)), sx = 40, sy = 22 + bob, open = s.track('open', n === 5 || n === 6 ? 1 : 0, 1.6);
+    f.layer(A.ship.back[a], 1, { x: sx, y: sy }); if (open > 0.02) f.layer(A.ship.open[a], 1, { x: sx, y: sy, reveal: open });
     const cx = sx + PX, on = (x, row) => { const dx = x - cx; return Math.round(sy + 170 + (row - 170) + dx * Math.tan(tilt(a))); };
     // the hold: Jonah asleep under the deck (1:5-6); a lamp swings there
-    const lx = cx - 6 + Math.round(roll * 5), ly = on(cx, DECK) + 15; P.line(cx - 6, ly - 9, lx, ly, 0x8c7860, 1); D.fire(P.as('lamp'), t, lx, ly + 3, 1, 5, 1); f.light(lx, ly + 10, 96, 1.05, 1); f.light(cx, on(cx, DECK) - 30, 170, 0.75, 1);
+    const lx = cx - 6 + Math.round(roll * 5), ly = on(cx, DECK) + 12; if (open > 0.02) { P.line(cx - 6, ly - 9, lx, ly, 0x8c7860, 1); D.fire(P.as('lamp'), t, lx, ly + 3, 1, 5, 1); f.light(lx, ly + 14, 100, 0.55 * open, 1); } f.light(cx, on(cx, DECK) - 20, 190, 0.6 - open * 0.25, 1);
     const c = {}, deck = (x, o) => ({ x, y: on(x, DECK), scale: 2, ...o }), hold = (x, o) => ({ x, y: on(x, HOLD), scale: 2, ...o }), J = n >= 7;
     if (n <= 6) c.jonah = hold(cx + 24, { dir: -1, pose: n === 6 && v > 1.8 ? 'sit' : 'lie', blink: !(n === 6 && v > 1.8) });
     else if (n <= 15) c.djonah = { person: 'jonah', ...deck(n === 15 ? cx + 96 : cx + 26, { dir: n === 9 || n >= 12 ? 1 : -1, look: n === 9 ? 'up' : n === 7 || n === 10 || n === 14 ? 'down' : 'ahead', pose: n === 13 ? 'sit' : 'stand', hand: { 8: [4, -9], 9: [6, -21], 12: [10, -13] }[n] || null }) };
     if (n === 6) c.master = { person: 'phichol', ...hold(cx - 14, { dir: 1, hand: [9, -12] }) };
-    if (cast) { delete c.djonah; const u = clamp((v - 1.6) / 1.3, 0, 1), x = cx + 104 + u * 62, y = on(cx + 96, DECK) - Math.sin(u * Math.PI * 0.8) * 34 + u * u * 92; if (u < 1) D.person(D.scaled(P, x, y, 2), x, y, { who: 'jonah', dir: 1, hand: [8, -22], frame: t }); else if (v < 5) for (let i = 0; i < 26; i++) { const g = (v - 2.9) * 1.6, dx = (h2(i, 7) - 0.5) * 60 * g; P.glow(x + dx, 214 - Math.sin(clamp(g / 2, 0, 1) * Math.PI) * (12 + h2(i, 8) * 26), 0xe8fcf4, 0.95); } }
+    if (cast) delete c.djonah;
     const M = ['lot', 'japheth', 'jabal', 'cainan', 'shem', 'nahor'];
     for (let i = 0; i < 6; i++) { if (n === 6 && i === 5) continue; const x0 = cx + [-108, -76, -46, 56, 84, 112][i], toss = n === 5 && i % 2 === 0, row = n === 13;
-      c[`m${i}`] = { person: M[i], ...deck(n === 7 ? cx + [-60, -36, -12, 56, 80, 104][i] : n === 15 ? cx + [-108, -76, -46, 62, 82, 44][i] : x0, { dir: n === 5 || n === 13 ? (i < 3 ? -1 : 1) : x0 < cx + 26 ? 1 : -1, pose: row ? 'sit' : n === 14 || n === 16 ? 'kneel' : (n === 7 && i % 2) || (n === 4 && i % 3 === 1) ? 'kneel' : 'stand', look: n === 14 || n === 16 || (n === 5 && !toss) ? 'up' : n === 7 ? 'down' : 'ahead', hand: toss ? [9, (t + i) % 1.6 < 0.7 ? -20 : -12] : n === 5 ? [5, -21] : row ? [9 + Math.round(Math.sin(t * 2.2) * 3), -8] : n === 14 || n === 16 ? [6, -19] : n === 15 && i > 2 ? [9, -15] : n === 4 ? [8, -14] : n === 10 && i % 2 ? [3, -19] : n === 8 || n === 11 ? (i % 2 ? [9, -13] : null) : null }) }; }
+      c[`m${i}`] = { person: M[i], ...deck(n === 7 ? cx + [-60, -36, -12, 56, 80, 104][i] : n === 15 ? cx + [-108, -76, -46, 62, 82, 44][i] : x0, { dir: n === 5 || n === 13 ? (i < 3 ? -1 : 1) : x0 < cx + 26 ? 1 : -1, pose: n === 14 || n === 16 ? 'kneel' : (n === 7 && i % 2) || (n === 4 && i % 3 === 1) ? 'kneel' : 'stand', look: n === 14 || n === 16 || (n === 5 && !toss) ? 'up' : n === 7 ? 'down' : 'ahead', hand: toss ? [9, (t + i) % 1.6 < 0.7 ? -20 : -12] : n === 5 ? [5, -21] : row ? [9 + Math.round(Math.sin(t * 2.2) * 3), -8] : n === 14 || n === 16 ? [6, -19] : n === 15 && i > 2 ? [9, -15] : n === 4 ? [8, -14] : n === 10 && i % 2 ? [3, -19] : n === 8 || n === 11 ? (i % 2 ? [9, -13] : null) : null }) }; }
     if (n === 7 && c.djonah) c.djonah.x += 4;
     const start = { jonah: cx + 24, djonah: cx + 26, master: cx - 60 }; for (let i = 0; i < 6; i++) start[`m${i}`] = cx + [-108, -76, -46, 56, 84, 112][i];
     D.drawCast(f, s, A.mem, c, start, { walk: () => ({ pace: 70, max: 1.6 }), fade: 0.7, wind: 0.3 + rough * 0.3 });
-    if (n === 5) for (let i = 0; i < 4; i++) { const u = (t * 0.55 + i / 4) % 1, side = i % 2 ? 1 : -1, x = cx + side * (120 + u * 78), y = on(cx + side * 120, DECK) - 44 - Math.sin(u * 2.6) * 34 + u * u * 118; P.ellipse(x, y, 7, 8, (px) => (px < x ? 0xc88458 : 0x7c4c3c)); }
-    if (n === 7) { const x = cx + 20; for (let i = 0; i < 3; i++) P.rect(x - 12 + i * 6, on(cx + 14, DECK) - 3, 4, 3, i === 1 && v > 1.6 ? 0xffe890 : 0xf0e4d0); if (v > 1.6) f.light(cx + 30, on(cx + 26, DECK) - 30, 60, 0.8, 1); }
-    const oars = s.track('oars', n === 13 ? 1 : 0, 0.8); if (oars > 0.02) { const O = f.at(1, { reveal: oars }), g = Math.sin(t * 2.2) * 12; for (let i = 0; i < 6; i++) { const x = cx + [-108, -76, -46, 56, 84, 112][i]; O.line(x, on(x, DECK) - 8, x - 26 + g, 236, 0xc89868, 2); O.rect(x - 30 + g, 230, 8, 12, 0xa87850); } }
     if (n === 16) { D.fire(P.as('altar'), t, cx + 24, on(cx + 24, DECK) - 6, 6, 13, 1); P.rect(cx + 14, on(cx + 24, DECK) - 7, 20, 7, 0xb8a898); f.light(cx + 24, on(cx, DECK) - 14, 70, 0.8, 1); }
-    swell(P, t, 226, 2 + rough * 8, 4, sea, 0, 480);
+    if (open < 0.98) f.layer(A.ship.front[a], 1, { x: sx, y: sy, reveal: 1 - open });
+    if (cast) { const u = clamp((v - 1.6) / 1.3, 0, 1), x = cx + 104 + u * 62, y = on(cx + 96, DECK) - Math.sin(u * Math.PI * 0.8) * 34 + u * u * 92; if (u < 1) D.person(D.scaled(P, x, y, 2), x, y, { who: 'jonah', dir: 1, hand: [8, -22], frame: t }); else if (v < 5) for (let i = 0; i < 26; i++) { const g = (v - 2.9) * 1.6, dx = (h2(i, 7) - 0.5) * 60 * g; P.glow(x + dx, 214 - Math.sin(clamp(g / 2, 0, 1) * Math.PI) * (12 + h2(i, 8) * 26), 0xe8fcf4, 0.95); } }
+    if (n === 5) for (let i = 0; i < 4; i++) { const u = (t * 0.55 + i / 4) % 1, side = i % 2 ? 1 : -1, x = cx + side * (120 + u * 78), y = on(cx + side * 120, DECK) - 44 - Math.sin(u * 2.6) * 34 + u * u * 118; if (i < 2) { P.ellipse(x, y, 5, 7, (px) => (px < x - 1 ? 0xd49464 : px < x + 2 ? 0xac6844 : 0x7c4838)); P.rect(x - 2, y - 10, 5, 4, 0xc08458); } else { P.rect(x - 7, y - 5, 14, 10, 0xc8b088); P.rect(x - 7, y + 2, 14, 3, 0x98805c); P.rect(x - 3, y - 5, 1, 10, 0x6c5440); P.rect(x + 3, y - 5, 1, 10, 0x6c5440); } }
+    if (n === 7) { const x = cx + 20; for (let i = 0; i < 3; i++) P.rect(x - 12 + i * 6, on(cx + 14, DECK) - 3, 4, 3, i === 1 && v > 1.6 ? 0xffe890 : 0xf0e4d0); if (v > 1.6) f.light(cx + 30, on(cx + 26, DECK) - 30, 60, 0.8, 1); }
+    const oars = s.track('oars', n === 13 ? 1 : 0, 0.8); if (oars > 0.02) { const O = f.at(1, { reveal: oars }), g = Math.sin(t * 2.2) * 12; for (let i = 0; i < 6; i++) { const x = cx + [-108, -76, -46, 56, 84, 112][i]; const y0 = on(x, DECK + 6), y1 = 222 + bob * 0.3; O.rect(x - 2, y0 - 2, 5, 5, 0x3c2828); O.line(x, y0, x - 24 + g, y1, 0xd8a870, 2); O.line(x - 24 + g, y1, x - 28 + g * 1.15, y1 + 12, 0xa87850, 4); } }
+    swell(P, t, 208 + open * 28, 2 + rough * (7 - open * 5), 4, sea, 0, 480); // she sits deep in the water, except when we look below
     A.rough = rough;
   }
 
@@ -110,23 +105,19 @@
     for (let i = 0; i < 90; i++) { const x = h2(i, 41) * 520, y = DEEP - 8 - h2(i, 42) * 30, r = 5 + h2(i, 43) * 9; L.ellipse(x, y, r * 1.5, r, (px, py) => (py < y - r * 0.4 ? 0x6c8c90 : 0x243c50)); }
     return L;
   }
-  function fish(L, w, h) { // the great fish, facing left, its mouth open
-    for (let x = 0; x < w * 0.86; x++) { const u = x / (w * 0.86), half = h * 0.47 * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.14)) ** 0.62 * (1 - u * u * 0.35), cy = h * 0.5 + Math.sin(u * 3) * 4; for (let d = -half; d < half; d++) { const y = cy + d, m = d / half, jaw = u < 0.27 && Math.abs(d - h * 0.05) < (0.27 - u) * h * 0.98; if (jaw) { if (u > 0.09) L.put(x, y, mixc(0x20101c, 0x7c3444, clamp((u - 0.09) * 2 + (bayer(x, Math.round(y)) - 0.5) * 0.1, 0, 0.5))); continue; } const spot = h2(x >> 2, Math.round(y) >> 2) > 0.93; L.put(x, y, m < -0.72 ? 0x90bcc0 : m < 0.24 ? (spot ? 0x90b8bc : mixc(0x4c7c90, 0x28485c, clamp((m + 0.72) * 0.9 + (vnoise(x / 13, y / 5, 4430) - 0.5) * 0.7, 0, 1))) : Math.floor(y) % 6 < 1 ? 0x7c9c9c : mixc(0xb8d0c4, 0x6c8c94, clamp((m - 0.24) * 1.1, 0, 1))); } }
-    for (let i = 0; i < 9; i++) { const x = w * (0.02 + i * 0.025); for (const s of [-1, 1]) L.poly([[x, h * 0.55 + s * (0.27 - x / (w * 0.86)) * h * 0.94], [x + 5, h * 0.55 + s * (0.27 - x / (w * 0.86)) * h * 0.94], [x + 2, h * 0.55 + s * ((0.27 - x / (w * 0.86)) * h * 0.94 - 6)]], 0xf4f0dc); }
-    L.ellipse(w * 0.235, h * 0.27, 7, 6, 0xf0e4b0); L.ellipse(w * 0.23, h * 0.27, 3, 4, 0x141820); for (let g = 0; g < 4; g++) for (let a = -1; a < 1; a += 0.04) L.put(w * (0.35 + g * 0.022) + Math.cos(a) * 9, h * 0.52 + Math.sin(a) * h * 0.24, 0x1c3448);
-    L.poly([[w * 0.8, h * 0.5], [w - 1, h * 0.04], [w * 0.93, h * 0.5], [w - 1, h * 0.96]], (x, y) => (Math.floor((x + Math.abs(y - h / 2)) / 5) % 2 ? 0x3c6478 : 0x2c4c60)); L.poly([[w * 0.44, h * 0.09], [w * 0.62, -2], [w * 0.68, h * 0.14]], 0x34586c); L.poly([[w * 0.42, h * 0.66], [w * 0.58, h * 0.98], [w * 0.5, h * 0.62]], 0x54849a);
-    return L;
-  }
   function deep(f, s, A, t, v, n) {
     const cy = s.track('sink', { 17: 90, 20: 0, 21: 120, 22: 236, 23: 366 }[n] ?? 90, 3.4); f.camera(0, cy); D.overcast(f); f.layer(A.deep, 1, { x: -20, y: 0 });
-    const P = f.at(1), x = 226, y = Math.round(cy + (n === 23 ? 214 : 196) + Math.sin(t * 0.9) * 4);
+    const P = f.at(1), x = 226, y = Math.round(cy + (n === 23 ? 214 : n === 17 ? 204 : 196) + Math.sin(t * 0.9) * 4);
     // fronds: far ones behind him, and those wrapped about his head (2:5)
     for (let i = 0; i < 15; i++) { const bx = 14 + i * 33, len = 70 + h2(i, 44) * 90; for (let j = 0; j < len; j++) P.rect(bx + Math.sin(j / 17 + t * 0.9 + i) * (3 + j / 16), 500 - Math.abs(bx - 240) * 0.3 - j, 3, 1, j % 9 < 4 ? 0x3c7c5c : 0x2c5c4c); }
-    const taken = n === 17 && v > 4.4;
-    if (!taken || v < 4.9) D.person(D.scaled(f.at(1, { reveal: n === 17 ? clamp((4.9 - v) * 2, 0, 1) : 1 }), x, y, 3), x, y, { who: 'jonah', dir: n === 17 ? 1 : -1, look: n === 21 || n === 23 ? 'up' : 'down', wind: Math.sin(t) * 0.5, hand: n === 21 ? [6, -25] : n === 20 ? [9, -18] : n === 22 ? [4, -22] : [7, -21], blink: n === 22 });
-    f.light(x, y - 40, 110, n === 23 ? 0.9 : 0.6, 1);
+    const him = () => {
+      const taken = n === 17 && v > 4.4;
+      if (!taken || v < 4.9) D.person(D.scaled(f.at(1, { reveal: n === 17 ? clamp((4.9 - v) * 2, 0, 1) : 1 }), x, y, n === 17 ? 2 : 3), x, y, { who: 'jonah', dir: n === 17 ? 1 : -1, look: n === 21 || n === 23 ? 'up' : 'down', wind: Math.sin(t) * 0.5, hand: n === 21 ? [6, -25] : n === 20 ? [9, -18] : n === 22 ? [4, -22] : [7, -21], blink: n === 22 });
+    };
+    if (n !== 17) him();
+    f.light(x, y - 40, 110, n === 23 ? 0.9 : n === 17 ? 0.3 : 0.6, 1);
     const weed = s.track('weed', n === 22 || n === 23 ? 1 : 0, 2.5); if (weed > 0.02) { const Q = f.at(1, { reveal: weed }).as('weeds'); for (let w = 0; w < 3; w++) for (let j = 0; j < 96; j++) { const a = j / 8 + w * 2, loose = Math.max(0, j - 46); Q.rect(x + Math.sin(loose ? 46 / 8 + w * 2 + Math.sin(loose / 13 + t) * 0.4 : a) * (13 + loose * 0.5), y - 72 + (loose ? 24 - loose * 0.9 + w * 4 : j * 0.5) + Math.cos(a) * 2, 3, 2, Math.cos(a) > -0.2 ? (j % 8 < 4 ? 0x7cb074 : 0x4c8458) : 0x2c5444); } }
-    if (n === 17) { const u = clamp((v - 0.5) / 4, 0, 1), fx = Math.round(520 - (1 - (1 - u) ** 2) * 372 + (v > 5 ? 0 : 0)); f.layer(A.fish, 1, { x: fx, y: Math.round(cy + 82 + Math.sin(t * 0.8) * 3) }); f.at(1).as('fish'); f.light(fx + 90, cy + 130, 150, 0.7, 1); }
+    if (n === 17) { const u = clamp((v - 0.5) / 4, 0, 1), fx = Math.round(520 - (1 - (1 - u) ** 2) * 406); const shut = clamp((v - 4.5) / 0.7, 0, 1); f.layer(A.fish[Math.round((1 - shut) * 2)], 1, { x: fx, y: Math.round(cy + 26 + Math.sin(t * 0.8) * 3) }); f.at(1).as('fish'); f.light(fx + 110, cy + 120, 170, 0.3, 1); him(); }
     if (n === 21) f.light(240, cy + 10, 220, 0.9, 1);
     A.cy = cy; A.deepN = n;
   }
@@ -156,8 +147,8 @@
   }
   function shore(f, s, A, t, v) {
     f.camera(0); D.shine(f, 392, 70, { r: 15, halo: 140 }); f.layer(A.shore, 1, { x: -40 });
-    const out = v > 1.2; f.layer(A.fishR, 1, { x: Math.round(-146 - (v > 3.4 ? Math.min(150, (v - 3.4) * 18) : 0)), y: 104 + Math.round(Math.sin(t * 0.9) * 2) }); const P = f.at(1);
-    for (let x = 0; x < 260; x++) { const y0 = 226 + Math.sin(x / 19 + t * 1.6) * 3 + (x > 150 ? (x - 150) * 0.42 : 0); for (let y = Math.round(y0); y < 262; y++) P.put(x, y, y < y0 + 2 ? 0xfff8e4 : mixc(0x8cb0b4, 0x3c7488, (y - y0) / 30 + (bayer(x, y) - 0.5) * 0.2)); }
+    const out = v > 1.2; f.layer(A.fishR[Math.round(2 * (1 - clamp((v - 4.2) / 1.2, 0, 1)))], 1, { x: Math.round(-300 - (v > 5 ? Math.min(190, (v - 5) * 18) : 0)), y: 84 + Math.round(Math.sin(t * 0.9) * 2) }); const P = f.at(1);
+    for (let x = 0; x < 260; x++) { const y0 = 226 + Math.sin(x / 19 + t * 1.6) * 3 + (x > 150 ? (x - 150) * 0.42 : 0); for (let y = Math.round(y0); y < 270 && (x < 214 || y < 262); y++) P.put(x, y, y < y0 + 2 ? 0xfff8e4 : mixc(0x8cb0b4, 0x3c7488, (y - y0) / 30 + (bayer(x, y) - 0.5) * 0.2)); }
     if (out && v < 4) for (let i = 0; i < 40; i++) { const u = (v - 1.2) * 0.7 - h2(i, 46) * 0.5; if (u > 0 && u < 1) P.glow(212 + u * 120 * (0.6 + h2(i, 47) * 0.6), 176 - Math.sin(u * Math.PI) * 30 + u * 56 + h2(i, 48) * 16, 0xe8fcf4, 0.9); }
     if (out) D.drawCast(f, s, A.mem, { sjonah: { person: 'jonah', x: 344, y: 246, scale: 4, dir: 1, pose: v < 3 ? 'lie' : 'kneel', look: v < 3 ? 'down' : 'up', hand: v < 3 ? null : [7, -17], fade: 0.5 } }, { sjonah: 344 }, { wind: 0.4 });
   }
@@ -196,9 +187,9 @@
       '2:10': 'The LORD speaks to the fish, and it puts Jonah out on dry land.',
     },
     setup(k) {
-      const storm = k.layer(620, 96), fl = k.layer(330, 170), fr = k.layer(330, 170); D.paintCloud(storm, 'bars', 4460, [0x6c7c80, 0x4c5c64, 0x303e48], 1); fish(fl, 330, 170);
-      fish(D.shapes({ put: (x, y, c) => fr.put(329 - Math.round(x), Math.round(y), typeof c === 'function' ? c(Math.round(x), Math.round(y)) : c) }), 330, 170);
-      return { mem: {}, hill: paintHill(k), joppa: paintJoppa(k), ship: paintShip(k), deep: paintDeep(k), belly: paintBelly(k), shore: paintShore(k), storm, fish: fl, fishR: fr, fig: D.paintPlant(k, 'oak', 4461, 0.9) };
+      const storm = k.layer(620, 96); D.paintCloud(storm, 'bars', 4460, [0x6c7c80, 0x4c5c64, 0x303e48], 1);
+      const fish = [0, 0.5, 1].map((gape) => D.sculptWhale(k, { gape, view: { w: 490, h: 250, at: [222, 120], scale: 1.24 } })), fishR = fish.map((L) => D.flip(k, L));
+      return { mem: {}, hill: paintHill(k), joppa: paintJoppa(k), ship: paintShip(k), deep: paintDeep(k), belly: paintBelly(k), shore: paintShore(k), storm, fish, fishR, fig: D.paintPlant(k, 'oak', 4461, 0.9) };
     },
     frame(f, s, A) {
       const t = s.now, v = s.vt, n = num(s.cur), where = placeOf(n);

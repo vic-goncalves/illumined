@@ -147,3 +147,22 @@ Nothing here has a default look: the shape, palette and texture are arguments. T
 Timed moments: never use `s.since(ref)` for something that should already be complete when the reader
 arrives by a skip (it counts from arrival). Use a track whose target becomes 1 once the moment is due:
 `s.track(key, s.reached(ref) && !(s.is(ref) && s.vt < delay) ? 1 : 0, dur)`.
+
+## Solid things: `solid.js` and `objects.js`
+
+`D.sculpt(k, { w, h, at, scale, parts, yaw, pitch, light, split })` models a thing in three dimensions and returns a
+layer. Call it in `setup` only: a large one takes 0.2 to 0.4 seconds, so keep a scene's total under about 1.5s, and
+get variations with `D.heel` (turned), `D.flip` (mirrored) and `D.stamp` (onto another layer) instead of modelling again.
+
+- Axes, in art pixels: x right, y up, z toward the reader. `at` is where [0, 0, 0] falls in the layer.
+- `yaw` turns it (positive shows more of its left end), `pitch` looks down on it. `split: z` returns `{ back, front }`: draw
+  `back`, then the people, then `front`.
+- A part is `{ form, ramp, mark, thin }`. `ramp` is `D.ramp(light, middle, dark)`. `mark(x, y, z, nx, ny, nz)` returns a number
+  to darken (+) or lighten (-) by, for seams, folds and grain, or another ramp. `thin` parts cast no shadow.
+- Forms, in `D.solid`: `ball(centre, radii)`, `limb(from, to, r1, r2)`, `box(centre, halves, rounding)`,
+  `turned(foot, [[height, radius], ...])` for anything made on a wheel or lathe, `tube(points, radii)`,
+  `blend(spread, ...forms)` for flesh and clay, `cut(form, ...away)`, `mirror(form)` for the far side, and
+  `form(distance, centre, radius)` for anything else (a hull). A distance must never be more than the true one: multiply by
+  0.6 if holes appear.
+- Things ready made, in `objects.js`: `sculptShip({ cutaway })`, `sculptWhale({ gape })`, `sculptBull({ ramp })`, `sculptZiggurat`,
+  `sculptThrone({ robe })`, `sculptBooth`, and the form `D.jarForm(x, y, z, size)`. All take `view` to change size and angle.
