@@ -36,6 +36,9 @@ Painters, all in the cookbook: `D.paintTabernacle` (the tent from the side), `D.
   hillside by an oak, through a day, a night, the morrow and the third day; a herd on a golden brow before a great low sun. Its own: the days passing, fire on Sinai.
 - 8, `priests-ordained`, dawn to the seventh dawn: a long hillside the congregation comes down to the tent in the valley; the court looking north, the
   tent, laver and altar in one wide world under a great oak behind the wall. Its own: the high priest's garments, put on piece by piece.
+- 9, `altar-fire`, dawn to dusk: a green bowl of hills with the people on both its slopes and the tent at its heart, under one red mountain; the altar
+  on a green mound with an earthen ramp, before blue cliffs and a pink tamarisk. Its own: the ramp, and fire running from the tent to the altar.
+- New in 9: `D.highPriest` (shared), Aaron in all his garments. On the mound people walk in two lanes, one `drawCast` for each.
 - New in 8, in its scene: `paintLaver`, `vestments` (blue robe, ephod, breastplate, mitre) with `clothed` to put them on a cast entry; Nadab `son`, Abihu `seth`.
 - New in 7, in its scene: `loaf`, `wafers`, `meat`, `hide`, all for `held`. `D.smooth` does not clamp: a land line made with it swings up past its end.
 - Next time: `stone` marks above 0.7 turn a ground to rubble; carried things need 15 pixels or more, darker than what is behind them.

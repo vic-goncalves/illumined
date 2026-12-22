@@ -125,6 +125,7 @@ A grazing flock: `D.drawFlock(f, t, 'sheep', 12, [x0, x1, y0, y1], { seed: 5, sc
   `WIDE ROOF FLOOR`), the others go to `D.place` at about (82, 230), (258, 222), (404, 226); `D.drawLamps(P, t, 82, 230)` lights the lampstand. Used in `sin-offering.js`.
 - `D.drawVessel(P, x, y, half, fat, kidneys)` a bronze bowl or dish; `D.paintAshHeap(k)` for `D.place`; the camp from a hill: `D.paintCamp(k, [cols, cols])`, then
   `D.drawCamp(f, t, camp, x, y, depth, dark, (i) => lampLit)`, 280 px wide, all in `sin-offering.js`.
+- `D.highPriest(entry)` puts the robe, ephod, breastplate and mitre on a cast entry that has a `name`, `scale` and `hand`; `held` still works. Used in `altar-fire.js`.
 - `D.drawArk(f, t, x, y, dir, k, still)` the ark of the covenant on its poles; `D.drawHorse(P, x, y, k, dir, [lit, body, shade], t, run)`; `D.paintArk` Noah's.
 - `D.paintShip`, `paintWhale`, `paintBull`, `paintThrone`, `paintBooth`, `paintJar`, `paintZiggurat`, `paintCityWall`: see the end of `engine.md`.
 

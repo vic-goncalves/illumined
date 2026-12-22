@@ -624,4 +624,46 @@
     if (dark > 0.1) f.light(x - 9, y - 27, 60, dark * 0.8, depth);
     P.rect(x - 40, y - 6, 88, 6, white);
   };
+
+  // The high priest's garments (Exodus 28): the blue robe with its bells, the ephod, the breastplate of twelve stones, the mitre
+  // and its golden plate. Give it a cast or crowd entry with its own `name`, `scale` and `hand`; they are drawn over the body.
+  const ROBE = [0x5c84d8, 0x3a58ac, 0x263a78], GOLD = 0xffdc78, GILT = 0xd49c38, SCARLET = 0xd04840;
+  const STONES = [0xe04840, 0x48b070, 0x4878e0, 0xf0f0ff, 0xa058c8, 0x40b8c0];
+  function vestments(put, drop) {
+    const low = drop ? -7 : -3;
+    for (let dy = -18; dy <= low; dy++) {
+      const back = dy > -11 ? -4 : -3;
+      for (let dx = back; dx <= 3; dx++) {
+        let c = ROBE[dx <= back + 1 ? 2 : dx === 3 ? 0 : 1];
+        if (dy === low) c = D.mod(dx, 2) ? GOLD : SCARLET;
+        else if (dy <= -8 && dx >= -3) c = dx === -3 ? GILT : [GOLD, 0x784898, GILT, SCARLET][D.mod(dy, 4)];
+        put(dx, dy + drop, c);
+      }
+    }
+    for (let dy = -17; dy <= -12; dy++) for (let dx = 0; dx <= 4; dx++) {
+      put(dx, dy + drop, dx % 2 === 1 && D.mod(dy, 2) === 0 ? STONES[D.mod(dx + dy * 2, 6)] : dx === 0 || dy === -12 ? GILT : GOLD);
+    }
+    for (let dy = -30; dy <= -27; dy++) for (let dx = -3; dx <= 2; dx++) {
+      if (dy === -30 && (dx === -3 || dx === 2)) continue;
+      put(dx, dy + drop, dy === -27 && dx >= 0 ? (dx === 1 ? 0xfff4c0 : GOLD) : D.mod(dx + dy * 2, 4) === 0 || dx === -3 ? 0xc8c0c4 : 0xfffaf0);
+    }
+  }
+  D.highPriest = function (entry) {
+    const hand = entry.hand || [-1, -10], drop = entry.pose === 'kneel' ? 6 : 0, k = entry.scale || 1, carry = entry.held;
+    return {
+      cloth: ROBE, ...entry, hand,
+      held(P, hx, hy, dir) {
+        const x = hx - dir * hand[0] * k, y = hy - hand[1] * k, S = D.scaled(P.as ? P.as(entry.name) : P, x, y, k);
+        const put = (dx, dy, c) => S.put(x + dir * dx, y + dy, c);
+        vestments(put, drop);
+        const from = -18 + drop, reach = Math.max(Math.abs(hand[0]), Math.abs(hand[1] - from), 1);
+        for (let i = 0; i <= reach; i++) {
+          const u = i / reach, ax = Math.round(hand[0] * u), ay = Math.round(from + (hand[1] - from) * u);
+          put(ax, ay, u > 0.75 ? 0xc88a64 : ROBE[u > 0.4 ? 1 : 0]);
+          put(ax - 1, ay, u > 0.75 ? 0xa86a4c : ROBE[2]);
+        }
+        if (carry) carry(P, hx, hy, dir);
+      },
+    };
+  };
 })(globalThis.Diorama);
