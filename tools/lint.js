@@ -1,7 +1,8 @@
 // Catches what used to need a careful look at every frame, so only flagged frames need looking at.
 //   node tools/lint.js [sceneId] [--verbose] [--fresh]
 // Per verse: figures cut off at the screen edge or lost against what is behind them, and verses
-// that look the same as the verse before (the choreography forgot one). Per scene: how many of its
+// that look the same as the verse before (the choreography forgot one). Per scene: mountains and trees cut off
+// flat because they were painted too tall for their layer, and how many of its
 // verses could pass for a verse of another scene in the same book.
 // Comparing scenes needs a thumbnail of every verse; those are kept in .cache/lint and only
 // rendered again when the scene or the code it is drawn with changes (--fresh renders them all).
@@ -13,6 +14,7 @@ const path = require('path');
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const { eachVerseFrame } = require('./frames');
 const { ROOT, loadScenes, loadOutline } = require('./load');
+const { watchPainters, watchFrames, flatTops } = require('./flat-tops');
 
 // Thresholds, set from the painted scenes: see the paint-scene skill for what each one means.
 const MIN_CONTRAST = 15; // median distance from a figure's colours to the closest colour around it, 0-441
@@ -28,8 +30,11 @@ const SKY = 6 * TW * 3; // the thumbnail's top six rows are left out: one clear 
 // Returns id -> { book, thumbs: one thumbnail per verse, logs, warnings }.
 function renderScenes(ids, checks, verbose) {
   checks = new Set(checks);
-  const scenes = new Map();
+  const scenes = new Map(), drawn = new Map(), flat = new Set();
   let prev = null;
+  const loaded = loadScenes();
+  watchPainters(loaded);
+  for (const def of loaded.scenes) if (checks.has(def.id)) drawn.set(def.id, watchFrames(def));
   eachVerseFrame(ids, SECS, ({ D, seg, def, ref, rgba, stage, t }) => {
     if (!scenes.has(def.id)) scenes.set(def.id, { book: seg.code, thumbs: [], logs: [], warnings: [] });
     const sc = scenes.get(def.id), warnings = sc.warnings, log = (line) => { if (verbose) sc.logs.push(line); };
@@ -77,6 +82,12 @@ function renderScenes(ids, checks, verbose) {
       if (!wanderers.has(name) && (x0 <= 0 || x1 >= W - 1)) warnings.push(`${where}  ${name} is cut off at the ${x0 <= 0 ? 'left' : 'right'} edge`);
       // visions are drawn faint on purpose
       if (name !== 'vision' && visible.size > 12 && contrast < MIN_CONTRAST) warnings.push(`${where}  ${name} blends into what is around it (contrast ${contrast.toFixed(0)} < ${MIN_CONTRAST})`);
+    }
+
+    if (checking) for (const { what, L, run } of flatTops(D, stage, drawn.get(def.id))) {
+      if (flat.has(L)) continue; // once for each layer, at the first verse that shows it
+      flat.add(L);
+      warnings.push(`${where}  ${what} is cut off flat at the top of its layer, ${run} pixels wide: lower it or make the layer taller`);
     }
 
     // rendered after the figure checks: rendering replaces the figures the stage remembers

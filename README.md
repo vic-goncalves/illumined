@@ -61,4 +61,5 @@ Google sign-in goes through `server/`, a small Cloudflare Worker with a D1 datab
 - Settings, Debug: puts a button on every scene (key X) to flag it for redesign. The setting and the flags stay in this browser; Copy in Settings gives the list.
 - `PLAYWRIGHT=<path to playwright-core> node test/scenes.js`: the Scenes page, which tracks how much of each book is painted.
 - `PLAYWRIGHT=<path to playwright-core> node test/flags.js`: flagging scenes for redesign.
+- `node test/helpers.js`: the shared one-line painters (grass, crowds, flocks, the altar's fire, held things) and the lint's flat-top check.
 - `node test/plans.js`: the rules for passages, plans and coverage.

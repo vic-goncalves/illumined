@@ -346,7 +346,7 @@
 // Cattle, sheep and goats true to size, for the scenes of the offerings.
 (function (D) {
   'use strict';
-  const { vnoise } = D;
+  const { h2, vnoise, clamp } = D;
   const FACE = [0xa47c60, 0x7c5848, 0x5c4038, 0x402c2c, 0x2c2024];
 
   // ================================================================ the beasts, from the side, facing right
@@ -421,6 +421,36 @@
     }
   };
   D.gait = (t, walking) => (walking ? (Math.floor(t * 4) % 2 ? 'one' : 'two') : 'stand');
+
+  // A flock spread over the box [x0, x1, y0, y1] in loose knots: each grazes, lifts its head, and walks on a few steps.
+  // kind: a D.creature that grazes ('sheep', 'goat', ...), or what D.beasts returned. o: seed, scale (of a creature).
+  D.drawFlock = function (f, t, kind, count, [x0, x1, y0, y1], o) {
+    const { seed = 5, scale = 1 } = o || {}, knots = Math.ceil(count / 4), beasts = typeof kind !== 'string', P = f.at(1);
+    const step = 5 * scale * (beasts ? 2 : 1), WALK = 0.22, flock = [];
+    for (let i = 0; i < count; i++) {
+      const r = (n) => h2(i, seed * 19 + n), knot = i % knots, middle = (knot + 0.2 + h2(knot, seed) * 0.6) / knots;
+      const home = x0 + clamp(middle + (r(1) - 0.5) * 0.9 / knots, 0, 1) * (x1 - x0), y = Math.round(y0 + r(2) * (y1 - y0));
+      const turn = t / (8 + r(3) * 6) + r(4) * 2, u = turn % 1, dir = Math.floor(turn) % 2 ? -1 : 1, gone = Math.min(1, u / WALK);
+      const x = Math.round(clamp(home + dir * step * (gone * 2 - 1), x0, x1));
+      flock.push({ x, y, dir, walking: u < WALK, up: u > 0.55 && u < 0.7 });
+    }
+    for (const { x, y, dir, walking, up } of flock.sort((a, b) => a.y - b.y)) {
+      if (beasts) D.drawBeast(f, kind, x, y, { dir, pose: walking || up ? D.gait(t, walking) : 'graze' });
+      else D.creature(scale > 1 ? D.scaled(P, x, y, scale) : P, kind, x, y, { dir, pose: walking || up ? undefined : 'graze', frame: walking ? t * 3 : 0 });
+    }
+  };
+
+  // The altar L (from D.paintAltar) standing at (x, foot row y) with its fire in it: k 0 is out, 0.2 embers, 1 a blaze.
+  // Returns the [x, row] its smoke rises from, for D.rise.
+  D.drawAltar = function (f, t, L, x, y, k) {
+    const w = L.w - 4, rim = y - L.h + 1 + Math.round(w * 0.12), tall = 6 + w * (0.1 + 0.45 * k);
+    if (k > 0.02) {
+      D.fire(f.at(1).as('fire'), t, x, rim + Math.min(3, Math.round(w * 0.08)), Math.round(w * (0.2 + 0.14 * k)), Math.round(tall), 1);
+      f.light(x, rim - 4, Math.min(130, w * (1 + 1.4 * k)), 0.3 + 0.6 * k + Math.sin(t * 7) * 0.04, 1);
+    }
+    D.place(f, L, x, y);
+    return [x, Math.round(rim - tall * 0.5)];
+  };
 })(globalThis.Diorama);
 
 // The court seen from its gate, and the holy place within (Exodus 26:31-37, 27:9-19, 30:1-6).

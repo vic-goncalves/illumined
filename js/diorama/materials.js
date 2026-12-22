@@ -45,11 +45,13 @@
   // Draws a scene's people. cast: { key: { x, dir, pose, ...D.person options } } for whoever is in the
   // picture now; anyone missing dissolves away, anyone new dissolves in where they first stand
   // (start[key]), and anyone whose x changes walks there (walking while moving, whatever pose they are
-  // headed for, so nothing slides). A cast entry may set `person` (a D.PEOPLE name, when several people
+  // headed for, so nothing slides). `held: (P, x, y, dir) => ...` draws something in the front hand, wherever it
+  // goes; the hand stays held out on the way. A cast entry may set `person` (a D.PEOPLE name, when several people
   // share one look), `scale` (drawn that many times larger), `y` (feet row, overriding o.feet) and
   // `backward` (keeps facing `dir` while walking the other way).
   // o: feet(x) (ground row at x), walk(key) (D.walk options), fade (seconds), spread (how many rows
   // people stand apart from front to back, so a group is a group and not a line). Returns where each is.
+  const HELD_OUT = [7, -13];
   D.drawCast = function (f, s, mem, cast, start, o) {
     o = o || {};
     const t = s.now, at = {};
@@ -65,9 +67,11 @@
       const pose = step.walking ? 'walk' : want.pose || 'stand';
       const opts = { ...want, who, pose, dir: step.walking && !want.backward ? step.dir || want.dir : want.dir, frame: t * 4 + key.length,
         blink: want.blink || ((t + key.length * 0.7) % 4.6) < 0.12, wind: Math.sin(t * 0.9) * (o.wind ?? 0.6) };
-      if (step.walking && want.hold !== 'baby') opts.hand = null;
+      if (want.held) opts.hand = want.hand || HELD_OUT;
+      else if (step.walking && want.hold !== 'baby') opts.hand = null;
       const P = f.at(1, { reveal: shown });
       D.person(want.scale ? D.scaled(P, x, y, want.scale) : P, x, y, opts);
+      if (want.held) D.drawHeld(P, x, y, opts);
       at[key] = { x: step.x, y, walking: step.walking };
     }
     return at;
@@ -111,10 +115,26 @@
     }
     for (const { i, last, shown, x: ex, y: ey, walking } of out.sort((a, b) => a.y - b.y)) {
       const x = Math.round(ex), y = Math.round(ey), P = f.at(1, { reveal: shown });
-      D.person(last.scale ? D.scaled(P, x, y, last.scale) : P, x, y, { who: D.FOLK[i % D.FOLK.length], figure: 'crowd', ...last,
-        pose: walking ? 'walk' : last.pose || 'stand', dir: walking && Math.abs(last.x - x) > 2 ? Math.sign(last.x - x) : last.dir || 1, hand: walking ? null : last.hand,
-        frame: t * 4 + i, blink: (t + i * 0.7) % 4.6 < 0.12, wind: Math.sin(t * 0.9 + i) * (o.wind ?? 0.4) });
+      const opts = { who: D.FOLK[i % D.FOLK.length], figure: 'crowd', ...last,
+        pose: walking ? 'walk' : last.pose || 'stand', dir: walking && Math.abs(last.x - x) > 2 ? Math.sign(last.x - x) : last.dir || 1,
+        hand: last.held ? last.hand || HELD_OUT : walking ? null : last.hand,
+        frame: t * 4 + i, blink: (t + i * 0.7) % 4.6 < 0.12, wind: Math.sin(t * 0.9 + i) * (o.wind ?? 0.4) };
+      D.person(last.scale ? D.scaled(P, x, y, last.scale) : P, x, y, opts);
+      if (last.held) D.drawHeld(P, x, y, opts);
     }
+  };
+
+  // Small movements for person i of a crowd, to spread into what they return: { x, y, ...D.idle(t, i, dir) }. Each in
+  // their own time looks down or up, turns to a neighbour, or lifts a hand to speak.
+  D.idle = function (t, i, dir) {
+    const beat = (n, every, long) => { const at = D.mod(t + h2(i, n) * every, every); return at < long ? Math.sin((at / long) * Math.PI) : 0; };
+    const lift = Math.min(1, beat(71, 9, 3) * 1.8), nod = beat(72, 7, 2.2) > 0.2, turned = beat(73, 13, 3.4) > 0;
+    const rest = [1, -10], up = h2(i, 74) < 0.5 ? [4, -15] : [6, -14]; // to the chest, or held out
+    return {
+      dir: turned ? -(dir || 1) : dir || 1,
+      look: nod ? (h2(i, 75) < 0.75 ? 'down' : 'up') : 'ahead',
+      hand: lift > 0 ? rest.map((from, j) => Math.round(D.lerp(from, up[j], lift))) : null,
+    };
   };
 
   // ---- shared props and water

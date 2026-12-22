@@ -39,6 +39,9 @@ a row before flat shapes; bottom, objects worked up until they looked rendered i
 Then read `references/cookbook.md`: every painter there is, how to call it, and the wiring of a scene. It replaces reading the shared
 files. `references/engine.md` has the rest of the API (reading state, layers, post effects); look up a section when you need it.
 
+Last, read the book's page, `references/books/<CODE>.md` (`LEV.md`): its places and their painters, who is who and what they wear, and
+what its scenes have used up. Read that instead of older scenes. If the book has none, start one with the same headings, under a page.
+
 ## Spend little, look hard
 
 Everything read or printed is carried through every later step, so the cost of a scene is mostly what was dragged along. None of
@@ -48,15 +51,15 @@ these touch what the reader sees:
 - Plan fully, then write the scene once. After that change only the lines that need it; never write the file out again.
 - After a look, write down every fault, fix them all, then check once. Put work that doesn't depend on each other in one step.
 - Open `genesis.png` and `not-this.png` once each, and send long output to a file.
+- Run the tools as written here; don't run one without arguments to see how it works, and never leave a command waiting for input.
 - Never save on these: looking at every place at full size, comparing with Genesis, and repainting what loses.
 
 Paint one story, show it to the user beside Genesis, and wait for their word before painting another or putting it on the site.
 When asked for many, go through one book in order.
 
 There is no template scene, on purpose. Scenes that started from one all came out as it: a flat horizon at the
-same height, speckled ground, a row of tiny people, a black tent, two bands of blue hills. Read the `// Its own:`
-paragraph at the top of the scenes before and after yours (`grep -A4 "Its own:" js/diorama/scenes/*.js`) to learn
-what is already taken. Read the one function that does what you need:
+same height, speckled ground, a row of tiny people, a black tent, two bands of blue hills. The book's page says what is
+already taken. When the cookbook has no painter for what you need, read the one function here that does it, not its scene:
 
 | To paint | Read |
 |---|---|
@@ -143,8 +146,15 @@ well enough to paint it truthfully.
 
 Write the plan to a scratch file before any code, and settle everything below in it. This is the cheapest place
 to get the scene right: a composition that is wrong costs a render, a look and a rewrite to find out, and the
-same mistake in the plan costs a sentence. Check the plan against the neighbours' `// Its own:` paragraphs
+same mistake in the plan costs a sentence. Check the plan against the book's page
 before painting.
+
+- **Its size.** Two places, three at most, planned to come to about 22 KB of code (`mamre.js`, one of the best, is 19). Once it is
+  written, never trim or tidy the code to make it shorter. Several verses may share one picture if each has its own small action.
+  Spend the effort on the composition, the light and one great thing, not on more places.
+- **Its numbers.** For each place, the rows and columns things stand on. Draw everything from those same numbers.
+- **Laws, lists and speeches.** Show what the words describe, true to the text and the time. Where the last scenes stood in the same
+  place, use its shared painters and change the viewpoint, the hour and what people do.
 
 - **Against Genesis.** For every place in the story, write one line for each: the great thing and its outline; where we look
   from; the three depths and the colours of each; the hour and where the light falls; the size of the people. Then name
@@ -172,8 +182,7 @@ before painting.
   - its **biggest thing**;
   - its **signature**: something written only for this story, which is where the custom code goes.
 
-  Write the answer as an `// Its own: ...` paragraph at the end of the scene file's header comment, two to four
-  lines, so the next painter can see what is taken. A place that returns (Eden, Egypt, Jerusalem) comes back from
+  The answer goes on the book's page when the scene is finished (step 7), so the next painter can see what is taken. A place that returns (Eden, Egypt, Jerusalem) comes back from
   a new angle or at a new time: Pharaoh's hall is painted gold by day in `bondage.js`, black stone by night in
   `warning.js`.
 - **Change inside the story.** A chapter with several places gets several framings. Places far apart, or a
@@ -244,6 +253,13 @@ What makes the reference scenes work:
   - A layer narrower than the frame plus the camera's travel shows its end as a hard edge or a strip of sky.
     Paint layers 40 to 80 pixels wider than they need to be and draw them at a negative `x`.
   - At night a figure needs a light of its own (`f.light` near it), or the lint finds it blends in.
+  - Mountains and trees cut off flat: a range's highest peak stays 6 rows below the top of its layer, and a layer is bigger than what
+    is painted in it.
+  - Things floating: stand a fire in its altar with `D.drawAltar`, and give what someone carries to `held`.
+  - People jumping: never switch a person's `y` between verses. Leave `y` out and give `feet`, or ease it with `s.track('nameY', row, 1.6)`.
+    Someone who comes back in another place, or from off the frame, needs a new key.
+  - People and small things need a colour far from what is behind them.
+  - Write `-(x ** 2)`, never `-x ** 2`; call `f.place(where)` on its own line, since it returns nothing.
   - Raised arms, grain, bodies and walls all look fine in code and wrong on screen: look before you polish.
   - Two scenes with the same framing (a low hill under a big sky) are twins whatever the colours: the lint will
     say so, and the fix is a new viewpoint.
@@ -263,7 +279,7 @@ Add a person to `PEOPLE` in `characters.js` only when they will be in more than 
 sh tools/scene.sh <id> /tmp/<id>
 ```
 
-One command, one short answer: the lint and frame times, whether everything moves, the verses, and two pictures to look at:
+One command, one short answer: the syntax and the still for the Scenes page first, then the lint and frame times, whether everything moves, the verses, and two pictures to look at:
 `<id>-sheet-0.png` (its verses) and `compare.png` (its verses on the left, Genesis on the right, at full size). Get the warnings clean before looking.
 
 | Warning | What it means | Usual fix |
@@ -271,11 +287,12 @@ One command, one short answer: the lint and frame times, whether everything move
 | looks the same as the verse before | fewer than 60 art pixels change from the previous verse (motion that happens anyway, such as wind, blinks and twinkling, doesn't count) | give the verse its own beat: a step, a gesture, a change of light, something arriving |
 | blends into what is around it | a figure's colours are found right beside it (the median is under 15), so it is camouflaged | move it against a contrasting background, change its colours, or light it |
 | cut off at the edge | a person or named figure touches the edge of the frame | move it in, or move the camera |
+| cut off flat at the top of its layer | a mountain range or tree is taller than the layer it was painted in, and the straight cut shows | lower the ridge, or make the layer taller |
 | looks like (another scene) | more than 30% of its verses could pass for verses of that scene: the land in them has the same layout and colours | change the framing first, then light and colour (see "What makes it its own"). Nudging a hue to get under the limit leaves the same picture |
 
 A sheet of stills hides a scene that has stopped, so the motion check lists verses where nothing moves and people who jump. Every place needs something that never stops (grass in the wind, smoke, water, birds, people turning to
 each other), and every verse an action that takes a few seconds to happen: someone arrives, comes down the steps, lifts a
-hand. Someone who comes back in another place gets a new key in the cast, or they start from where they last stood.
+hand.
 
 **`compare.png` is the check that matters most.** Look at it, and write down for each row which side is better and why, against the seven points above. "Ours, because it is
 bigger or bolder" is the mistake these scenes keep making. Where Genesis wins, repaint and compare again, up to three
@@ -286,7 +303,10 @@ Fix every warning, or decide it is right. A verse meant to hold still (a pause, 
 `quiet: ['4:9']` list, and the reply to the user says which verses and why.
 
 Then read the sheets, aiming for two looks in all: one after painting, one after fixing everything that look
-found. Write down every fault from a look before changing anything, and fix them together. The lint can't judge
+found. Write down every fault from a look before changing anything, and fix them in one edit; then render with `tools/preview.js`
+and look only at the places you changed. A second round is only for what a reader would notice: a place that loses to Genesis, something
+floating, cut off, unreadable or frozen. Leave small polish alone, and never do more than three rounds. Run `tools/scene.sh` once more
+before committing, without looking at everything again. The lint can't judge
 taste, so check each verse against its description and the brief: Is the moment readable at a glance, and
 faithful? Is the top of the frame calm for the text? Do people stand on the ground, in front of what they should
 be in front of? Is anything blotchy, muddy or blown out? Does any layer end in a hard edge, does the sun shine at
@@ -311,8 +331,11 @@ effect is visible (check the tracked value first, as `creation.js` does with its
 ### 7. Finish
 
 ```bash
-node tools/thumbs.js <id>; node tools/checklist.js     # the still for the Scenes page, and SCENES.md
+node tools/checklist.js     # SCENES.md; tools/scene.sh has already made the still
 ```
+
+**Add two lines to the book's page:** one under "Used", with the scene's places, viewpoints, hours and signature; one for whoever or whatever
+is new (a person and their clothes, a painter), or what to do differently next. Keep the page under a page: shorten older lines.
 
 **Check only this scene.** `tools/scene.sh` covers it: nothing else can have broken if only its own file, its line in the outline and its
 script tag changed. Don't run the whole `check.js` or the browser tests; those are for changes to the engine or the page.

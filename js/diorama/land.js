@@ -297,6 +297,18 @@
     }
   };
 
+  // Grass blowing over any land, in the box [x0, x1, y0, y1], taller toward the bottom, gusts crossing it.
+  // cols: [catching the light, in shade]; o: count, seed, on: (x, y) => false where none grows (a path, a pool).
+  D.windGrass = function (P, t, [x0, x1, y0, y1], cols, o) {
+    const { count = 120, seed = 63, on } = o || {};
+    for (let i = 0; i < count; i++) {
+      const x = Math.round(x0 + h2(i, seed) * (x1 - x0)), y = Math.round(y0 + h2(i, seed + 1) * (y1 - y0));
+      if (on && !on(x, y)) continue;
+      const gust = Math.sin(t * 1.5 - x / 44), tall = 3 + (y - y0) / 14;
+      for (let j = 0; j < tall; j++) P.put(Math.round(x + gust * 2 * (j / tall) ** 2), y - j, cols[gust > 0.4 ? 0 : 1]);
+    }
+  };
+
   // The pillar of the LORD, standing from row y0 down to y1 at x, w wide: billowing cloud, or fire as
   // o.fire goes to 1. o.dark: its left side is turned to darkness (Exodus 14:20). Draw with a painter.
   const CLOUD = [0xffffff, 0xeaf0f8, 0xc8d4e4, 0x9cacc8, 0x7888ac], DARK = [0x5c6080, 0x444862, 0x2e324a, 0x1c2036];

@@ -1,0 +1,33 @@
+# Leviticus
+
+Read this instead of the older scenes. When a scene is finished, add two lines: what it used up, and anything or anyone new.
+
+## The place
+
+Israel is camped on the plain below Sinai in the spring after the Exodus: red granite, green after the rains. The tabernacle stands in
+its court of white linen, the camp round it, the ash place outside the camp. The door of the tent and the gate look east, so the sun
+rises before the door and sets behind the tent. From the gate, looking west: the lampstand is on the left inside, the table on the
+right, and north, where the flock is killed, is on the right. Ashes lie on the altar's east side.
+
+Painters, all in the cookbook: `D.paintTabernacle` (the tent from the side), `D.paintTentFront` and `D.paintCourtWalls` (the court from its gate), `D.paintHangings`,
+`D.paintAltar` with `D.drawAltar`, `D.paintHolyPlace` with `D.drawLamps` (before the veil), `D.drawCloud`, `D.paintCamp` with `D.drawCamp`
+(the camp from a hill), `D.paintAshHeap`, `D.drawVessel`, `D.beasts` (cow, sheep, goat, true to size). Nobody has painted the inside of the Most Holy Place.
+
+## Who's who
+
+- Priests, always white: `cloth: [0xfffaf0, 0xe8e0d4, 0xb4acb0], turban: [0xfffaf0, 0xc8c0c4]`. Aaron is `aaron`, Eleazar `eleazar`, Ithamar `japheth`.
+- Moses is `moses` in his own clothes, with `hold: 'staff'`. The elders: `abram jacob laban reuel isaac`, with `old: true`.
+- A man who brings an offering is `boaz`, `jacob` or `lot`, a woman `ruth`, a herdsman `jabal`, each story in other colours. So far: teal, terracotta, yellow,
+  blue and red men; blue and orange women; a ruler in purple, `[0xa870c4, 0x784898, 0x4c2c68]`, with a cream turban.
+
+## Used
+
+- 1, `burnt-offering`, dawn to night: the plain at dawn, the court from the side by morning, a pasture high above, north of the altar in honey light, doves
+  in an acacia at dusk, the east side by night. Its own: one column of smoke, and a green Sinai under red granite.
+- 2, `grain-offering`, the land itself (Shiloh, terraced hills): an old olive, sunrise in the gate, a baking yard before dawn, a honey crag, a hillside of
+  wheat, the white salt shore, green barley at sundown. Its own: terraces and grain.
+- 3, `peace-offering`, the plains by Jordan: a lake below an oak, the tent mirrored in a river by day and by moon, a palm grove, sunrise from inside
+  the tent door, a gorge with a waterfall, a plain of hearths under the stars. Its own: water.
+- 4, `sin-offering`, looking west from the gate, dawn to stars: white walls running back to the tent under a snow mountain; before the veil by lamplight;
+  the ash place outside the camp under a blossoming almond. Its own: the veil, and falling petals.
+- Taken as ideas: fat and smoke rising at sundown, hands laid on a beast's head, the bowl carried round the altar, the family meal, the altar under stars. Show them from somewhere new, or show something else.

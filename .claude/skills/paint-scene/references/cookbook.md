@@ -49,6 +49,8 @@ Only the wiring: the composition, colours and places are yours to invent.
 
 - One frame function for each place. A verse's action hangs on `v` (seconds into it): `x: v > 1 ? 300 : 140` walks, `hand: v > 2 ? [6, -19] : null` lifts.
 - Someone who comes back in another place needs a new key (`hmoses: { person: 'moses', … }`), or they start from where they last stood.
+- Something in a hand: `held: (P, x, y, dir) => D.drawVessel(P, x + dir * 4, y, 5, 1)` in a cast or crowd entry. It is drawn at the front hand wherever the person
+  walks, turns or reaches, at any scale; the arm stays held out (`hand` to change how). Never work the place out from the person's x.
 - Leave `y` out of a cast entry and pass `feet: (x) => row` when they walk on a slope or a ramp.
 
 ## Land
@@ -64,19 +66,13 @@ D.paintLand(land, {
 });
 ```
 
-`D.ridge(seed, base, height, length, rough)`; where it goes above row 0 the peaks are cut off flat, so stretch it to fit the layer (`fitted` in `peace-offering.js`). `paintRange`: `cols` lit, mid, shade, deep; `light` -1 sun on the left, 1 right; `grain` 14 near to 28 far;
+`D.ridge(seed, base, height, length, rough)`; where it goes above row 0 the peaks are cut off flat, so keep the highest peak 6 rows below the top: a lower base, or a taller layer (the lint warns when a cut shows). `paintRange`: `cols` lit, mid, shade, deep; `light` -1 sun on the left, 1 right; `grain` 14 near to 28 far;
 `snow` rows of snow; `strata` band height. It fills everything under its ridge. `marks`: `grass`, `stone`, `ripple`, `crack`, `clod`, with how many per 1000 pixels
 (2 sparse, 12 lush); the third line above is wild flowers. Colours that worked: spring as above; loess `[0xe8c4b0, 0xd8a894, 0xbc8878, 0x986860]`; desert
 `[0xf8e4b8, 0xecd0a0, 0xd8b88c, 0xc0a078, 0xa48868]`; grey stone `[0xd0ccc4, 0xb0aca8, 0x8c8a8c, 0x6c6c74]`.
 
-Grass in the wind, over any land:
-
-```js
-for (let i = 0; i < 120; i++) {
-  const x = Math.round(h2(i, 63) * 480), y = Math.round(190 + h2(i, 64) * 76), gust = Math.sin(t * 1.5 - x / 44), tall = 3 + (y - 190) / 14;
-  for (let j = 0; j < tall; j++) P.put(Math.round(x + gust * 2 * (j / tall) ** 2), y - j, gust > 0.4 ? 0xe4e8a8 : 0xa4b068);
-}
-```
+Grass in the wind, over any land: `D.windGrass(P, t, [0, 480, 190, 266], [0xe4e8a8, 0xa4b068], { count: 120, seed: 63, on: (x, y) => !onPath(x, y) })`: the box `[x0, x1, y0, y1]`,
+the colour in a gust and at rest; `on` keeps it off a path or a pool.
 
 ## Trees, weather, light
 
@@ -86,7 +82,8 @@ for (let i = 0; i < 120; i++) {
 - `D.paintCloud(L, 'cumulus' | 'cirrus' | 'bars' | 'scales', seed, cols, cover)` on a wide layer (900 x 70), then `D.drift(f, t, L, 0.1, 3, { y: 10 })`.
 - `D.shine(f, x, y, { r, halo, veil })` by day; otherwise `D.overcast(f)`. `D.moon(f, x, y, phase, r)`. `D.makeStars(120, 520, 150)` in setup, `D.drawStars(f, t, stars, 0.8)`.
 - `D.drawSea(f, t, row, [crest, light, mid, deep], rough)`. A still pool or river: paint it in the land, then `f.water(x0, y0, x1, y1, bankRow, 1)`.
-- `D.fire(P.as('fire'), t, x, y, w, h, 1)` with `f.light(x, y - 6, 110, 1, 1)`. Smoke, in `post`: `D.rise(f, t, x, y, 4, 1, 60, 0xf0c090)`: half width, thickness, lean, colour.
+- A fire on an altar: `A.smoke = D.drawAltar(f, t, A.altar, x, footRow, k)` draws the altar from `D.paintAltar` with its fire standing in it and its light; `k` 0 out, 0.2 embers, 1 a blaze. It returns where the smoke starts, for `D.rise`.
+- Any other fire: `D.fire(P.as('fire'), t, x, y, w, h, 1)` with `f.light(x, y - 6, 110, 1, 1)`. Smoke, in `post`: `D.rise(f, t, x, y, 4, 1, 60, 0xf0c090)`: half width, thickness, lean, colour.
 - In `post`: `D.haze(f, t, y0, y1, colour, 0.2, 6)`, `D.shaft(f, t, x, y, 0.5, { spread: 30, lean: 40, color })`.
 
 ## People and animals
@@ -105,13 +102,17 @@ joanna* marymother* peter cleopas disciple jonah tamar*. Priests in white: `{ pe
 ```js
 D.drawCrowd(f, s, A.mem, 'people', 40, (i) => {                    // null: not here in this verse
   const knot = [70, 180, 330, 410][i % 4];                         // clusters with gaps, never a row
-  return { x: Math.round(knot + (h2(i, 45) - 0.5) * 50), y: Math.round(196 + h2(i, 46) * 40), scale: 1, dir: i % 2 ? 1 : -1, look: Math.sin(t * 0.5 + i * 2) > 0.7 ? 'down' : 'ahead' };
+  return { x: Math.round(knot + (h2(i, 45) - 0.5) * 50), y: Math.round(196 + h2(i, 46) * 40), scale: 1, ...D.idle(t, i, i % 2 ? 1 : -1) };
 }, { dur: 1.5 });
 ```
 
+Small idle movements: spread `...D.idle(t, i, dir)` into what a crowd or cast entry returns, after `x` and `y`, and anything of the verse after that. It gives `dir`, `look` and `hand`: in their own time
+each looks down or up, turns to a neighbour, or lifts a hand to speak.
+
 `D.creature(P, kind, x, y, { dir, pose: 'graze', frame: t * 3 })`: `sheep ox goat donkey deer calf` (all but calf graze), `lion` (`rest`), `rabbit lizard`; `D.camel(P, x, y, { dir, pose, frame })`.
 Bigger: `D.scaled(P, x, y, 2)` as the painter; true to size beside people at scale 1 or 2, `D.beasts(k, 'cow' | 'sheep' | 'goat', cols, z)` in setup, `z` 1 or 2; then
-`D.drawBeast(f, B, x, y, { dir, pose: 'stand' | 'graze' | 'down' | D.gait(t, walking), name, show })`; `name` for the one the verse is about. Five coat colours, light to dark. A grazing flock: `x: x0 + Math.sin(t * 0.2 + i * 2) * 6`, facing the way it moves.
+`D.drawBeast(f, B, x, y, { dir, pose: 'stand' | 'graze' | 'down' | D.gait(t, walking), name, show })`; `name` for the one the verse is about. Five coat colours, light to dark.
+A grazing flock: `D.drawFlock(f, t, 'sheep', 12, [x0, x1, y0, y1], { seed: 5, scale: 1 })` in loose knots, grazing, looking up and walking on; `A.sheep` from `D.beasts` in place of `'sheep'` for one true to size.
 
 ## Buildings and things
 

@@ -137,6 +137,29 @@
   });
   D.PEOPLE = PEOPLE;
 
+  // Where the body and the front hand are, in pixels from the feet, before direction and scale.
+  function stance(opts) {
+    const pose = opts.pose || 'stand', fr = Math.floor(opts.frame || 0);
+    const kneel = pose === 'kneel' || pose === 'work', sit = pose === 'sit';
+    const hipY = -11 + (kneel ? 6 : sit ? 9 : 0) + (pose === 'walk' && fr % 2 ? -1 : 0), chestY = hipY - 8, headY = chestY - 8, shoulder = chestY + 1;
+    let hand;
+    if (opts.hand) hand = opts.hand;
+    else if (pose === 'raise') hand = [3, headY - 4];
+    else if (pose === 'reach') hand = [7, chestY - 2];
+    else if (pose === 'work') hand = [5, fr % 2 ? -2 : -4];
+    else if (pose === 'kneel') hand = [4, shoulder + 5];
+    else if (sit) hand = [4, shoulder + 6];
+    else if (pose === 'walk') hand = [1 + (fr % 2 ? -1 : 2), shoulder + 7];
+    else hand = [1, shoulder + 8];
+    return { kneel, sit, hipY, chestY, headY, shoulder, hand };
+  }
+
+  // Calls o.held(P, x, y, dir) at the front hand of someone drawn at (x, y) with the options o, at their scale.
+  D.drawHeld = function (P, x, y, o) {
+    const k = o.scale || 1, dir = o.dir || 1, [dx, dy] = stance(o).hand;
+    o.held(P, Math.round(x + dir * dx * k), Math.round(y + dy * k), dir);
+  };
+
   // Draws a person about 26 pixels tall, feet at (x, y).
   // opts: who, dir (1 faces right), pose ('stand' | 'walk' | 'reach' | 'raise' | 'kneel' | 'sit' | 'lie' | 'work'),
   // look ('ahead' | 'up' | 'down'), frame (walk/work cycle), blink, wind (hair sway, -1..1),
@@ -175,10 +198,7 @@
       return;
     }
 
-    const kneel = pose === 'kneel' || pose === 'work', sit = pose === 'sit';
-    const drop = kneel ? 6 : sit ? 9 : 0;
-    const bob = pose === 'walk' && fr % 2 ? -1 : 0;
-    const hipY = -11 + drop + bob, chestY = hipY - 8, headY = chestY - 8;
+    const { kneel, sit, hipY, chestY, headY, shoulder, hand } = stance(opts);
 
     // legs
     if (sit) {
@@ -196,7 +216,6 @@
     }
 
     // back arm (behind the body)
-    const shoulder = chestY + 1;
     const backHand = pose === 'raise' ? [-4, headY - 3] : pose === 'walk' ? [-2 + (fr % 2 ? 2 : -1), shoulder + 7] : [-3, shoulder + 7];
     ln(-1, shoulder, backHand[0], backHand[1], skinDk);
 
@@ -266,15 +285,6 @@
     }
 
     // front arm
-    let hand;
-    if (opts.hand) hand = opts.hand;
-    else if (pose === 'raise') hand = [3, headY - 4];
-    else if (pose === 'reach') hand = [7, chestY - 2];
-    else if (pose === 'work') hand = [5, fr % 2 ? -2 : -4];
-    else if (pose === 'kneel') hand = [4, shoulder + 5];
-    else if (sit) hand = [4, shoulder + 6];
-    else if (pose === 'walk') hand = [1 + (fr % 2 ? -1 : 2), shoulder + 7];
-    else hand = [1, shoulder + 8];
     ln(0, shoulder, hand[0], hand[1], skin);
     ln(1, shoulder, hand[0] + (hand[0] > 1 ? 0 : 1), hand[1], skin);
     at(hand[0], hand[1], skinHi);
