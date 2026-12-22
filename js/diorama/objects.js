@@ -43,6 +43,8 @@
     }
   };
 
+  D.piece = piece; // for a scene's own beasts and carved things
+
   // The same layer turned about [cx, cy], mirrored, or stamped onto another.
   const redraw = (k, L, from) => { const M = k.layer(L.w, L.h); for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) { const [u, v] = from(x, y); if (u < 0 || v < 0 || u >= L.w || v >= L.h) continue; const q = v * L.w + u; if (L.mask[q]) M.put(x, y, [L.alb[q * 3], L.alb[q * 3 + 1], L.alb[q * 3 + 2]]); } return M; };
   D.heel = (k, L, angle, cx, cy) => { const c = Math.cos(angle), s = Math.sin(angle); return redraw(k, L, (x, y) => [Math.round(cx + (x - cx) * c + (y - cy) * s), Math.round(cy - (x - cx) * s + (y - cy) * c)]); };
