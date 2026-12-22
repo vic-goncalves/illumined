@@ -113,7 +113,7 @@ Bible.outline = {
   JOS: [
     ['1:1', 'Be Strong and Courageous', 'Joshua takes command, and Rahab hides the spies in Jericho.'],
     ['3:1', 'Crossing the Jordan', 'The river stops so Israel can cross into the land.'],
-    ['5:13', 'The Walls of Jericho', 'Israel marches around Jericho, and its walls fall.'],
+    ['5:13', 'The Walls of Jericho', 'Israel marches around Jericho, and its walls fall.', 'jericho'],
     ['7:1', 'Achan and Ai', 'Hidden sin brings defeat, then victory at Ai.'],
     ['9:1', 'Conquest of the Land', 'The Gibeonite treaty, the sun standing still, and the wars of conquest.'],
     ['13:1', 'Dividing the Land', 'The land is shared among the twelve tribes.'],

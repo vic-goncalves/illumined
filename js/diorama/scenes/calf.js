@@ -90,7 +90,7 @@
     const L = k.layer(520, 270), back = k.layer(620, 270);
     for (let y = 0; y < 270; y++) for (let x = 0; x < 620; x++) {
       const at = (u) => vnoise(u / 90, y / 40, 3210) * 0.6 + vnoise(u / 34, y / 17, 3211) * 0.28 + vnoise(u / 12, y / 8, 3212) * 0.12 - Math.abs(y - 130) / 700;
-      const join = clamp((x - 480) / 140, 0, 1), tone = Math.floor((lerp(at(x), at(x - 620), join) - 0.3) * 9 + bayer(x, y) * 1.3 - 0.6); // the two ends meet, so it can drift round
+      const join = clamp((x - 420) / 100, 0, 1), tone = Math.floor((lerp(at(x), at(x - 520), join) - 0.3) * 9 + bayer(x, y) * 1.3 - 0.6); // the two ends meet, so it can drift round
       if (tone < 0) continue;
       back.put(x, y, [0x2c4c90, 0x3c64a8, 0x5480bc, 0x749cd0, 0x9cc0e0][Math.min(tone, 4)]);
     }
