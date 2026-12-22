@@ -69,25 +69,33 @@ Two things follow from "faithful". First, add nothing the passage doesn't suppor
 no extra characters for atmosphere. Second, render hard moments honestly but without gore; violence and death
 can be told through gesture, light and aftermath.
 
-## Things must look real
+## Things must belong
 
-The commonest failure is not framing but objects: a ship like a bathtub, a whale with a triangle for a mouth, a
-statue made of an oval and four tubes. Land, plants, sky and people have their own kit. Everything else that is
-solid (ships, beasts bigger than life, statues, thrones, towers, furniture, jars, altars, gates) is **modelled with
-`D.sculpt`**, which gives it volume, perspective, light from one side and real shadows. `P.rect`, `P.ellipse` and
-`P.poly` are for flat or tiny things only: a scroll, a patch of ash, a window far away.
+The owner's test for a scene is whether it could sit among the ones already painted. Two ways of failing it: objects
+thrown together from a few ovals and boxes (a ship like a bathtub, a whale with a triangle for a mouth), and objects so
+worked up that they look rendered in 3D and pasted in. Both have been tried and turned down.
 
-1. **Look for it first.** `js/diorama/objects.js` has the ship, whale, winged bull, ziggurat, throne, booth and jar.
-   Reuse one, at another angle, scale or colour (`view`, `ramp`), before modelling anything.
-2. **Know how the real one is built** before writing it. List its parts, its proportions and what joins what (a hull
-   is planks curving up into the stem and stern; people stand behind the rail, not on it; a jaw swings on a hinge
-   below the eye). If you can't list them, look it up.
-3. **Judge it alone.** `node tools/object.js OUT.png sculptShip` shows it at three times its size on grey. Would
-   someone who has not read the verse name it at once? Do its parts join? Fix it there, not in the scene.
-4. **Then join it to the scene.** It sits in water, on a floor or behind a rail, never just above one. Use `split` so
-   people stand inside it. Check the contact at full size.
-5. **If it can't be made to look right, build the picture round something else.** A striking idea badly drawn is
-   worse than a plain one drawn well.
+**The house style**, for anything that isn't land, sky, plants or people:
+
+- seen from the side, with at most a narrow shaded end; no tilted, overhead or three-quarter view
+- fine single pixels, never blocks of 2 x 2, even beside people drawn at `scale` 3
+- four or five muted colours from light to dark, chosen with a tone built from the form (where light falls), a little
+  `vnoise` grain, and the seams of the material (planks, bricks, feathers), then a light `bayer` dither: see `paintHull` in
+  `crossing.js`, which is the pattern to copy
+- a real outline, drawn through points and smooth, not a stack of `ellipse`, `rect` and `poly`
+
+How to get there:
+
+1. **Look for it first.** `js/diorama/objects.js` has a ship, whale, winged bull, throne, booth, jar, temple tower and city wall;
+   `materials.js` the ark; `land.js` tents, houses and towns; and scenes hold more (the boat in `crossing.js`, the tower in
+   `babel.js`, the painted hall in `bondage.js`). Use one, or start from the nearest.
+2. **Know how the real one is built.** List its parts and what joins what: a hull is planks running up into stem and stern,
+   people stand behind the rail, a jaw is hinged under the eye.
+3. **Judge it alone**, three times its size: `node tools/object.js OUT.png paintShip`. Would someone who hasn't read the verse
+   name it? Do the parts join?
+4. **Judge it in company.** Put its frame at full size beside two older scenes with something like it (Genesis, Mark 4). If you can
+   tell which was painted today, it isn't done.
+5. **If it can't be made to look right, build the picture round something else.**
 
 Passing the lint says nothing about whether a drawing is good. Never report it as if it did.
 

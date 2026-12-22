@@ -34,15 +34,23 @@
   }
 
   // ================================================================ the gate with the winged bulls (3:3-5)
-  const HAZY = D.ramp(0xfce4b8, 0xcca884, 0x8c6c68); // brick seen through warm air
+  const BRICK = [0xf0d4a4, 0xd8b484, 0xb48c68, 0x84644f];
   function paintGate(k) {
     const L = k.layer(520, 270);
     for (let y = 0; y < 232; y++) for (let x = 0; x < 520; x++) { const a = Math.abs(x - 260), arch = a < 66 && (y > 96 || (a / 66) ** 2 + ((y - 96) / 66) ** 2 < 1), ring = a < 84 && (y > 96 || (a / 84) ** 2 + ((y - 96) / 84) ** 2 < 1); if (arch) continue; L.put(x, y, ring && y < 100 ? (Math.floor(Math.atan2(y - 96, x - 260) * 9) % 2 ? 0x3c74a8 : 0xecc468) : y < 14 ? (x % 24 < 13 ? 0xd4b88c : 0x5c8cb0) : y < 24 ? ((x + y) % 14 < 7 ? 0xecc468 : 0x345c90) : y % 9 < 1 || (x + (Math.floor(y / 9) % 2) * 9) % 18 < 1 ? 0xa88c70 : mixc(0xd8bc94, 0xbc9c7c, h2(Math.floor((x + (Math.floor(y / 9) % 2) * 9) / 18), Math.floor(y / 9)))); }
     for (let y = 230; y < 270; y++) for (let x = 0; x < 520; x++) { const p = (y - 226) / 44, u = (x - 260) / (0.5 + p) + 2000, r = Math.floor(Math.sqrt(p) * 5); L.put(x, y, (u + r * 19) % 40 < 1.6 ? 0x9c8468 : mixc(0xe4cca0, 0xc4a884, h2(Math.floor((u + r * 19) / 40), r))); }
-    const bull = (light) => D.sculptBull(k, { view: { w: 240, h: 220, at: [112, 204], scale: 1.14, light } });
-    D.stamp(L, D.flip(k, bull([0.55, 0.72, 0.5])), 8, 38); D.stamp(L, bull(), 272, 38); return L;
+    const bull = D.paintBull(k);
+    D.stamp(L, D.flip(k, bull), 12, 44); D.stamp(L, bull, 308, 44); return L;
   }
-  function paintInside(k) { const L = k.layer(180, 200); D.stamp(L, D.sculptZiggurat(k, { ramp: HAZY, view: { w: 180, h: 140, at: [90, 116], scale: 0.86, yaw: 0.36 } }), 0, 22); for (let y = 0; y < 200; y++) for (let x = 0; x < 180; x++) if (y > 168) L.put(x, y, mixc(0xe4cca0, 0xc4a884, vnoise(x / 9, y / 3, 5410))); for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const x = i * 21 - 6, y = 130 + r * 13, h = 16 + h2(i, r + 40) * 18; L.rect(x, y - h, 21, h + 14, h2(r, i + 9) > 0.5 ? 0xd4b48c : 0xc09c78); L.rect(x, y - h, 21, 1, 0xf4dcb0); L.rect(x + 7, y - h + 6, 4, 6, 0x6c5448); } return L; }
+  function paintInside(k) {
+    const L = k.layer(180, 200);
+    for (let y = 166; y < 200; y++) for (let x = 0; x < 180; x++) L.put(x, y, mixc(0xdcbc8c, 0xc0a07c, vnoise(x / 9, y / 3, 5410)));
+    D.paintZiggurat(L, 90, 158, { w: 168, h: 128, cols: BRICK });
+    const town = k.layer(180, 60);
+    D.paintTown(town, { rise: () => 10, rows: 2, seed: 543, cols: BRICK, haze: 0.2, hazeCol: 0xe8d0a8 });
+    D.stamp(L, town, 0, 112);
+    return L;
+  }
   function gate(f, s, A, t, v, n) {
     f.camera(0); D.shine(f, 240, 74, { r: 10, halo: 60 }); f.layer(A.inside, 1, { x: 150, y: 36 }); f.layer(A.gate, 1, { x: -20 }); const sack = n === 5 ? clamp((v - 0.6) / 2, 0, 1) : 0;
     D.drawCrowd(f, s, A.mem, 'ninevites', 30, (i) => { const r = i % 3, q = Math.floor(i / 3), x = [178, 26, 14][r] + q * [14, 48, 50][r] + (r ? 0 : 0); if (r && Math.abs(x - 240) < (n === 3 ? 60 : 48)) return null; if (n === 3 && r === 0 && q % 2) return null; const on = sack > h2(i, 41) * 0.9; return x > 470 ? null : { who: D.FOLK[(i * 7) % 16], cloth: on ? SACK : undefined, x, y: [214, 240, 258][r], scale: [1, 2, 3][r], dir: x < 240 ? 1 : -1, pose: n === 5 && on && i % 2 ? 'kneel' : n === 3 && r === 0 ? 'walk' : 'stand', look: n === 5 && on ? 'down' : 'ahead', hand: n === 4 && i % 4 === 1 ? [5, -18] : n === 5 && on ? [4, -14] : null }; }, { dur: 1.6 });
@@ -57,7 +65,7 @@
       const u = x % 58, line = Math.floor((y - 140) / 5), cutIn = line >= 0 && line < 5 && u > 6 && u < 52 && (y - 140) % 5 < 3 && h2(Math.floor(u / 3) + Math.floor(x / 58) * 40, line + 90) > 0.42 && (u % 3 < 1 || (y - 140) % 5 === 0);
       if (u < 1 || y > 193) L.put(x, y, 0x6c5c5c); else if (u < 2 || y < 114) L.put(x, y, 0xe4d4bc); else if (cutIn) L.put(x, y, 0x84706c);
     }
-    const throne = [false, true].map((robe) => D.sculptThrone(k, { robe })); return { wall: L, throne };
+    const throne = [false, true].map((robe) => D.paintThrone(k, robe)); return { wall: L, throne };
   }
   function hall(f, s, A, t, v, n) {
     f.camera(0); f.layer(A.hall.wall, 1, { x: -20 }); const P = f.at(1), down = n > 6 || v > 2.6; f.layer(A.hall.throne[0], 1, { x: 238, y: 84 }); const robe = s.track('robe', down ? 1 : 0, 0.8); if (robe > 0.02) f.layer(A.hall.throne[1], 1, { x: 238, y: 84, reveal: robe }); /* the robe is left on the throne */ for (const x of [44, 450]) { P.rect(x - 2, 176, 5, 44, 0xa07838); P.ellipse(x, 174, 12, 5, 0xd8a848); D.fire(P.as('lamp'), t, x, 172, 7, 13, 1); f.light(x, 164, 170, 0.9, 1); } f.light(300, 190, 150, 0.6, 1);
@@ -72,11 +80,13 @@
     const L = k.layer(560, 270), N = k.layer(560, 270);
     for (let y = 108; y < 270; y++) for (let x = 0; x < 560; x++) { const p = (y - 108) / 162, fld = h2(Math.floor((x + y * 0.6) / (12 + p * 60)), Math.floor(Math.sqrt(p) * 13)); L.put(x, y, mixc(fld > 0.66 ? 0xd0c088 : fld > 0.33 ? 0xa4ac78 : 0xb8a47c, 0xc4b89c, clamp(0.75 - p * 2.2, 0, 1))); }
     for (let x = 0; x < 560; x++) { const y = 176 - x * 0.09 + Math.sin(x / 60) * 7; for (let d = 0; d < 8; d++) L.put(x, y + d, d < 1 ? 0xd8ecec : 0x6ca0b4); } // the Tigris
-    const wall = (x0, x1, y, h) => { for (let x = x0; x < x1; x++) { for (let yy = y - h; yy < y; yy++) L.put(x, yy, yy < y - h + 1 ? 0xfcecc8 : mixc(0xd8bc94, 0xb8987c, (yy - y + h) / h)); if ((x - x0) % 16 < 5) for (let yy = y - h - 4; yy < y; yy++) L.put(x, yy, (x - x0) % 16 < 2 ? 0xf0d8ac : 0xc4a484); } };
-    wall(196, 520, 136, 7); const tower = D.sculptZiggurat(k, { ramp: HAZY, view: { w: 200, h: 130, at: [100, 100], scale: 0.72 } });
-    for (let r = 0; r < 5; r++) for (let i = 0; i < 38; i++) { if (r === 2 && !i) D.stamp(L, tower, 262, 50); const x = 206 + i * 8 + (r % 2) * 4, y = 139 + r * 6, h = 4 + h2(i, r + 60) * 6; L.rect(x, y - h, 8, h + 5, h2(r, i + 60) > 0.5 ? 0xe4c8a0 : 0xccac88); L.rect(x + 6, y - h, 2, h + 4, 0xa08470); if (h2(i, r + 61) > 0.7) L.rect(x + 2, y - h + 2, 1, 2, 0x5c4c4c); }  wall(190, 526, 172, 9); L.rect(344, 160, 16, 12, 0x5c8cb0); L.rect(349, 163, 6, 9, 0x4c3c44);
+    const town = k.layer(310, 64);
+    D.paintTown(town, { rise: (x) => 14 + 10 * Math.sin((x / 310) * Math.PI), rows: 3, seed: 547, cols: BRICK, haze: 0.4, hazeCol: 0xe4c8a4, x1: 300 });
+    D.paintZiggurat(L, 372, 142, { w: 124, h: 76, cols: BRICK });
+    D.stamp(L, town, 226, 92);
+    D.paintCityWall(L, 220, 540, 164, { h: 14, cols: BRICK, door: 352 });
     D.paintRange(N, { ridge: (x) => 214 - 26 * Math.exp(-(((x - 150) / 130) ** 2)) + clamp((x - 330) / 160, 0, 1) * 70 + vnoise(x / 12, 0, 5430) * 5, cols: [0xe8d0a0, 0xc8ac80, 0x9c8468, 0x786658], foot: 0x907a60, grain: 16, strata: 13, light: 1, seed: 5431 });
-    return { L, N, booth: D.sculptBooth(k) };
+    return { L, N, booth: D.paintBooth(k) };
   }
   const LEAF = Array.from({ length: 34 }, (_, i) => { const u = i / 33; const x = 16 + h2(i, 71) * 200; return { x, y: 128 - Math.sin(((x - 6) / 220) * Math.PI) * 46 * h2(i, 72) + h2(i, 73) * 16, r: 14 + h2(i, 74) * 13, u }; });
   function gourd(P, grow, dead, t) {

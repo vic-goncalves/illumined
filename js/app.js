@@ -54,12 +54,13 @@
   document.addEventListener('fullscreenchange', fitCanvas);
 
   function loop(ms) {
+    requestAnimationFrame(loop); // first, so that one bad frame doesn't stop every frame after it
     if (stage.def && state.def && !atHome() && state.mode !== 'study' && !still()) {
       clock += Math.min(1, (ms - lastTick) / 1000);
+      lastTick = ms;
       paint();
     }
     lastTick = ms;
-    requestAnimationFrame(loop);
   }
 
   // ------------------------------------------------------------ text

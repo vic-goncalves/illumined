@@ -39,7 +39,9 @@
   function paintJoppa(k) {
     const L = k.layer(560, 270);
     for (let y = 132; y < 270; y++) for (let x = 0; x < 560; x++) { const p = (y - 132) / 90, st = vnoise(x / (12 + p * 30), y / 2.2, 4405); L.put(x, y, st > 0.72 ? 0xb4e0dc : mixc(0x78bcc8, 0x2c7c98, clamp(p + (st - 0.5) * 0.4, 0, 1))); }
-    for (let r = 0; r < 5; r++) for (let i = 0; i < 10 - r; i++) { const x = -14 + i * 23 + r * 6, y = 196 - r * 21, w = 20 + Math.floor(h2(i, r) * 10), h = 21 + Math.floor(h2(r, i) * 9); if (x > 214 - r * 30) continue; L.rect(x, y - h, w, h + 6, 0xe8d4b0); L.rect(x, y - h, w, 2, 0xfff4d8); L.rect(x + w - 6, y - h + 2, 6, h + 4, 0xb8a088); L.rect(x + 5, y - h + 7, 3, 5, 0x5c4c50); }
+    const town = k.layer(220, 130);
+    D.paintTown(town, { rise: (x) => 66 * (1 - x / 220) + 4, rows: 5, seed: 4407, cols: [0xf4e4c4, 0xdcc4a0, 0xb89c80, 0x8c7468], haze: 0.25, x1: 190 });
+    D.stamp(L, town, 0, 70);
     for (let y = 196; y < 270; y++) for (let x = 0; x < 300 - (y - 196) * 0.35; x++) L.put(x, y, y < 199 ? 0xfcecd0 : y > 236 && x > 0 ? mixc(0xb8a48c, 0x7c6c68, (y - 236) / 34 + ((y % 12 < 1 || (x + Math.floor(y / 12) * 13) % 26 < 1) ? 0.5 : 0)) : mixc(0xe0ccaa, 0xc0a88c, (y - 199) / 40 + (vnoise(x / 9, y / 4, 4406) - 0.5) * 0.4));
     return L;
   }
@@ -55,10 +57,10 @@
   // ================================================================ the ship, its side cut away (1:4-16)
   // One ship, modelled level and then turned to seven angles of heel. People stand between its back and its near side,
   // and the near side comes away only while we look in on Jonah asleep. DECK and HOLD are the rows people stand on.
-  const PX = 200, DECK = 167, HOLD = 200, ANG = 7, tilt = (a) => (a - 3) * 0.055;
+  const PX = 200, DECK = D.SHIP.deck, HOLD = D.SHIP.hold, ANG = 7, tilt = (a) => (a - 3) * 0.055;
   function paintShip(k) {
-    const whole = D.sculptShip(k, {}), open = D.sculptShip(k, { cutaway: true }), heeled = (L) => Array.from({ length: ANG }, (_, a) => D.heel(k, L, tilt(a), PX, 170));
-    return { back: heeled(whole.back), front: heeled(whole.front), open: heeled(open) };
+    const ship = D.paintShip(k), heeled = (L) => Array.from({ length: ANG }, (_, a) => D.heel(k, L, tilt(a), PX, 170));
+    return { back: heeled(ship.back), front: heeled(ship.front), open: heeled(ship.open) };
   }
   function swell(P, t, base, amp, seed, cols, x0, x1) { // one row of heaving water, crest to the bottom of the frame
     for (let x = x0; x < x1; x++) { const y0 = Math.round(base + Math.sin(x / 58 + t * 1.1 + seed) * amp + Math.sin(x / 23 - t * 1.7 + seed * 2) * amp * 0.4); for (let y = y0; y < 270; y++) { const d = y - y0; P.put(x, y, d < 2 && amp > 3 ? cols[0] : d < 5 && amp > 3 && h2(x >> 1, Math.floor(t * 4) + d) > 0.5 ? cols[0] : mixc(cols[1], cols[2], clamp(d / 46 + (bayer(x, y) - 0.5) * 0.16 + (Math.sin((x + d * 3) / 15 + t) > 0.86 ? -0.25 : 0), 0, 1))); } }
@@ -117,7 +119,7 @@
     if (n !== 17) him();
     f.light(x, y - 40, 110, n === 23 ? 0.9 : n === 17 ? 0.3 : 0.6, 1);
     const weed = s.track('weed', n === 22 || n === 23 ? 1 : 0, 2.5); if (weed > 0.02) { const Q = f.at(1, { reveal: weed }).as('weeds'); for (let w = 0; w < 3; w++) for (let j = 0; j < 96; j++) { const a = j / 8 + w * 2, loose = Math.max(0, j - 46); Q.rect(x + Math.sin(loose ? 46 / 8 + w * 2 + Math.sin(loose / 13 + t) * 0.4 : a) * (13 + loose * 0.5), y - 72 + (loose ? 24 - loose * 0.9 + w * 4 : j * 0.5) + Math.cos(a) * 2, 3, 2, Math.cos(a) > -0.2 ? (j % 8 < 4 ? 0x7cb074 : 0x4c8458) : 0x2c5444); } }
-    if (n === 17) { const u = clamp((v - 0.5) / 4, 0, 1), fx = Math.round(520 - (1 - (1 - u) ** 2) * 406); const shut = clamp((v - 4.5) / 0.7, 0, 1); f.layer(A.fish[Math.round((1 - shut) * 2)], 1, { x: fx, y: Math.round(cy + 26 + Math.sin(t * 0.8) * 3) }); f.at(1).as('fish'); f.light(fx + 110, cy + 120, 170, 0.3, 1); him(); }
+    if (n === 17) { const u = clamp((v - 0.5) / 4, 0, 1), fx = Math.round(520 - (1 - (1 - u) ** 2) * 344); const shut = clamp((v - 4.5) / 0.7, 0, 1); f.layer(A.fish[Math.round((1 - shut) * 2)], 1, { x: fx, y: Math.round(cy + 58 + Math.sin(t * 0.8) * 3) }); f.at(1).as('fish'); f.light(fx + 110, cy + 120, 170, 0.3, 1); him(); }
     if (n === 21) f.light(240, cy + 10, 220, 0.9, 1);
     A.cy = cy; A.deepN = n;
   }
@@ -147,7 +149,7 @@
   }
   function shore(f, s, A, t, v) {
     f.camera(0); D.shine(f, 392, 70, { r: 15, halo: 140 }); f.layer(A.shore, 1, { x: -40 });
-    const out = v > 1.2; f.layer(A.fishR[Math.round(2 * (1 - clamp((v - 4.2) / 1.2, 0, 1)))], 1, { x: Math.round(-300 - (v > 5 ? Math.min(190, (v - 5) * 18) : 0)), y: 84 + Math.round(Math.sin(t * 0.9) * 2) }); const P = f.at(1);
+    const out = v > 1.2; f.layer(A.fishR[Math.round(2 * (1 - clamp((v - 4.2) / 1.2, 0, 1)))], 1, { x: Math.round(-212 - (v > 5 ? Math.min(190, (v - 5) * 18) : 0)), y: 106 + Math.round(Math.sin(t * 0.9) * 2) }); const P = f.at(1);
     for (let x = 0; x < 260; x++) { const y0 = 226 + Math.sin(x / 19 + t * 1.6) * 3 + (x > 150 ? (x - 150) * 0.42 : 0); for (let y = Math.round(y0); y < 270 && (x < 214 || y < 262); y++) P.put(x, y, y < y0 + 2 ? 0xfff8e4 : mixc(0x8cb0b4, 0x3c7488, (y - y0) / 30 + (bayer(x, y) - 0.5) * 0.2)); }
     if (out && v < 4) for (let i = 0; i < 40; i++) { const u = (v - 1.2) * 0.7 - h2(i, 46) * 0.5; if (u > 0 && u < 1) P.glow(212 + u * 120 * (0.6 + h2(i, 47) * 0.6), 176 - Math.sin(u * Math.PI) * 30 + u * 56 + h2(i, 48) * 16, 0xe8fcf4, 0.9); }
     if (out) D.drawCast(f, s, A.mem, { sjonah: { person: 'jonah', x: 344, y: 246, scale: 4, dir: 1, pose: v < 3 ? 'lie' : 'kneel', look: v < 3 ? 'down' : 'up', hand: v < 3 ? null : [7, -17], fade: 0.5 } }, { sjonah: 344 }, { wind: 0.4 });
@@ -188,7 +190,7 @@
     },
     setup(k) {
       const storm = k.layer(620, 96); D.paintCloud(storm, 'bars', 4460, [0x6c7c80, 0x4c5c64, 0x303e48], 1);
-      const fish = [0, 0.5, 1].map((gape) => D.sculptWhale(k, { gape, view: { w: 490, h: 250, at: [222, 120], scale: 1.24 } })), fishR = fish.map((L) => D.flip(k, L));
+      const fish = [0, 0.5, 1].map((gape) => D.paintWhale(k, gape)), fishR = fish.map((L) => D.flip(k, L));
       return { mem: {}, hill: paintHill(k), joppa: paintJoppa(k), ship: paintShip(k), deep: paintDeep(k), belly: paintBelly(k), shore: paintShore(k), storm, fish, fishR, fig: D.paintPlant(k, 'oak', 4461, 0.9) };
     },
     frame(f, s, A) {

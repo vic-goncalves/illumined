@@ -230,6 +230,20 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   await phone.waitForTimeout(1500);
   await shot(phone, 'phone-gen3');
 
+  // one frame that fails to draw doesn't stop the ones after it
+  const faulty = await reading({ viewport: { width: 1400, height: 900 } }), faults = [];
+  faulty.on('pageerror', (e) => faults.push(e.message));
+  await faulty.goto(url + '#GEN.18.2');
+  await faulty.waitForSelector('.v.reading');
+  await faulty.waitForTimeout(1200);
+  await faulty.evaluate(() => {
+    const def = Diorama.scenes.find((d) => d.id === 'mamre'), { frame } = def;
+    window.drawn = 0;
+    def.frame = (...args) => { if (window.drawn++ === 0) throw new Error('one bad frame'); return frame(...args); };
+  });
+  await faulty.waitForFunction(() => window.drawn > 5);
+  assert.deepStrictEqual(faults, ['one bad frame']);
+
   await browser.close();
   assert.deepStrictEqual(errors, [], 'console errors');
   console.log('browser checks passed');
