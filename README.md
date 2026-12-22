@@ -58,4 +58,6 @@ Google sign-in goes through `server/`, a small Cloudflare Worker with a D1 datab
 - `PLAYWRIGHT=<path to playwright-core> node test/reader.js [screenshot dir]`: the reading modes, through Mark 4:35-41.
 - `PLAYWRIGHT=<path to playwright-core> node test/home.js [screenshot dir]`: home, search, plans, note ranges, view, export and import.
 - `PLAYWRIGHT=<path to playwright-core> node test/keys.js`: the whole app by keyboard.
+- Settings, Debug: puts a button on every scene (key X) to flag it for redesign. The setting and the flags stay in this browser; Copy in Settings gives the list.
+- `PLAYWRIGHT=<path to playwright-core> node test/flags.js`: flagging scenes for redesign.
 - `node test/plans.js`: the rules for passages, plans and coverage.

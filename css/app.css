@@ -126,6 +126,9 @@ canvas { display: block; max-width: 100%; image-rendering: pixelated; image-rend
 .frame:hover :is(.expand, .pause), .expand:focus-visible, .pause:focus-visible, .pause[aria-pressed="true"] { opacity: 1; }
 :is(.expand, .pause):hover { background: rgba(20, 16, 12, 0.66); transform: scale(1.05); }
 
+.flag { position: absolute; z-index: 5; top: 12px; right: 12px; padding: 5px 12px; border-radius: 10px; color: #fff; background: rgba(20, 16, 12, 0.6); font-family: var(--sans); font-size: 0.82rem; }
+.flag[aria-pressed="true"] { background: #b8322a; }
+
 .caption { padding: 18px 2px 0; }
 .meta { margin: 0; font-family: var(--sans); font-size: 0.82rem; color: var(--muted); }
 .meta #seg-title { color: var(--ink); font-weight: 500; }

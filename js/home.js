@@ -3,7 +3,7 @@
 // app is what they need from the reader; see `forHome` in app.js.
 (function (root) {
   'use strict';
-  const B = root.Bible, Plans = root.Plans, Progress = root.Progress, Account = root.Account;
+  const B = root.Bible, Plans = root.Plans, Progress = root.Progress, Account = root.Account, Flags = root.Flags;
   // what there is to choose from: name, its books (first and last), and a comfortable number of chapters a day
   const CHOICES = [['The Gospel of Mark', 'MAR', 'MAR', 1], ['The four Gospels', 'MAT', 'JOH', 2], ['Psalms', 'PSA', 'PSA', 2], ['The New Testament', 'MAT', 'REV', 3], ['The whole Bible', 'GEN', 'REV', 4]];
 
@@ -245,6 +245,10 @@
     body.append(reading, text, row('Colours', 'For the whole app.', null, colours),
       row('Backup', 'Everything you have kept, as a file. Loading one adds to what is here.', null, h('div', { className: 'pair' }, button('Save', app.saveCopy, 'btn outline', { id: 'save-copy', ariaLabel: 'Save a backup' }), button('Load', () => file.click(), 'btn outline', { id: 'load-copy', ariaLabel: 'Load a backup' }))), file,
       row('Delete everything', `Your notes, plan and reading history, ${Account.email() ? 'here and in your account' : 'on this device'}.`, null, button('Delete', app.deleteAll, 'btn danger', { id: 'delete-all' })));
+    const debug = pills([['on', 'On'], ['off', 'Off']], (value) => app.setDebug(value === 'on'), 'Debug'), flagged = Flags.count();
+    debug.pick(Flags.on() ? 'on' : 'off');
+    body.append(row('Debug', 'Shows a button on every scene to flag it for redesign.', null, debug));
+    if (Flags.on() && flagged) body.append(row(`${plural(flagged, 'scene')} flagged`, 'Paste the list to Claude to have them redrawn.', null, button('Copy', app.copyFlags, 'btn outline', { id: 'copy-flags', ariaLabel: 'Copy the flagged scenes' })));
     return 'Settings';
   }
 

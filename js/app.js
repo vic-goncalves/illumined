@@ -3,7 +3,7 @@
 // when told to, 'read' scrolls the chapter beside the scene, 'study' sets the chapter beside its notes.
 (function () {
   'use strict';
-  const B = window.Bible, D = window.Diorama, Notes = window.Notes, Progress = window.Progress, Plans = window.Plans, Home = window.Home, Library = window.Library;
+  const B = window.Bible, D = window.Diorama, Notes = window.Notes, Progress = window.Progress, Plans = window.Plans, Home = window.Home, Library = window.Library, Flags = window.Flags;
   const $ = (id) => document.getElementById(id);
   const PLACE_KEY = 'illumined.place', MODE_KEY = 'illumined.mode', RECENT_KEY = 'illumined.recent';
   const MODES = ['immersive', 'read', 'study'];
@@ -216,6 +216,7 @@
     renderReadStatus();
     renderNotebook();
     markNear();
+    renderFlag();
     $('step-back').disabled = v === 1 && !neighbour(-1);
     if (!def) return;
     if (!hadScene) fitCanvas();
@@ -407,6 +408,10 @@
     },
     read: (range) => goTo(range.code, range.chapter, forHome.verseIn(range), false),
     look, closeSettings,
+    setDebug(on) { Flags.turn(on); renderFlag(); forHome.redraw(); },
+    async copyFlags() {
+      try { await navigator.clipboard.writeText(Flags.text()); toast('Copied the flagged scenes'); } catch { toast('The browser would not copy'); }
+    },
     view: () => view,
     modes: () => MODES.map((m) => [m, ...MODE_ABOUT[m]]),
     mode: () => state.mode,
@@ -768,6 +773,19 @@
   $('mark-unread').onclick = markUnread;
   addEventListener('pagehide', savePlace);
 
+  // ------------------------------------------------------------ debug: flagging scenes to redesign
+  function renderFlag() {
+    const on = Flags.on() && !!state.def, flagged = on && Flags.has(state.def.id);
+    $('flag').hidden = !on;
+    $('flag').textContent = flagged ? 'Flagged for redesign' : 'Flag scene';
+    $('flag').setAttribute('aria-pressed', String(flagged));
+  }
+  function flagScene() {
+    Flags.toggle(state.def.id, `${B.label(state.seg)}, ${state.seg.title}`);
+    renderFlag();
+  }
+  $('flag').onclick = flagScene;
+
   // Everything there is to do from here, and its key. The box in the header lists these; the keys run them.
   function actions() {
     const shown = (change) => () => { change(); if (inSettings()) forHome.redraw(); if (!$('view-panel').hidden) openView(); };
@@ -786,6 +804,7 @@
         neighbour(-1) && { label: 'Previous chapter', key: '[', run: () => turnTo(neighbour(-1)) },
         !$('mark-unread').hidden && { label: $('mark-unread').textContent, also: 'chapter', run: markUnread },
         state.def && state.mode !== 'study' && { label: paused ? 'Play the scene' : 'Pause the scene', also: 'stop animation', key: 'p', run: () => setPaused(!paused) },
+        Flags.on() && state.def && { label: Flags.has(state.def.id) ? 'Unflag this scene' : 'Flag this scene', also: 'debug redesign', key: 'x', run: flagScene },
         state.def && state.mode !== 'study' && { label: 'Full screen', key: 'f', run: toggleFull },
       ]),
       !(atHome() && page === 'home') && { label: 'Home', also: 'go', key: 'g', run: () => showPage('home') },
