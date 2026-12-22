@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pixel-bible",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pixel-bible",
+      // From `npx wrangler d1 create pixel-bible`.
+      "database_id": "1968d16a-dcb9-4837-b7d7-3ae06676dcb8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Google sends people back to <APP_ORIGIN>/v1/auth/google/callback.
+    "APP_ORIGIN": "https://pixel-bible.vic-goncalves.workers.dev",
+    "GOOGLE_CLIENT_ID": "95475196879-jofvfme41ucq8enuhc7odc167kbksn9r.apps.googleusercontent.com",
+    "WEB_ORIGINS": "https://vic-goncalves.github.io"
+  }
+  // Secret, never in this file: GOOGLE_CLIENT_SECRET. `npx wrangler secret put GOOGLE_CLIENT_SECRET`; locally, .dev.vars.
+}
