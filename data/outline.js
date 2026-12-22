@@ -88,7 +88,7 @@ Bible.outline = {
     ['3:1', 'The Peace Offering', 'An offering from the herd or the flock, its fat burned on the altar for the LORD.', 'peace-offering'],
     ['4:1', 'The Sin Offering', 'What the priest, the people, a ruler or anyone else is to bring after sinning unawares.', 'sin-offering'],
     ['5:1', 'Amends, and the Fire That Never Goes Out', 'Confession, offerings even the poor can bring, paying back what was taken, and the priests’ care of the altar fire.', 'trespass-offering'],
-    ['7:1', 'The Priests’ Portion', 'What is burned, what is eaten and when, and what is given to the priests.'],
+    ['7:1', 'The Priests’ Portion', 'What is burned, what is eaten and when, and what is given to the priests.', 'priests-portion'],
     ['8:1', 'The Priests Ordained', 'Aaron and his sons begin their ministry; Nadab and Abihu die.'],
     ['11:1', 'Clean and Unclean', 'Laws about food, childbirth, skin disease and purity.'],
     ['16:1', 'The Day of Atonement', 'Once a year the high priest atones for the people, and the scapegoat carries their sins away.'],

@@ -32,5 +32,8 @@ Painters, all in the cookbook: `D.paintTabernacle` (the tent from the side), `D.
   the ash place outside the camp under a blossoming almond. Its own: the veil, and falling petals.
 - 5:1-6:30, `trespass-offering`, dawn to dusk: a red stone arch above the camp, the tent seen through it; the altar and its woodpile under one bare
   mountain, by day, night and first light; close beside the tent's long side, morning to dusk. Its own: the arch, silver paid on a stone, the tall fire alone.
+- 7, `priests-portion`, morning to dusk: the court over its own south wall from a flowering slope, under green snow-tipped mountains; a family's cloth on a
+  hillside by an oak, through a day, a night, the morrow and the third day; a herd on a golden brow before a great low sun. Its own: the days passing, fire on Sinai.
+- New in 7, in its scene: `loaf`, `wafers`, `meat`, `hide`, all for `held`. `D.smooth` does not clamp: a land line made with it swings up past its end.
 - Next time: `stone` marks above 0.7 turn a ground to rubble; carried things need 15 pixels or more, darker than what is behind them.
 - Taken as ideas: fat and smoke rising at sundown, hands laid on a beast's head, the bowl carried round the altar, the family meal, the altar under stars. Show them from somewhere new, or show something else.
