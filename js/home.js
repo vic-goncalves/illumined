@@ -26,11 +26,11 @@
   const tile = (r, onclick) => h('button', { className: 'tile', onclick }, art(r.code, r.chapter, r.verse), h('strong', { textContent: B.chapterName(r.code, r.chapter) }), h('small', { textContent: Progress.isRead(r.code, r.chapter) ? '✓ Read' : `Verse ${r.verse}` }));
 
   // ------------------------------------------------------------ the page
-  // name: 'home', 'plan', 'new-plan', 'history', or 'settings'
+  // name: 'home', 'plan', 'new-plan', 'history', 'scenes', or 'settings'
   function render(page, app, name) {
     if (name === 'home') { renderHome(page, app); return; }
-    const body = h('div', {}), title = { plan: renderCurrent, 'new-plan': renderChoose, history: renderHistory, settings: renderSettings }[name](body, app);
-    page.replaceChildren(h('div', { className: ['history', 'settings'].includes(name) || (name === 'plan' && Plans.current()) ? 'narrow wide' : 'narrow' }, name === 'settings' && button('Done', app.closeSettings, 'btn primary', { id: 'close-settings' }), name === 'history' && button('← Home', () => app.open('home'), 'btn ghost back'), name === 'new-plan' && Plans.current() && button('← Plan', () => app.open('plan'), 'btn ghost back'), h('h1', { textContent: title }), body));
+    const body = h('div', {}), title = { plan: renderCurrent, 'new-plan': renderChoose, history: renderHistory, scenes: renderScenes, settings: renderSettings }[name](body, app);
+    page.replaceChildren(h('div', { className: ['history', 'scenes', 'settings'].includes(name) || (name === 'plan' && Plans.current()) ? 'narrow wide' : 'narrow' }, name === 'settings' && button('Done', app.closeSettings, 'btn primary', { id: 'close-settings' }), name === 'history' && button('← Home', () => app.open('home'), 'btn ghost back'), name === 'new-plan' && Plans.current() && button('← Plan', () => app.open('plan'), 'btn ghost back'), h('h1', { textContent: title }), body));
   }
 
   function renderHome(page, app) {
@@ -234,6 +234,21 @@
     update();
     return { cards, about, sizes: h('div', { className: 'sizes' }, smaller, size, larger) };
   }
+  // ------------------------------------------------------------ every scene painted so far, book by book
+  function renderScenes(body, app) {
+    const books = B.books.map((book) => ({ book, painted: B.segments(book.code).filter((seg) => seg.scene) })).filter(({ painted }) => painted.length);
+    body.append(h('p', { className: 'quiet', textContent: `${plural(books.reduce((n, { painted }) => n + painted.length, 0), 'scene')} from ${plural(books.length, 'book')} so far` }));
+    for (const { book, painted } of books) {
+      body.append(h('section', { className: 'home-section' }, h('div', { className: 'section-head' }, h('h2', { textContent: book.name }), h('small', { textContent: plural(painted.length, 'scene') })),
+        h('div', { className: 'tiles' }, ...painted.map((seg) => {
+          const [chapter, verse] = B.parse(B.refs(seg)[0]), flagged = Flags.has(seg.scene);
+          return h('button', { className: 'tile', onclick: () => app.go(book.code, chapter, verse) }, h('img', { src: B.still(seg), alt: '', width: 480, height: 270, loading: 'lazy' }),
+            h('strong', { textContent: seg.title }), h('small', { textContent: `${B.label(seg)}${flagged ? ' · Flagged for redesign' : ''}` }));
+        }))));
+    }
+    return 'Scenes';
+  }
+
   function renderSettings(body, app) {
     const file = h('input', { type: 'file', accept: 'application/json', hidden: true, id: 'load-file', onchange: () => { if (file.files[0]) app.loadCopy(file.files[0]); } });
     const colours = pills([['light', 'Light'], ['dark', 'Dark']], (value) => app.look({ dark: value === 'dark' }), 'Colours');

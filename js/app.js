@@ -363,7 +363,7 @@
   const stored = (key, otherwise) => { try { return JSON.parse(localStorage.getItem(key)) || otherwise; } catch { return otherwise; } };
   let page = 'home'; // which page shows outside the reader: home, plan or new-plan
   function markTab(id) {
-    for (const tab of ['open-home', 'open-plan', 'open-settings']) if (tab === id) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
+    for (const tab of ['open-home', 'open-plan', 'open-scenes', 'open-settings']) if (tab === id) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
   }
   function showPage(name) {
     closeView();
@@ -376,7 +376,7 @@
     document.title = 'Pixel Bible';
     $('passage-label').textContent = 'Find a passage';
     $('open-picker').classList.remove('is-read');
-    markTab({ home: 'open-home', plan: 'open-plan', 'new-plan': 'open-plan', settings: 'open-settings' }[name]);
+    markTab({ home: 'open-home', plan: 'open-plan', 'new-plan': 'open-plan', scenes: 'open-scenes', settings: 'open-settings' }[name]);
     Home.opened();
     Home.render($('home-page'), forHome, page);
     scrollTo(0, 0);
@@ -756,6 +756,7 @@
   $('open-picker').onclick = () => { closeTools(); closeDrawer(); Library.open(); };
   $('open-home').onclick = $('brand').onclick = () => showPage('home');
   $('open-plan').onclick = () => showPage('plan');
+  $('open-scenes').onclick = () => showPage('scenes');
   $('open-view').onclick = () => ($('view-panel').hidden ? openView() : closeView());
   $('open-settings').onclick = () => (inSettings() ? closeSettings() : openSettings());
   $('scrim').onclick = closeDrawer;
@@ -811,6 +812,7 @@
       !(atHome() && page === 'home') && { label: 'Home', also: 'go', key: 'g', run: () => showPage('home') },
       { label: 'Unread chapters', also: 'left progress see', key: 'u', run: () => Library.open({ on: 'unread' }) },
       { label: 'What you’ve read', also: 'progress chapters whole bible see', key: 'r', run: () => Library.open({ on: 'read' }) },
+      { label: 'All scenes', also: 'painted pictures stories gallery see', key: 'e', run: () => showPage('scenes') },
       { label: 'History', also: 'calendar days read past log', key: 'c', run: () => showPage('history') },
       { label: plan ? 'Your plan' : 'Choose a plan', also: 'reading see today start new', key: 'y', run: () => showPage('plan') },
       plan && { label: 'Change plan', also: 'reading start new', run: () => showPage('new-plan') },
@@ -858,7 +860,7 @@
     const hash = e ? new URL(e.newURL).hash : location.hash;
     const m = /^#([1-3A-Z]{3})\.(\d+)(?:\.(\d+))?$/.exec(hash);
     if (m && B.book(m[1])) openChapter(m[1], Number(m[2]), m[3] ? Number(m[3]) : 0);
-    else showPage(['#plan', '#new-plan', '#history', '#settings'].includes(hash) ? hash.slice(1) : 'home');
+    else showPage(['#plan', '#new-plan', '#history', '#scenes', '#settings'].includes(hash) ? hash.slice(1) : 'home');
   }
   addEventListener('hashchange', route);
   applyView();

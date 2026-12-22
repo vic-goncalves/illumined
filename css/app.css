@@ -666,3 +666,8 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media (max-width: 370px) { .passage svg { display: none; } } /* the chapter's name needs the room */
+
+/* on a phone, while reading, the chapter's name needs the room; Scenes is a tap away on the home page */
+@media (max-width: 520px) {
+  body:not(.at-home) #open-scenes { display: none; }
+}
