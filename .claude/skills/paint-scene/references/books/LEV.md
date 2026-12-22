@@ -18,7 +18,7 @@ Painters, all in the cookbook: `D.paintTabernacle` (the tent from the side), `D.
 - Priests, always white: `cloth: [0xfffaf0, 0xe8e0d4, 0xb4acb0], turban: [0xfffaf0, 0xc8c0c4]`. Aaron is `aaron`, Eleazar `eleazar`, Ithamar `japheth`.
 - Moses is `moses` in his own clothes, with `hold: 'staff'`. The elders: `abram jacob laban reuel isaac`, with `old: true`.
 - A man who brings an offering is `boaz`, `jacob` or `lot`, a woman `ruth`, a herdsman `jabal`, each story in other colours. So far: teal, terracotta, yellow,
-  blue and red men; blue and orange women; a ruler in purple, `[0xa870c4, 0x784898, 0x4c2c68]`, with a cream turban.
+  blue and red men; blue and orange women; indigo, rust and saffron men, a rose woman (5-6); a ruler in purple, `[0xa870c4, 0x784898, 0x4c2c68]`, with a cream turban.
 
 ## Used
 
@@ -30,4 +30,7 @@ Painters, all in the cookbook: `D.paintTabernacle` (the tent from the side), `D.
   the tent door, a gorge with a waterfall, a plain of hearths under the stars. Its own: water.
 - 4, `sin-offering`, looking west from the gate, dawn to stars: white walls running back to the tent under a snow mountain; before the veil by lamplight;
   the ash place outside the camp under a blossoming almond. Its own: the veil, and falling petals.
+- 5:1-6:30, `trespass-offering`, dawn to dusk: a red stone arch above the camp, the tent seen through it; the altar and its woodpile under one bare
+  mountain, by day, night and first light; close beside the tent's long side, morning to dusk. Its own: the arch, silver paid on a stone, the tall fire alone.
+- Next time: `stone` marks above 0.7 turn a ground to rubble; carried things need 15 pixels or more, darker than what is behind them.
 - Taken as ideas: fat and smoke rising at sundown, hands laid on a beast's head, the bowl carried round the altar, the family meal, the altar under stars. Show them from somewhere new, or show something else.
