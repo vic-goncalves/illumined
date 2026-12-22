@@ -124,7 +124,8 @@ Bible.outline = {
     ['4:1', 'Deborah and Barak', 'A prophetess leads Israel to victory, and Jael defeats Sisera.'],
     ['6:1', 'Gideon', 'God calls a fearful farmer, who defeats Midian with three hundred men.'],
     ['9:1', 'Abimelech', 'Gideon’s son seizes power, and destruction follows.'],
-    ['13:1', 'Samson', 'A strong man with a weakness: Delilah betrays him, and he dies bringing down the temple.'],
+    ['13:1', 'Samson', 'A child promised by an angel grows into a man of great strength, who fights the Philistines alone.'],
+    ['16:1', 'Samson and Delilah', 'Delilah betrays him, and he dies bringing down the temple of Dagon.', 'samson'],
     ['17:1', 'No King in Israel', 'Idolatry and civil war show a nation where everyone does what is right in his own eyes.'],
   ],
   RUT: [
@@ -139,7 +140,7 @@ Bible.outline = {
     ['8:1', 'Israel Asks for a King', 'Samuel anoints Saul as Israel’s first king.'],
     ['13:1', 'Saul’s Failure', 'Saul disobeys God and is rejected as king.'],
     ['16:1', 'David Anointed', 'Samuel anoints the shepherd boy David.'],
-    ['17:1', 'David and Goliath', 'David defeats the Philistine giant with a sling and a stone.'],
+    ['17:1', 'David and Goliath', 'David defeats the Philistine giant with a sling and a stone.', 'goliath'],
     ['18:1', 'David and Jonathan', 'Saul’s jealousy grows, and Jonathan protects his friend David.'],
     ['21:1', 'David on the Run', 'David flees from Saul and twice spares his life.'],
     ['28:1', 'The Death of Saul', 'Saul consults a medium, then dies with Jonathan in battle.'],

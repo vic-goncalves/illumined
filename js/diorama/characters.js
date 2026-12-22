@@ -111,6 +111,18 @@
     aaron: person(2, 1, [0xe8d8a8, 0x6a7ac0, 0x4a5490], { beard: true }),
     eleazar: person(0, 1, [0xe8e0cc, 0xb8a888, 0x8a7a60], { beard: true }), // Aaron's son, the priest after him
     egyptwoman: person(4, 3, [0xf8f4ea, 0xe0d8c4, 0x4a8a9a], { long: true }),
+    // Joshua to 2 Samuel
+    joshua: person(3, 2, [0xf0c060, 0xc89040, 0x8a602e], { beard: true }),
+    gideon: person(4, 0, [0x9cb070, 0x748a50, 0x505f38], { beard: true }),
+    naomi: person(2, 3, [0x8a7c9c, 0x685a7c, 0x4a3e5a], { long: true }),
+    ruth: person(0, 1, [0x68b0b8, 0x468c98, 0x306470], { long: true }),
+    boaz: person(3, 0, [0xf0e0b8, 0xc89850, 0x8c6434], { beard: true }),
+    hannah: person(1, 4, [0xd8909c, 0xb06a7c, 0x7c465a], { long: true }),
+    eli: person(4, 1, [0xf0e8d4, 0xc8b898, 0x8c7c64], { beard: true }),
+    samuel: person(0, 0, [0xf4ecd8, 0xd8c8a4, 0xa0906c]),
+    saul: person(2, 1, [0x9a5ab0, 0x74408c, 0x4e2a62], { beard: true }),
+    david: { skin: [0xe0a078, 0xc07c58, 0x905440], hair: [0xb8643a, 0x884022], wear: 'tunic', cloth: [0xd8c49c, 0xb09870, 0x7c684c] }, // ruddy, and of a fair countenance
+    jonathan: person(3, 4, [0x70a0d8, 0x4c78b0, 0x34547c], { beard: true }),
     // Luke 24
     jesus: person(1, 0, [0xfaf6ec, 0xe4dccb, 0xb8aa94], { beard: true }),
     magdalene: person(0, 1, [0xc85a6a, 0xa4444e, 0x763038], { long: true }),
