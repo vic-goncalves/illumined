@@ -37,3 +37,7 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
   its camera moving right to a wall with a broad gate and a narrow one; two houses over a dry stream bed, in sun and flood. Its own: lilies opening, the beam, a house falling in pieces.
 - New in 6-7, in its scene: `hypocrite` and `hypocrite2` (plum, indigo, white turbans), `masonry` (a stone front, whole or in pieces), a wolf in a fleece, pigs, a chest, a clay oven,
   and `fish`, `purse`, `trumpet`, `lily`, `figs` and `lampInHand` for `held`.
+- 8, `great-calm`: a green slope running down into black-stone Capernaum under a great fig, from morning to torchlit evening; a wide lake with everyone at scale 1,
+  at dusk, in storm and under a full moon; a steep headland with tombs in its foot, at rose dawn. Its own: a table on the hill at sunset, waves as high as mountains, the herd going over the brink.
+- New in 8, in its scene: `centurion` (red, steel turban as helmet), `leper` and `cleansed`, `wifesmother` (rose, grey hair), `gergesene1` and `2`, `masonry` (basalt),
+  `paintPeterHouse` (cut open), `paintRomanHouse`, `drawSwell` (a hill of water, with foam), a small boat, a fox, swine, tombs.
