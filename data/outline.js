@@ -277,7 +277,7 @@ Bible.outline = {
   MAL: [['1:1', 'The Messenger', 'The last prophet promises a messenger before the day of the LORD.']],
   MAT: [
     ['1:1', 'The Birth of Jesus', 'The generations from Abraham to Christ, and an angel’s word to Joseph in a dream.', 'emmanuel'],
-    ['2:1', 'The Wise Men and the Flight', 'Wise men follow a star to the child, and Joseph takes him by night into Egypt.'],
+    ['2:1', 'The Wise Men and the Flight', 'Wise men follow a star to the child, and Joseph takes him by night into Egypt.', 'wise-men'],
     ['3:1', 'Baptism and Temptation', 'John baptizes Jesus, who is then tempted in the wilderness.'],
     ['5:1', 'The Sermon on the Mount', 'The Beatitudes, the Lord’s Prayer, and the wise builder.'],
     ['8:1', 'Miracles and Mission', 'Jesus heals, calms the storm, and sends out the twelve.'],
