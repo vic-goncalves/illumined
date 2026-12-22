@@ -78,7 +78,8 @@ Bible.outline = {
     ['20:1', 'The Ten Commandments', 'God speaks the Ten Commandments; the people tremble and stand far off.', 'commandments'],
     ['21:1', 'The Laws of the Covenant', 'Laws for justice and daily life, and the covenant is confirmed.'],
     ['25:1', 'Plans for the Tabernacle', 'God gives the designs for the tabernacle, the ark and the priesthood.'],
-    ['32:1', 'The Golden Calf', 'Israel worships a golden calf; Moses pleads for them and the covenant is renewed.'],
+    ['32:1', 'The Golden Calf', 'Israel worships a golden calf; Moses breaks the tables of the law and pleads for the people.', 'calf'],
+    ['33:1', 'Show Me Thy Glory', 'God speaks with Moses face to face, passes before him, and renews the covenant.'],
     ['35:1', 'Building the Tabernacle', 'The people build the tabernacle, and God’s glory fills it.'],
   ],
   LEV: [
