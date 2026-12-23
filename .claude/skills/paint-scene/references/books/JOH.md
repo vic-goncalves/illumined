@@ -32,3 +32,6 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 7, `tabernacles`: an autumn vineyard in rows to a watchtower; roofs by night with lit booths of branches; the great temple steps by noon, late sun and sunrise; a river from the city greening the
   desert; Bethlehem's terraces by starlight; the council in a half ring under a wheel of lamps. Its own: the river running down, and booths going dark one by one.
 - New in 7, in its scene: `taberRuler`, `taberElder`, `taberPriest`, `taberGuard` (blue, steel), `branch` (a waved frond), `RUN` and `GROVE` (the river), `paintCouncil`, `paintBooths`.
+- 8, `light-of-the-world`: a tall pale wall with giant shadows of men on it, early and late in the day; the temple court by night between two colossal lampstands; a millstone in a cellar turned by
+  men in chains; a cross on a bare hill against the light; Abraham's oak and tent by starlight and at daybreak. Its own: `shade`, the shadows that raise stones and go away one by one.
+- New in 8, in its scene: `lightWoman`, `lightElder`, `lightRuler`, `lightScribe`, `lightSlave`, `shade` (a shadow on a wall, any height, with an arm that lifts), `paintMill`, `paintLampCourt`.
