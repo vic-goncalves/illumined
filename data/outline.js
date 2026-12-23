@@ -339,7 +339,7 @@ Bible.outline = {
     ['5:1', 'The Church in Jerusalem', 'Ananias and Sapphira, the opened prison, and the seven.', 'acts-prison'],
     ['6:8', 'Stephen Accused', 'His face shines, and he tells the story from Abraham to the burning bush.', 'acts-stephen'],
     ['7:35', 'The Death of Stephen', 'He sees heaven open, and is stoned while Saul looks on.', 'acts-martyr'],
-    ['8:1', 'The Gospel Spreads', 'Philip and the Ethiopian official.'],
+    ['8:1', 'The Gospel Spreads', 'Philip and the Ethiopian official.', 'acts-philip'],
     ['9:1', 'Saul’s Conversion', 'A blinding light on the road to Damascus.'],
     ['10:1', 'Peter and Cornelius', 'The gospel comes to the Gentiles.'],
     ['13:1', 'Paul’s Journeys', 'Paul and his companions carry the gospel across the Roman world.'],

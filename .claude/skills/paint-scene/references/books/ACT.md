@@ -33,3 +33,5 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
   Haran's beehive houses to an oak; the Nile before two pyramids in every season; a painted Egyptian hall; a brickfield; a burning bush under a red mountain. New: `actsRival`, `actsLiar`.
 - 7:35-60, `acts-martyr`: the bed of the sea between two walls of water, seen straight down the road; Sinai's plain by fire, by night with the calf, by day with the tabernacle; Solomon's house on
   a hill; the earth from above under the stars; heaven open in a ring of cloud; a stony place under the city wall at sundown. New: `actsSaul`, first seen at 7:58, beside the coats.
+- 8, `acts-philip`: a dark room as its door bursts open; rolling hills with paths, dawn and night; Samaria's white colonnade climbing to a temple, by day and in coloured fire; an olive grove at
+  evening; the Gaza road, with a camera that follows a chariot; an oasis; the coast road. New: `actsSimon` (violet, gold turban), `actsEunuch` (gold, white turban), `chariot` (in its scene).
