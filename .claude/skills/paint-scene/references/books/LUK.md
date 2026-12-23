@@ -23,3 +23,6 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 2:21-52, `simeon`: a roof under a striped awning, noon and gold; the temple porch in one-point perspective with bars of sun, clouded over, and by moonlight; one mountain with
   a road back and forth up it and Jerusalem on top; a gorge full of camp fires; a dark hall with a ring of teachers and one pool of light. Its own: true perspective.
 - New in it: `paintPorch` (columns traced ray by ray; people sized by their row with `folk`), `simeonOld`, `simeonAnna`, `simeonBoy` (Jesus at twelve), `simeonDoctor0` to `6`, `tiny` (people far up a road), `DOVES`.
+- 3, `voice`: marble rulers in a row under a purple dusk; a white salt flat by a turquoise sea with rose mountains that sink; the Jordan as a green tunnel of leaning trees, seen
+  from the water; a dungeon shaft with Herod's gallery over it; one pillar of rock sixteen ledges high, the camera climbing it. Its own: the ladder of fathers from Jesus up to Adam.
+- New in it: `carve` (a person as a marble statue), `paintRiver` (four pairs of trees meeting overhead), `wade` (half in water), `voiceHerod`, `voicePublican`, `voiceGuard`, `FAN`.

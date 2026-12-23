@@ -291,7 +291,7 @@
       '2:43': 'Everyone streams down again. One small figure in white stays behind at the gate.',
       '2:44': 'Night in a gorge full of camp fires. Mary and Joseph go from fire to fire, asking.',
       '2:45': 'Grey morning. Two people hurry back up the empty road.',
-      '2:46': 'In a dark hall the teachers sit in rings of stone seats; in the pool of light in the middle, the boy asks a question.',
+      '2:46': 'In a dark hall the teachers sit in a wide ring; in the pool of light in the middle, the boy asks a question.',
       '2:47': 'He answers, and one after another they lift their hands in surprise.',
       '2:48': 'His mother comes in, with Joseph behind her, and holds out her hands to him.',
       '2:49': 'He stands, and points up to where the light comes from.',
