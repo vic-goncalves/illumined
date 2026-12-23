@@ -17,3 +17,6 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 3, `nicodemus`: a rooftop by night with one lamp, four cypresses that bend in the wind, a lit window over the way; a red canyon with the serpent on its pole; the round world from above,
   dark and then lit from one place; black steps under a blazing door; twin falls among ferns (Aenon), from noon through torchlight to a big sunrise. Its own: the earth's curve, and the wind.
 - New in 3: `nicodemus` (sea green, white turban), who comes back in 7 and 19; in its scene: `cypress` (bends), `paintWorld`, `fall` (falling water), `wade` (someone waist deep), `paintSteps`.
+- 4, `sychar`: silver olives before sunrise; the V between Gerizim and Ebal over white barley, at noon, gold and dusk; Jacob's well from its bottom, a round sky in a black shaft; a dark town
+  gate on the bright field; a red wall at Cana with a pomegranate; a night road to the lake. Its own: the water rising up the shaft, and the town coming white through the corn.
+- New in 4, in its scene: `sycharWoman` (orange), `sycharNoble` (violet, gold turban), `sycharMan`, `Wife` and `Elder` (white), `paintShaft`, `paintOlives` (twisted trunks), terraces dotted with trees.
