@@ -33,3 +33,6 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
   inside arch; a bare ridge before a huge moon; a house in section, sky, roof and room. Its own: the deep, and what is let down into it.
 - New in it: `fish`, `deep` (split level, with a net that fills and tears), `paintStreet`, `paintHouse` (with a ceiling plug that is dug out), `draughtLeper` and `draughtCleansed`, `MAT`.
 - The tools load scenes by file name, so a scene whose name sorts before `gabriel` must look `D.luke` up when it draws, as `draught.js` does.
+- 5:27-6:16, `newwine`: a toll booth on one great stone bridge; a feast under a huge tree hung with lamps, which go out; a cellar of jars as tall as men; corn from a mouse's height; the
+  holy place dim, for David; a cool hall behind three lattice windows; a mountain with star tracks wheeling round it. Its own: light that comes through something.
+- New in it: `ear` (a giant ear of corn), `skin` (a wineskin that swells and splits), `cell` (a lattice), `newwinePhariseeA` and `B` (indigo, plum), `newwineGroom`, `newwineBride`, `newwineWithered`.
