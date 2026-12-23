@@ -39,3 +39,9 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 6:17-49, `plain`: a flooded plain that mirrors the sky; a long ochre wall in low sun; a ditch between a fig and a thorn at sunset; a house cut open to its footings, on rock and on earth, in a
   flood. Its own: reflections that show what each one will be.
 - New in it: `onGlass` (a person with a different reflection), `act` in `wall` (a person and their large shadow), `paintFooting`, `plainPoor`, `plainRich`, `plainFoe`, `plainFriend`, `plainWeeper`.
+- 7:1-35, `nain`: an avenue of gold poplars in perspective, a white synagogue at its end; a sickroom with a gauze canopy; a slope of blue flax under a town gate, in rain, then sun; a barred
+  window in a black wall; a natural arch of red rock with a desert stage behind it; the dyers' street, long cloths blowing. Its own: two crowds meeting on a hill path.
+- New in it: `movers` (people who grow as they come nearer), `nainCenturion`, `nainElderA` and `B`, `nainWidow`, `nainSon`, `nainDiscA` and `B`, `CLOTHS`.
+- 7:36-8:21, `muchloved`: a dining room frescoed all round as a garden, over a floor of black and white tiles; one ploughed field in curving furrows with four kinds of ground, sown, sprouting,
+  choked and ripe; a dark room with a lamp on a stand. Its own: painted people who act the parable, and a scent drawn in gold ribbons.
+- New in it: `fresco` (a person as wall painting), `plotOf` and `blade` (corn that grows by verse), `muchWoman`, `muchSimon`, `muchSower`, `muchSusanna`, `muchJames`, `muchJoses` (his brothers).
