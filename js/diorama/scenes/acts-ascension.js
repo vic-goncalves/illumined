@@ -89,6 +89,46 @@
   K.lamp = (f, P, t, x, y, k = 1, r = 60) => { P.rect(x - 4, y, 9, 3, 0xc88858); P.rect(x + 4, y - 1, 3, 2, 0xa06848); P.rect(x - 3, y + 3, 7, 1, 0x6c4438); K.flame(f, P, t, x + 5, y, k * 0.6, r); };
   K.two = (o) => ({ scale: 2, ...o });
 
+  // where someone starts from (a) and goes to (b) inside a verse
+  K.go = (v, a, b, at = 0.3) => (v < at ? a : b);
+  // drawCast without a list of starts: it remembers everyone it has met, so they can fade out again
+  K.cast = (f, s, A, cast, o = {}) => {
+    const all = (A.met = A.met || {}), met = (all[o.set || 0] = all[o.set || 0] || {});
+    for (const key of Object.keys(cast)) if (met[key] === undefined) met[key] = cast[key].x;
+    return D.drawCast(f, s, A.mem, cast, met, { fade: 0.9, walk: () => ({ pace: 32, max: 5 }), ...o });
+  };
+  // a crowd in knots: [x, y, width, depth], filled in turn. o: any person options, or (i) => options
+  K.crowd = (f, s, A, key, count, knots, o = {}, move) => D.drawCrowd(f, s, A.mem, key, count, (i) => {
+    if (!knots) return null;
+    const [x, y, w = 50, d = 24] = knots[i % knots.length], extra = typeof o === 'function' ? o(i) : o;
+    if (!extra) return null;
+    return { x: Math.round(x + (h2(i, 45) - 0.5) * w), y: Math.round(y + (h2(i, 46) - 0.5) * d), scale: 1, ...D.idle(D.mod(i * 7, 5) + (f.now || 0), i, extra.dir || 1), ...extra };
+  }, { dur: 2, ...move });
+  // people standing in water: nothing of them shows below face(x)
+  K.wade = (f, face) => {
+    const wrap = (P) => {
+      const S = { put(x, y, c) { if (y <= face(x)) P.put(x, y, c); }, glow(x, y, c, a) { if (y <= face(x)) P.glow(x, y, c, a); }, shadow() {} };
+      S.as = (name) => wrap(P.as(name));
+      return D.shapes(S);
+    };
+    const g = Object.create(f);
+    g.at = (depth, opts) => wrap(f.at(depth, opts));
+    return g;
+  };
+  // the plumbing every scene of Acts has. places: { name: { horizon, draw } }; place(n), sky(n, v)
+  K.scene = (o) => D.scene({
+    id: o.id, textArea: 'top', verses: o.verses, quiet: o.quiet,
+    setup(k) { return { mem: {}, stars: D.makeStars(140, 520, 150), ...o.setup(k) }; },
+    frame(f, s, A) {
+      const t = s.now, v = s.vt, n = K.num(s.cur), where = o.place(n), P = o.places[where];
+      A.where = where; A.n = n; f.now = t; f.place(where);
+      D.daylight(f, s, o.skies, o.sky(n, v), P.horizon || 150, o.pace || 2.2);
+      f.haze = 0.09; f.wash = P.wash === undefined ? 0.5 : P.wash;
+      P.draw(f, s, A, t, v, n);
+    },
+    post(f, s, A) { if (o.post) o.post(f, s, A, s.now, s.vt, A.n, A.where); },
+  });
+
   // ---------------------------------------------------------------- the story
   const TWELVE = ['peter', 'andrew', 'james', 'john', 'philip', 'bartholomew', 'thomas', 'matthew', 'jamesless', 'thaddaeus', 'zealot'];
   D.PEOPLE.actsLuke = { ...D.PEOPLE.noah, cloth: [0xd8dcd0, 0xa4b0a4, 0x6c7c78], hair: [0x6c4c3c, 0x4c342c] };

@@ -333,7 +333,7 @@ Bible.outline = {
   ],
   ACT: [
     ['1:1', 'The Ascension', 'Jesus is taken up into a cloud, and Matthias joins the eleven.', 'acts-ascension'],
-    ['2:1', 'Pentecost', 'The Spirit comes as wind and fire, and three thousand believe.'],
+    ['2:1', 'Pentecost', 'The Spirit comes as wind and fire, and three thousand believe.', 'acts-pentecost'],
     ['3:1', 'The Early Church', 'Healing, boldness and sharing in Jerusalem.'],
     ['6:8', 'Stephen', 'The first martyr is stoned while Saul looks on.'],
     ['8:1', 'The Gospel Spreads', 'Philip and the Ethiopian official.'],

@@ -18,3 +18,6 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
 
 - 1, `acts-ascension`: a wall of scrolls by one lamp; the Mount of Olives between the Dead Sea and Jerusalem at every hour; a tower of cloud filling the sky; an attic under black timbers with
   a hundred people; a red field at sundown with nobody in it.
+- 2, `acts-pentecost`: a violet vaulted hall looking to a gold dawn, red curtains in the wind, a flame over each head; a house front with a landing and a stair in morning sun; a black sun and
+  a red moon; a hill with three crosses and a grave; a white colonnaded pool full of people; a street of stairs climbing to the temple at dusk.
+- `D.acts` also has `scene` (all the wiring), `cast` (needs no list of starts; `set` when called twice in a frame), `crowd` (in knots), `wade` (people in water), `go`.
