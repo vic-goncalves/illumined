@@ -49,3 +49,6 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
   one; a black wood by moonlight; a hall of red columns and torches; an almond tree in blossom by a well. Its own: men going over a ridge into the sun under their crosses.
 - New in 10: the rest of the twelve in `characters.js` (`philip bartholomew thomas jamesless thaddaeus zealot judas`); in its scene: `guard` (red, steel), `governor`, `paintLane`, `WOLF`,
   `paintHall`, `sparrow`, fog kept in a table (`A.fog`).
+- 11, `rest`: a black rock cut open at sunset with a lit cell inside and a fortress on top; a white town climbing in steps from blue water; the Jordan out through three screens of reeds;
+  the lake from a height by night, its towns going dark; one great tree at sunrise. Its own: Elijah's chariot of fire over the river, and loads put down on the grass.
+- New in 11, in its scene: `jdisc` and `jdisc2` (John's disciples), `courtier`, `paintRock`, `paintSteps`, `paintReeds`, `bundle` (a load, on a back or on the ground).
