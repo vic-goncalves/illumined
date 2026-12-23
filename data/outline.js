@@ -373,7 +373,7 @@ Bible.outline = {
   '3JO': [['1:1', 'Hospitality', 'A short letter to Gaius.']],
   JUD: [['1:1', 'Contend for the Faith', 'A warning against false teachers.']],
   REV: [
-    ['1:1', 'The Vision of Christ', 'John sees the risen Christ among golden candlesticks.'],
+    ['1:1', 'The Vision of Christ', 'John sees the risen Christ among golden candlesticks.', 'patmos'],
     ['2:1', 'Letters to Seven Churches', 'Messages to the churches of Asia.'],
     ['4:1', 'The Throne in Heaven', 'Worship around the throne, and the Lamb who opens the book.'],
     ['6:1', 'Seals, Trumpets and Vials', 'Judgments upon the earth.'],

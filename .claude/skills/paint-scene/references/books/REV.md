@@ -1,0 +1,24 @@
+# Revelation
+
+Read this instead of the older scenes. When a scene is finished, add a line: what it used up, and anything new.
+
+## The place
+
+Patmos is a bare black island in a dark sea; Asia and its seven cities lie east over the water. The visions are the largest things in the Bible:
+John is at scale 1 (29 pixels) beside them, and that contrast is the book's look. He who sits on the throne is light and colour, never a figure.
+
+## Who's who
+
+- John is `patmosJohn`: old, white hair and beard, a honey robe. Defined in `patmos.js`.
+- Angels are `angel` in white (`cloth: [0xffffff, 0xf4e8d4, 0xc4b4ac]`) with `D.REV.wings` behind them; the greatest are drawn with `D.REV.robed` in a layer.
+- The risen Christ in the visions is `D.REV.robed`: white, gold girdle, white hair, a face that is only light.
+
+## Shared painters, in `patmos.js` as `D.REV`
+
+`pick` (a tone to a colour), `through(points, rough, seed)` (a skyline through points), `billows(L, rounds, lx, ly, cols)` (heaped cloud lit from a point),
+`robed(L, cx, foot, h, { cols, hair, girdle, feet, arms })` (a tall figure facing us), `wings(P, x, y, k, dir, lift, t)`, `lampstand(k, h)`, `flame(P, t, x, y, k)`.
+
+## Used
+
+- 1, `patmos`: a black island with one man on it, by night, first light and grey day; a long stone vault; two walls of cloud with the sun between, over a crowd; out of a sea cave at
+  dawn; seven golden lampstands standing on dark water with One in white among them. Its own: how small John is.
