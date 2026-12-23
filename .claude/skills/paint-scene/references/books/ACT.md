@@ -21,3 +21,5 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
 - 2, `acts-pentecost`: a violet vaulted hall looking to a gold dawn, red curtains in the wind, a flame over each head; a house front with a landing and a stair in morning sun; a black sun and
   a red moon; a hill with three crosses and a grave; a white colonnaded pool full of people; a street of stairs climbing to the temple at dusk.
 - `D.acts` also has `scene` (all the wiring), `cast` (needs no list of starts; `set` when called twice in a frame), `crowd` (in knots), `wade` (people in water), `go`.
+- 3, `acts-gate`: two bronze doors on a flight of steps, opening on the inner court; Solomon's porch down its whole length in one-point perspective, with bars of evening light on the floor; a
+  hill with one tree, dead and dry, then green after rain, then by starlight. New: `actsLame`, `D.acts.bare` (a branching dead tree).
