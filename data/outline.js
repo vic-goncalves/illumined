@@ -336,7 +336,7 @@ Bible.outline = {
     ['2:1', 'Pentecost', 'The Spirit comes as wind and fire, and three thousand believe.', 'acts-pentecost'],
     ['3:1', 'The Gate Beautiful', 'A man who never walked goes leaping into the temple.', 'acts-gate'],
     ['4:1', 'Before the Council', 'Peter and John will not be silent, and the house shakes.', 'acts-council'],
-    ['5:1', 'The Church in Jerusalem', 'Ananias and Sapphira, the opened prison, and the seven.'],
+    ['5:1', 'The Church in Jerusalem', 'Ananias and Sapphira, the opened prison, and the seven.', 'acts-prison'],
     ['6:8', 'Stephen', 'The first martyr is stoned while Saul looks on.'],
     ['8:1', 'The Gospel Spreads', 'Philip and the Ethiopian official.'],
     ['9:1', 'Saul’s Conversion', 'A blinding light on the road to Damascus.'],

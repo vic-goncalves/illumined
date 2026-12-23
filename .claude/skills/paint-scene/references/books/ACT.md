@@ -26,3 +26,6 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
 - 4, `acts-council`: the temple wall end to end at nightfall with a file of torches (camera travels); the council, three rings of seats round a lit floor, green stone; a corner of wall and its
   missing stone at noon; a walled yard with a fig, by night, with crowned giants behind the wall, and by day; a field over the sea in Cyprus. New: `actsCaptain`, `actsPriest`, `actsCaiaphas`, `actsBarnabas` (orange).
 - `D.paintLand` fills its layer from the top row it is given: keep it in its own layer, never on one with walls in it.
+- 5:1-6:7, `acts-prison`: a dark storeroom with jars and one blazing doorway; a white street in low sun with beds, and a long shadow; a blue prison front at night whose door and windows fill
+  with light, and by day, empty; the temple court from behind battlements; the council from its back row; a desert road; striped awnings over tables. New: `actsAnanias` and `actsSapphira`
+  (violet), `actsGamaliel` (white, old), `actsStephen` (white and pale blue, young), `actsPhilip` the deacon (teal).
