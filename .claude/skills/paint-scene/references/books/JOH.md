@@ -29,3 +29,6 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 6:22-71, `living-bread`: sails on a pink sea past hung nets; the black basalt synagogue under a half-wheel window; the desert camp white with manna; one loaf and one cup, close to, by a night window;
   a road winding down blue hills with lamps coming, and at dusk the same road with everyone leaving. Its own: that road twice, and the broken loaf with light in it.
 - New there, in its scene: `livingElder`, `livingScribe`, `WAY` (a road by numbers, with walkers on it), `paintTable` (loaf, torn halves, goblet). Ids `manna` and `loaves` belong to other books.
+- 7, `tabernacles`: an autumn vineyard in rows to a watchtower; roofs by night with lit booths of branches; the great temple steps by noon, late sun and sunrise; a river from the city greening the
+  desert; Bethlehem's terraces by starlight; the council in a half ring under a wheel of lamps. Its own: the river running down, and booths going dark one by one.
+- New in 7, in its scene: `taberRuler`, `taberElder`, `taberPriest`, `taberGuard` (blue, steel), `branch` (a waved frond), `RUN` and `GROVE` (the river), `paintCouncil`, `paintBooths`.

@@ -327,7 +327,7 @@ Bible.outline = {
     ['5:1', 'The Pool of Bethesda', 'A man rises after thirty-eight years; the Father and the Son.', 'bethesda'],
     ['6:1', 'Five Thousand Fed', 'Five loaves for five thousand, and Jesus walks on the water.', 'bread-of-life'],
     ['6:22', 'The Bread of Life', '“I am the bread of life”; many turn back, and the twelve stay.', 'living-bread'],
-    ['7:1', 'Rivers of Living Water', 'Jesus goes up in secret to the feast of tabernacles, and cries out on its last day.'],
+    ['7:1', 'Rivers of Living Water', 'Jesus goes up in secret to the feast of tabernacles, and cries out on its last day.', 'tabernacles'],
     ['8:1', 'The Light of the World', 'The woman taken in adultery; “Before Abraham was, I am.”'],
     ['9:1', 'The Man Born Blind', 'Jesus heals a blind man and calls himself the good shepherd.'],
     ['11:1', 'Lazarus Raised', 'Jesus weeps, then calls Lazarus out of the tomb.'],
