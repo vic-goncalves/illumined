@@ -20,3 +20,6 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 2:1-20, `nativity`: the roads of the world from a rock at ember dusk; an old olive at night with Bethlehem through it; a stable under rafters like a ship's ribs; the
   shepherds' field, a strip of ground under the Milky Way, then under rings of angels, then sunrise; Bethlehem as one stacked mass, windows lighting. Its own: the sky does everything.
 - New in it: `nativityAngel`, `nativityShepA` to `D`, `nativityHerald`, `sing` (one of the host, as a layer), `seraph` (small and far), `DONKEY`, `BABE`, `LAMPLIGHT`, `along` (a curve through points).
+- 2:21-52, `simeon`: a roof under a striped awning, noon and gold; the temple porch in one-point perspective with bars of sun, clouded over, and by moonlight; one mountain with
+  a road back and forth up it and Jerusalem on top; a gorge full of camp fires; a dark hall with a ring of teachers and one pool of light. Its own: true perspective.
+- New in it: `paintPorch` (columns traced ray by ray; people sized by their row with `folk`), `simeonOld`, `simeonAnna`, `simeonBoy` (Jesus at twelve), `simeonDoctor0` to `6`, `tiny` (people far up a road), `DOVES`.
