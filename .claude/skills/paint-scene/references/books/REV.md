@@ -22,3 +22,7 @@ John is at scale 1 (29 pixels) beside them, and that contrast is the book's look
 
 - 1, `patmos`: a black island with one man on it, by night, first light and grey day; a long stone vault; two walls of cloud with the sun between, over a crowd; out of a sea cave at
   dawn; seven golden lampstands standing on dark water with One in white among them. Its own: how small John is.
+- 2-3, `letters`: seven cities, each one shape and colour: a rose street of columns in perspective with a lampstand in it; a blue cell with one shaft of day; a red hill with the altar of
+  Pergamos; dyed cloths against the sun, with people behind them; grey-green burial mounds under a moon; a bronze door as high as a tower, open on a green valley; white terraces of
+  water; an ivied arch at night. In its scene: `stone` (masonry tone), `paintStreet`, `paintPools`, the cup is `D.REV.cup`. Scene files load alphabetically in the tools, so take
+  `D.REV = D.REV || {}` and call its painters only from `setup` and `frame`.
