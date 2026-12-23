@@ -322,7 +322,7 @@ Bible.outline = {
   JOH: [
     ['1:1', 'The Word Was Made Flesh', 'In the beginning was the Word; John the Baptist; the first disciples.', 'word'],
     ['2:1', 'Water into Wine', 'The wedding at Cana and the cleansing of the temple.', 'cana'],
-    ['3:1', 'Nicodemus', '“Ye must be born again”; “for God so loved the world.”'],
+    ['3:1', 'Nicodemus', '“Ye must be born again”; “for God so loved the world.”', 'nicodemus'],
     ['4:1', 'The Woman at the Well', 'Living water for a Samaritan woman.'],
     ['6:1', 'The Bread of Life', 'Five thousand fed, and Jesus walks on the water.'],
     ['9:1', 'The Man Born Blind', 'Jesus heals a blind man and calls himself the good shepherd.'],
