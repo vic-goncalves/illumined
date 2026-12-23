@@ -306,7 +306,8 @@ Bible.outline = {
     ['14:1', 'The Passion', 'The Last Supper, the cross, and the empty tomb.'],
   ],
   LUK: [
-    ['1:1', 'Two Births Foretold', 'The angel Gabriel visits Zacharias and Mary.'],
+    ['1:1', 'Two Births Foretold', 'The angel Gabriel visits Zacharias and Mary.', 'gabriel'],
+    ['1:39', 'The Hill Country of Judaea', 'Mary visits Elisabeth and sings; John is born, and his father speaks again.'],
     ['2:1', 'The Nativity', 'Jesus is born in a stable, and angels appear to shepherds.'],
     ['2:21', 'The Child in the Temple', 'Simeon and Anna see the child; at twelve he sits among the teachers.'],
     ['3:1', 'The Ministry Begins', 'Baptism, temptation, and rejection in Nazareth.'],
