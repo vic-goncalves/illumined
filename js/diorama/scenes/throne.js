@@ -75,7 +75,7 @@
     });
   };
   // a layer at half its size
-  R.half = (k, L) => { const H = k.layer(L.w >> 1, L.h >> 1); for (let y = 0; y < H.h; y++) for (let x = 0; x < H.w; x++) { let n = 0; const c = [0, 0, 0]; for (const q of [0, 1, L.w, L.w + 1]) { const p = y * 2 * L.w + x * 2 + q; if (L.mask[p]) { n++; for (let i = 0; i < 3; i++) c[i] += L.alb[p * 3 + i]; } } if (n > 1) H.put(x, y, c.map((v) => v / n)); } return H; };
+  R.half = (k, L) => { const H = k.layer(L.w >> 1, L.h >> 1); for (let y = 0; y < H.h; y++) for (let x = 0; x < H.w; x++) { let n = 0, lit = 0; const c = [0, 0, 0]; for (const q of [0, 1, L.w, L.w + 1]) { const p = (y * 2 * L.w + x * 2 + q) * 3; if (L.mask[p / 3]) { n++; if (L.emis[p] + L.emis[p + 1] + L.emis[p + 2] > 0) lit++; for (let i = 0; i < 3; i++) c[i] += L.alb[p + i] + L.emis[p + i]; } } if (n > 1) { const m = c.map((v) => v / n); if (lit * 2 >= n) H.glow(x, y, m, 1); else H.put(x, y, m); } } return H; };
   // the Lamb, `k` times life size, standing with feet at (x, y): white, with the mark of its death, seven horns and seven eyes
   R.lamb = function (P, x, y, k, dir, t) {
     // painted as light of its own, so that nothing near it burns its shape away

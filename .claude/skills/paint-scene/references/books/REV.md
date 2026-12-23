@@ -42,3 +42,7 @@ John is at scale 1 (29 pixels) beside them, and that contrast is the book's look
   torchlit crowd passing in front; two witnesses in a dark wood between olives and lampstands; a city square by night, with a seven-headed shadow; ranges with villages taking the light over
   a bank of cloud; the open temple and the ark, framed in cloud.
 - New in 10-11, in its scene: `pillarOfFire`, `paintHand` (a great open hand), `paintCity`, the ark with its cherubim in `paintArk`, `bolt` (lightning, in `post`). `D.REV.herald(k, h, blowing, warm)`.
+- 12-13, `dragon`: the woman in the sun and a dragon 330 px long over violet hills; a red canyon with a green nook in its wall; war on heaped coral cloud; the leopard-beast standing in a grey-green
+  sea; a colossal bronze image between two pylons by torchlight. The dragon at half size is `dragonSmall`.
+- New in 12-13, in `dragon.js` on `D.REV`: `sevenHeads(L, x, y, { n, spread, len, r, s, cols, kind: 'dragon' | 'lion', mane, crowns, each })` and `beastHead`; in its scene `paintDragon`,
+  `paintBeast` (six frames each, played with `cycle`), `asPaint` (before `D.heel`).
