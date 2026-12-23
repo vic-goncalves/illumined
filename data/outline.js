@@ -320,7 +320,7 @@ Bible.outline = {
     ['24:1', 'The Road to Emmaus', 'The tomb is empty; the risen Jesus walks with two disciples, appears to the eleven, and ascends.'],
   ],
   JOH: [
-    ['1:1', 'The Word Was Made Flesh', 'In the beginning was the Word; John the Baptist; the first disciples.'],
+    ['1:1', 'The Word Was Made Flesh', 'In the beginning was the Word; John the Baptist; the first disciples.', 'word'],
     ['2:1', 'Water into Wine', 'The wedding at Cana and the cleansing of the temple.'],
     ['3:1', 'Nicodemus', '“Ye must be born again”; “for God so loved the world.”'],
     ['4:1', 'The Woman at the Well', 'Living water for a Samaritan woman.'],
