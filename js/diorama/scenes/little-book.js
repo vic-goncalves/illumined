@@ -249,6 +249,7 @@
     for (const d of [-1, 1]) { const cx = 48 + d * 25, m = (a) => (d > 0 ? Math.PI - a : a); R.limb(ark, [[cx, 43, 5], [cx - d * 1, 34, 4.4]], G, 0.2); R.limb(ark, [[cx - d * 2, 27, 3.6], [cx - d * 2, 28, 3.6]], G, 0); R.fan(ark, cx, 34, m(-0.72), m(0.1), 33, 7, G, [], 0.2); R.fan(ark, cx + d, 35, m(-1.3), m(-0.5), 24, 5, G, [], 0.9); }
     return { cloud, L, leaf, ark };
   }
+  R.openTemple = paintArk;                                          // { cloud, L, leaf, ark }: the front, 220 x 200, its door open from (68, 62) to (152, 190)
   function ark(f, s, A, t, v) {
     const K = A.ark, P = f.at(1), open = s.track('heavenDoor', v < 0.8 ? 0 : 1, 3), X0 = 130, Y0 = 44;
     f.camera(0); D.overcast(f); D.drawStars(f, t, A.stars, 0.8);

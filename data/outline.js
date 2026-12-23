@@ -380,7 +380,7 @@ Bible.outline = {
     ['8:1', 'The Seven Trumpets', 'Hail and fire, a burning mountain, a falling star, and locusts out of the pit.', 'trumpets'],
     ['10:1', 'The Little Book and the Two Witnesses', 'A mighty angel on sea and land, and two prophets in the great city.', 'little-book'],
     ['12:1', 'The Woman and the Dragon', 'War in heaven, a beast out of the sea, and another out of the earth.', 'dragon'],
-    ['14:1', 'The Harvest and the Seven Vials', 'The Lamb on mount Sion, the reaping of the earth, and seven golden vials.'],
+    ['14:1', 'The Harvest and the Seven Vials', 'The Lamb on mount Sion, the reaping of the earth, and seven golden vials.', 'vials'],
     ['17:1', 'The Fall of Babylon', 'The great city falls.'],
     ['19:1', 'The Return of the King', 'The rider on the white horse, and the final judgment.'],
     ['21:1', 'A New Heaven and a New Earth', 'God dwells with his people, and there is no more death, nor sorrow.'],

@@ -46,3 +46,7 @@ John is at scale 1 (29 pixels) beside them, and that contrast is the book's look
   sea; a colossal bronze image between two pylons by torchlight. The dragon at half size is `dragonSmall`.
 - New in 12-13, in `dragon.js` on `D.REV`: `sevenHeads(L, x, y, { n, spread, len, r, s, cols, kind: 'dragon' | 'lion', mane, crowns, each })` and `beastHead`; in its scene `paintDragon`,
   `paintBeast` (six frames each, played with `cycle`), `asPaint` (before `D.heel`).
+- 14-16, `vials`: a green peak white with people, the Lamb on top; angels over a country of fields seen from the air; ripe corn under one on a white cloud; a stone winepress among vines at red
+  sunset; a sea of glass and fire before a temple; a coast (sea, river, hills, village) through four vials; a black stepped throne; a cracked river bed; a crowded city under storm cloud.
+- New in 14-16, in `vials.js`: `D.REV.sickle(P, x, y, angle, size)`, `D.REV.goblet(P, x, y, k)`; in its scene `pour`, `vialAt`, `FROG`. `D.REV.openTemple(k)` is in `little-book.js`.
+  Never call `f.light` inside a loop over rows: a hundred lights make a frame three times slower.
