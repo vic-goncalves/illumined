@@ -54,3 +54,5 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
 - New in 11, in its scene: `jdisc` and `jdisc2` (John's disciples), `courtier`, `paintRock`, `paintSteps`, `paintReeds`, `bundle` (a load, on a back or on the ground).
 - 12:1-21, `sabbath`: a path down inside corn taller than people; the holy place (`D.paintHolyPlace`); a blue stone synagogue with one round window and a beam that moves; a pit on a green
   hill; still water at dusk behind one bent reed and a smoking lamp. Its own: the reed lifted and the wick lit. New, in its scene: `sabPharA` and `B`, `reed`, `paintHouse`.
+- 13, `parables`: a green cove with a boat in it, by every hour; one long field from path to stones to thorns to good ground; a field by a round thatched barn, by moon, at harvest and by
+  fire; a mustard tree; an oven; a dark tent with one pearl; a net from under the sea; Nazareth's synagogue at blue dusk. New, in its scene: `fish`, `paintField`, `paintBed`, `parAngel`.

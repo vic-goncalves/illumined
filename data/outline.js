@@ -288,7 +288,7 @@ Bible.outline = {
     ['11:1', 'Come Unto Me', 'John asks from prison, and Jesus promises rest to the weary.', 'rest'],
     ['12:1', 'Lord of the Sabbath', 'Corn plucked on the sabbath, and a withered hand made whole.', 'sabbath'],
     ['12:22', 'The Sign of Jonah', 'A house divided, the sign of Jonah, and the true family of Jesus.'],
-    ['13:1', 'The Parables', 'The sower, the mustard seed, and the pearl of great price.'],
+    ['13:1', 'The Parables', 'The sower, the mustard seed, and the pearl of great price.', 'parables'],
     ['14:1', 'Bread and Water', 'Five thousand are fed, and Jesus walks on the sea.'],
     ['16:13', 'Peter’s Confession', '“Thou art the Christ”; the transfiguration.'],
     ['21:1', 'Entry into Jerusalem', 'Jesus rides in on a donkey and clears the temple.'],
