@@ -29,3 +29,5 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
 - 5:1-6:7, `acts-prison`: a dark storeroom with jars and one blazing doorway; a white street in low sun with beds, and a long shadow; a blue prison front at night whose door and windows fill
   with light, and by day, empty; the temple court from behind battlements; the council from its back row; a desert road; striped awnings over tables. New: `actsAnanias` and `actsSapphira`
   (violet), `actsGamaliel` (white, old), `actsStephen` (white and pale blue, young), `actsPhilip` the deacon (teal).
+- 6:8-7:34, `acts-stephen`: a street under one great arch; a dark blue hall lit by a face (`D.acts.paintTrial`, `D.acts.trial`, used again in 7:35); a road 1500 pixels long from Ur's tower past
+  Haran's beehive houses to an oak; the Nile before two pyramids in every season; a painted Egyptian hall; a brickfield; a burning bush under a red mountain. New: `actsRival`, `actsLiar`.
