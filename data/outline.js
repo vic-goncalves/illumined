@@ -375,7 +375,7 @@ Bible.outline = {
   REV: [
     ['1:1', 'The Vision of Christ', 'John sees the risen Christ among golden candlesticks.', 'patmos'],
     ['2:1', 'Letters to Seven Churches', 'Messages to the churches of Asia.', 'letters'],
-    ['4:1', 'The Throne in Heaven', 'Worship around the throne, and the Lamb who opens the book.'],
+    ['4:1', 'The Throne in Heaven', 'Worship around the throne, and the Lamb who opens the book.', 'throne'],
     ['6:1', 'Seals, Trumpets and Vials', 'Judgments upon the earth.'],
     ['12:1', 'The Woman and the Dragon', 'The great battle between good and evil.'],
     ['17:1', 'The Fall of Babylon', 'The great city falls.'],
