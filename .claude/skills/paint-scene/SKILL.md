@@ -11,9 +11,20 @@ The site shows the current verse inside the scene and a one-line description of 
 
 ## Genesis is the standard
 
-The owner's measure of every scene is Genesis, and **Genesis 1-10 above all**. **Before planning anything, open
-`references/genesis.png`** (eight frames from those chapters, at full size) and then `references/not-this.png` (six that were turned
-down). Reading about the style is no substitute: scenes painted from words alone have drifted every time.
+The owner's measure of every scene is Genesis, and **Genesis 1-6 above all**. **Before planning anything, open three pictures:**
+`references/genesis.png` (the measure), `references/gospels.png` (ten New Testament frames that reached it, and that the owner prefers to everything
+painted before them) and `references/not-this.png` (six that were turned down). Matthew 1-8 is older and weaker: take who people are from it, never how it looks. Reading about the style is no substitute: scenes painted from words alone have drifted every time.
+
+**The recipe behind `gospels.png`.** Decide these for every place, in one sentence each, before any code:
+
+- **One huge shape.** An arch, a well shaft, a hillside, a sun, five hanging cloths. It fills a third of the frame or more, and you could name the picture from its outline.
+- **One colour family.** The whole frame leans to it: all blue-green, all plum and gold, all honey. A second colour appears once, where the story is.
+- **One source of light,** and it falls on the person the verse is about. Dark places are really dark and bright ones really bright: ambient near 0.5 at night, over 1 at noon.
+- **Look out of the dark into the light.** A near, dark, simple mass at the edges (wall, trunks, reeds, curtains, vine, rock) with the bright world through it. This one habit did the most.
+- **Few people, small.** Two to eight, `scale` 1 to 2. Crowds are tiny and far off, or painted into a layer by the hundred (`paintHill` in `loaves.js`).
+- **One picture nobody forgets** in each story, and look for the unexpected place to stand: down inside the well, under the sea looking up at the net, inside the corn.
+
+What spoils it, every time: confetti of flowers, camouflage blotches, flat bands stacked up the frame, flat-topped purple hills, a boxy house cut open, crowds everywhere, a purple-brown murk.
 
 What the Genesis frames share, and the rejected ones lack:
 
@@ -54,8 +65,8 @@ these touch what the reader sees:
 - Run the tools as written here; don't run one without arguments to see how it works, and never leave a command waiting for input.
 - Never save on these: looking at every place at full size, comparing with Genesis, and repainting what loses.
 
-Paint one story, show it to the user beside Genesis, and wait for their word before painting another or putting it on the site.
-When asked for many, go through one book in order, and take the books in the order given in step 1: New Testament first.
+**When the owner has asked for many, keep going:** go through a book in order, commit each story, put it on the site (step 8) and start the next without waiting. When they ask for one,
+paint one. Books are isolated, so several painters can work at once if the owner asks for it: `references/painting-many.md`.
 
 There is no template scene, on purpose. Scenes that started from one all came out as it: a flat horizon at the
 same height, speckled ground, a row of tiny people, a black tent, two bands of blue hills. The book's page says what is
@@ -157,7 +168,7 @@ to get the scene right: a composition that is wrong costs a render, a look and a
 same mistake in the plan costs a sentence. Check the plan against the book's page
 before painting.
 
-- **Its size.** Two places, three at most, planned to come to about 22 KB of code (`mamre.js`, one of the best, is 19). Once it is
+- **Its size.** Three to five places for a story of 20 to 50 verses, each used more than once at another hour, about 20 to 35 KB of code. Once it is
   written, never trim or tidy the code to make it shorter. Several verses may share one picture if each has its own small action.
   Spend the effort on the composition, the light and one great thing, not on more places.
 - **Its numbers.** For each place, the rows and columns things stand on. Draw everything from those same numbers.
@@ -267,6 +278,13 @@ What makes the reference scenes work:
   - People jumping: never switch a person's `y` between verses. Leave `y` out and give `feet`, or ease it with `s.track('nameY', row, 1.6)`.
     Someone who comes back in another place, or from off the frame, needs a new key.
   - People and small things need a colour far from what is behind them.
+  - `check.js` says someone is "12px from where arriving directly puts them": a turn or a raised hand on a timer was caught in the act. Use `v` (`s.vt`), not `t`, for gestures that change
+    direction, switch nothing at exactly `v > 0.4`, and don't give a crowd member and a person in the cast the same `PEOPLE` key.
+  - `D.PEOPLE` is one table for the whole site: a person made in a scene gets a key that starts with the scene's id.
+  - A person missing from `drawCast`'s starts is never drawn; the same key in two `drawCast` calls in one frame makes them vanish.
+  - `f.water` reflects whatever is already drawn, and paints over people standing below its line: call it before the near cast.
+  - Trunks from `D.paintGrove` need `D.footGrass`. Lamps far off need `P.glow` dots drawn in the frame. A big sun must clear the hills in front of it.
+  - Rows of stalks, joints or windows drawn at the same height line up into stripes: offset each by its own number.
   - Write `-(x ** 2)`, never `-x ** 2`; call `f.place(where)` on its own line, since it returns nothing.
   - Raised arms, grain, bodies and walls all look fine in code and wrong on screen: look before you polish.
   - Two scenes with the same framing (a low hill under a big sky) are twins whatever the colours: the lint will
@@ -282,6 +300,15 @@ Add a person to `PEOPLE` in `characters.js` only when they will be in more than 
 - Put the scene id as the fourth element of the story's segment in `data/outline.js`.
 
 ### 5. Review
+
+While painting, look with the quick tools (seconds each), about 16 to 20 verses at a time; list every fault, fix them in one edit, look at the rest:
+
+```bash
+node tools/peek.js <id> /tmp/<id>.png 3:1,3:2@6,3:9 2     # these verses, two across; @6 is seconds into the verse
+node tools/lint.js <id> --alone; node tools/motion.js <id>; node test/check.js <id>
+```
+
+Then, once, the whole review. Its comparison with every other scene can take 20 minutes the first time; with many stories to paint, run it once at the end of a book instead.
 
 ```bash
 sh tools/scene.sh <id> /tmp/<id>
@@ -355,6 +382,15 @@ two or three representative frames, list anything you chose to leave out or simp
 and any new shared characters, animals or materials you added. A new material belongs in `materials.js`
 only once a second scene needs it.
 
-End the reply by telling the user the chapter is done and that this is the moment to clear the context: type
-`/clear` (or start a new session), then `/paint-scene` with the next story. Everything the next scene needs is in
-this skill, so a fresh start costs less than carrying this conversation into it.
+### 8. Put it on the site
+
+The live site is GitHub Pages, built from the branch `claude/peaceful-cray-q05qus` (not `main`, which is old). When the owner has said to deploy as you go:
+
+```bash
+sh tools/deploy.sh MAT.15       # after committing; opens the page in a browser first, then pushes
+```
+
+Then open the live address yourself before saying it is live. Browsers keep old files for about ten minutes: tell the owner to reload if they see the old one.
+
+When a stretch of work ends, bring `HANDOFF.md` up to date (what is live, what is next, what is unfinished and where), commit it, and tell the owner it is a good moment to start a
+new session: everything the next one needs is in `HANDOFF.md` and this skill.

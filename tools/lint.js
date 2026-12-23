@@ -139,6 +139,12 @@ if (!isMainThread) {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (args.includes('--alone')) {                                       // only this scene's own faults, without comparing it with the others: seconds, not minutes
+    const id = args.find((x) => !x.startsWith('-')), found = renderScenes([id], [id], false), sc = found[id] || Object.values(found)[0];
+    for (const w of sc.warnings) console.log(`warn  ${w}`);
+    console.log(sc.warnings.length ? `${sc.warnings.length} warning(s)` : 'lint: no warnings');
+    process.exit(sc.warnings.length ? 1 : 0);
+  }
   const verbose = args.includes('--verbose'), fresh = args.includes('--fresh');
   const only = args.find((a) => !a.startsWith('--'));
 
