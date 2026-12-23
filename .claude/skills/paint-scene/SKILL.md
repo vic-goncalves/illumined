@@ -177,7 +177,7 @@ before painting.
 
 - **Against Genesis.** For every place in the story, write one line for each: the great thing and its outline; where we look
   from; the three depths and the colours of each; the hour and where the light falls; the size of the people. Then name
-  the Genesis 1-10 frame it could hang beside. A place that can't fill in these lines isn't ready to paint.
+  the Genesis 1-6 frame it could hang beside. A place that can't fill in these lines isn't ready to paint.
 - **The picture.** Before anything else, the one image a reader would remember this story by, in a sentence
   ("the sea standing up to the top of the frame, with people walking along its foot"). If that sentence would
   do for another story, it isn't found yet. Compose the frame around it:

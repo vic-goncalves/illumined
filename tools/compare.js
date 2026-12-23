@@ -4,7 +4,7 @@
 const { spawnSync } = require('child_process');
 const { eachVerseFrame } = require('./frames');
 
-const EXAMPLES = [['creation', '1:12'], ['garden', '2:25'], ['fall', '3:9'], ['cain-abel', '4:9'], ['generations', '5:22'], ['ark', '6:22'], ['ararat', '8:22'], ['rainbow', '9:1']]; // Genesis 1-10, the owner's favourites
+const EXAMPLES = [['creation', '1:12'], ['garden', '2:25'], ['fall', '3:9'], ['cain-abel', '4:9'], ['generations', '5:22'], ['ark', '6:22'], ['creation', '1:21'], ['garden', '2:10']]; // Genesis 1-6, the owner's favourites
 const CLOSE = 80; // people taller than this fill a third of the frame: Genesis keeps that for a few verses
 const [out, id, list] = process.argv.slice(2);
 if (!id) throw new Error('usage: node tools/compare.js OUT.png SCENE [verses]');
