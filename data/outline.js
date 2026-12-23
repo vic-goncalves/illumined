@@ -283,7 +283,7 @@ Bible.outline = {
     ['5:1', 'The Sermon on the Mount', 'Jesus blesses the poor and the meek, and teaches love for enemies.', 'sermon'],
     ['6:1', 'The Lord’s Prayer and the Wise Builder', 'Jesus teaches prayer and trust, and tells of two houses in a storm.', 'two-houses'],
     ['8:1', 'The Healings and the Great Calm', 'Jesus heals by a touch and by a word, stills the storm, and frees two men among the tombs.', 'great-calm'],
-    ['9:1', 'Arise and Walk', 'A paralysed man walks, Matthew is called, and a girl is raised.'],
+    ['9:1', 'Arise and Walk', 'A paralysed man walks, Matthew is called, and a girl is raised.', 'arise'],
     ['10:1', 'The Twelve Sent Out', 'Jesus sends out the twelve, as sheep among wolves.'],
     ['11:1', 'Come Unto Me', 'John asks from prison, and Jesus promises rest to the weary.'],
     ['12:1', 'Lord of the Sabbath', 'Corn plucked on the sabbath, and a withered hand made whole.'],

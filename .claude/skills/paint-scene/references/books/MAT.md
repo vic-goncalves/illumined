@@ -41,3 +41,7 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
   at dusk, in storm and under a full moon; a steep headland with tombs in its foot, at rose dawn. Its own: a table on the hill at sunset, waves as high as mountains, the herd going over the brink.
 - New in 8, in its scene: `centurion` (red, steel turban as helmet), `leper` and `cleansed`, `wifesmother` (rose, grey hair), `gergesene1` and `2`, `masonry` (basalt),
   `paintPeterHouse` (cut open), `paintRomanHouse`, `drawSwell` (a hill of water, with foam), a small boat, a fox, swine, tombs.
+- 9, `arise`: from inside a dark house, one great arch standing open on the lake and snowy hills, three times (shining, unseen by the blind, seen); a road under old sycamores, green, amber
+  and ember; Matthew's table under a vine by lamplight; a girl's room by moonlight with one wide window; ripe corn from a hilltop. Its own: one frame, one colour, one dark shape to look past.
+- New in 9: `matthew` (plum) in `characters.js`; in `objects.js`, shared: `D.paintArchway`, `D.paintBarley`, `D.paintBoat`, `D.paintVillage` (a far village on a rise), `D.footGrass`
+  (hides the cut foot of a grove); in its scene: `ruler`, `hemwoman`, `maid`, `scribeA` and `B`, `blindA` and `B`, `wineskin`, `paintVine`.

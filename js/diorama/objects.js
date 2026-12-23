@@ -666,4 +666,103 @@
       },
     };
   };
+  // A dark wall with one great arch in it, to look out of. The opening is left unpainted, so the world outside shows.
+  // o: x0, x1 (the opening), spring (row where the arch begins to curve), floor (row), cols (5, lit to dark), light (-1 lit from the left), seed
+  D.paintArchway = function (L, o) {
+    const { x0, x1, spring, floor, cols, seed = 1 } = o, cx = (x0 + x1) / 2, r = (x1 - x0) / 2, rise = o.rise || r, ring = o.ring || 17, side = o.light || -1;
+    const pickTone = (tone, x, y) => cols[D.clamp(Math.floor(tone + D.bayer(x, y) * 0.8), 0, cols.length - 1)];
+    for (let y = 0; y < floor; y++) for (let x = 0; x < L.w; x++) {
+      const dx = (x - cx) / r, dy = y < spring ? (y - spring) / rise : 0, d = Math.hypot(dx, dy);
+      if (y >= spring ? Math.abs(dx) < 1 : d < 1) continue;
+      const out = y >= spring ? Math.abs(x - cx) - r : (d - 1) * r;       // how far from the opening
+      let tone;
+      if (out < ring) {
+        const along = y >= spring ? (y - spring) / 21 + 40 : (Math.atan2(dy, dx) + Math.PI) * 5.1;
+        tone = 1.5 + (D.h2(Math.floor(along), seed) - 0.5) * 0.9 + out / ring * 1.1;
+        if (out < 3) tone = dx * side < 0 ? 0.1 : 0.9;                     // the edge that catches the day
+        if (along % 1 < 0.09 || out > ring - 1.5) tone += 1.3;
+      } else {
+        const course = Math.floor(y / 15), wide = 30 + (course % 3) * 5, xx = x + D.h2(course, seed) * 40, block = Math.floor(xx / wide);
+        tone = 2.5 + (D.h2(block, course + seed) - 0.5) * 0.9 + D.clamp(out / 170, 0, 1) * 1.6 + (D.vnoise(x / 6, y / 4, seed) - 0.5) * 0.9;
+        if (y % 15 === 0 || xx % wide < 1) tone += 0.9; else if (y % 15 === 1) tone -= 0.5;
+      }
+      L.put(x, y, pickTone(tone, x, y));
+    }
+  };
+
+  // Standing barley or wheat: each stalk bends under a bearded ear. Stalks grow from the layer's bottom row. cols: 4, light to dark.
+  D.paintBarley = function (L, count, tall, size, cols, seed) {
+    const order = Array.from({ length: count }, (_, i) => i).sort((a, b) => D.h2(b, seed + 5) - D.h2(a, seed + 5));
+    for (const i of order) {
+      const x0 = D.h2(i, seed) * L.w, h = tall * (0.72 + D.h2(i, seed + 1) * 0.28), lean = (D.h2(i, seed + 2) - 0.35) * 14 * size, w = size > 1.5 ? 2 : 1;
+      const at = (u) => [x0 + lean * u * u, L.h - 1 - h * u];
+      for (let j = 0; j < h; j++) { const [x, y] = at(j / h); for (let d = 0; d < w; d++) L.put(x + d, y, j < h * 0.4 ? cols[3] : d ? cols[2] : cols[1 + (i % 2)]); }
+      if (i % 3 === 0) { const [lx, ly] = at(0.5); for (let j = 0; j < 11 * size; j++) L.put(lx + j * (i % 2 ? 1 : -1), ly - Math.sin((j / (11 * size)) * 2.4) * 5 * size, cols[2]); }
+      let [x, y] = at(1);
+      for (let j = 0; j < 13 * size; j++) {
+        const a = -1.2 + (j / (13 * size)) * 1.7, dx = Math.cos(a) * (lean >= 0 ? 1 : -1);
+        x += dx * 0.8; y += Math.sin(a) * 0.8;
+        const half = (1 + size * 0.9) * Math.sin(Math.PI * Math.min(1, (j + 2) / (13 * size)));
+        for (let d = -half; d <= half; d++) L.put(x + d * 0.5, y + d * 0.7, (j + (d > 0 ? 1 : 0)) % 3 === 0 ? cols[2] : d < 0 ? cols[0] : cols[1]);
+        if (j % 3 === 1) for (let b = 0; b < 6 * size; b++) L.put(x + dx * b, y - b * 0.55 - 1, cols[0]);
+      }
+    }
+  };
+
+  // A Galilee fishing boat, side on, bow to the right. Returns { back, front, w, deck }, both layers w x (deck + w * 0.2): draw back, the people
+  // standing on row `deck` from the layer's top (hidden to the knee), then front. sail: 1 set, 0 bare mast.
+  D.paintBoat = function (k, w, sail) {
+    const tall = Math.round(w * 0.74), deck = tall + 4, h = deck + Math.round(w * 0.2), back = k.layer(w, h), front = k.layer(w, h);
+    const WOOD = [0xe0b07c, 0xb8845c, 0x8c6048, 0x644438, 0x422e2e], cx = w * 0.46;
+    const rim = (x) => { const u = (x / (w - 1)) * 2 - 1; return tall - Math.pow(Math.abs(u), 2.6) * w * (u > 0 ? 0.17 : 0.13); };
+    const keel = (x) => { const u = (x / (w - 1)) * 2 - 1; return rim(x) + w * 0.19 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 3.2)), 0.6); };
+    for (let y = 4; y < tall + 6; y++) for (let d = 0; d < Math.max(2, w / 50); d++) back.put(cx + d, y, d ? WOOD[3] : WOOD[1]);
+    if (sail) {
+      const top = 10, foot = tall - w * 0.13;
+      for (let y = top; y < foot; y++) {
+        const v = (y - top) / (foot - top), left = cx - w * (0.3 - v * 0.02), right = cx + w * (0.3 + Math.sin(v * Math.PI) * 0.09);
+        for (let x = left; x < right; x++) {
+          const u = (x - left) / (right - left), seam = Math.abs((u * 5) % 1 - 0.5) > 0.46;
+          back.put(x, y, [0xfff4d8, 0xf0dcb0, 0xd4b48c, 0xac8870][D.clamp(Math.floor(u * 1.7 + v * 0.8 + (seam ? 0.8 : 0) + D.bayer(x, y) * 0.8), 0, 3)]);
+        }
+      }
+      back.line(cx - w * 0.32, top - 1, cx + w * 0.33, top - 1, WOOD[2], 2);
+    }
+    for (let x = 0; x < w; x++) {
+      const r = rim(x), b = keel(x), u = x / w;
+      for (let y = Math.round(r) - 3; y <= r; y++) back.put(x, y, WOOD[3]);
+      for (let y = Math.round(r); y <= b; y++) {
+        const v = (y - r) / Math.max(1, w * 0.19), plank = ((y - r) / Math.max(3, w / 26)) % 1;
+        let tone = 0.7 + v * 2.1 + u * 0.7 + (D.vnoise(x / 13, y / 2, 5) - 0.5) * 1.2 + (plank < 0.25 ? 0.8 : 0);
+        if (y - r < 2) tone = 0;
+        front.put(x, y, WOOD[D.clamp(Math.floor(tone + D.bayer(x, y) * 0.7), 0, 4)]);
+      }
+    }
+    return { back, front, w, h, deck };
+  };
+
+  // A village far off: small flat-roofed houses, 7 to 15 px wide, heaped on a rise. base: (x) => foot row. lit: 0..1 of them with a lamp in the window.
+  D.paintVillage = function (L, o) {
+    const { x0, x1, base, cols, seed = 1, rows = 3, lit = 0 } = o, mid = (x0 + x1) / 2, half = (x1 - x0) / 2;
+    for (let r = rows - 1; r >= 0; r--) for (let x = x0 + r * half * 0.2, i = 0; x < x1 - r * half * 0.2 - 6; i++) {
+      const w = 7 + Math.floor(D.h2(i, seed + r) * 8), h = 6 + Math.floor(D.h2(i, seed + r + 20) * 6) + (D.h2(i, seed + r + 40) > 0.86 ? 7 : 0);
+      const foot = Math.round(base(x + w / 2) - r * 6 * (1 - Math.abs(x - mid) / half * 0.5) + D.h2(i, seed + r + 60) * 2), own = D.h2(i, seed + r + 80) * 0.8;
+      for (let a = 0; a < w; a++) for (let b = 0; b <= h + (r ? 5 : 1); b++) {
+        const side = a > w * 0.66;                                         // one wall to the light, one away
+        L.put(x + a, foot - h + b, b === 0 ? cols[0] : cols[D.clamp(Math.floor((side ? 2 : 0.5) + own + r * 0.15 + D.bayer(a, b) * 0.7), 0, cols.length - 1)]);
+      }
+      if (w > 8) { const wy = foot - h + 3, wx = x + 2 + Math.floor(D.h2(i, seed + 7) * 3); if (D.h2(i, seed + r + 90) < lit) { L.glow(wx, wy, [1, 0.8, 0.4], 1.2); L.glow(wx, wy + 1, [1, 0.7, 0.3], 1.1); } else { L.put(wx, wy, cols[cols.length - 1]); L.put(wx, wy + 1, cols[cols.length - 1]); } }
+      x += w - 1 + Math.floor(D.h2(i, seed + r + 30) * 4);
+    }
+  };
+
+  // Grass standing over the foot of a painted layer (a wood's trunks), so nothing ends in a cut. row: (x) => the foot row.
+  D.footGrass = function (L, row, cols, seed) {
+    for (let x = 0; x < L.w; x++) {
+      const y = Math.round(row(x)); let on = false;
+      for (let j = 0; j < 4; j++) if (L.mask[Math.min(L.h - 1, y - j) * L.w + x]) on = true;
+      if (!on) continue;
+      for (let i = 0; i < 2; i++) { const h = 3 + D.h2(x, seed + i) * 7; for (let j = 0; j < h; j++) L.put(x + (D.h2(x, seed + 9) - 0.5) * j * 0.6, y + 1 - j, cols[j > h * 0.7 ? 0 : j > h * 0.35 ? 1 : 2]); }
+    }
+  };
 })(globalThis.Diorama);

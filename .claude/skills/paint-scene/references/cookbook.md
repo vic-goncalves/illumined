@@ -129,6 +129,10 @@ A grazing flock: `D.drawFlock(f, t, 'sheep', 12, [x0, x1, y0, y1], { seed: 5, sc
 - `D.drawArk(f, t, x, y, dir, k, still)` the ark of the covenant on its poles; `D.drawHorse(P, x, y, k, dir, [lit, body, shade], t, run)`; `D.paintArk` Noah's.
 - `D.paintShip`, `paintWhale`, `paintBull`, `paintThrone`, `paintBooth`, `paintJar`, `paintZiggurat`, `paintCityWall`: see the end of `engine.md`.
 
+- `D.paintArchway(L, { x0, x1, spring, rise, floor, ring, cols: [5 or 6, lit to dark], seed })`: a dark wall with one arch to look out of. `D.paintBarley(L, count, tall, size, [4], seed)`:
+  standing corn from the layer's foot. `D.paintBoat(k, width, sail)` returns `{ back, front, deck, h }`: back, people, front. `D.paintVillage(L, { x0, x1, base, cols: [4], rows, seed, lit })`:
+  a village far off. `D.footGrass(L, row, [3], seed)` after `D.paintGrove`, so trunks don't end in a cut. All used in `arise.js`.
+
 ## Something new to draw
 
 One tone for each pixel, from form, grain and seams, then a light dither:
