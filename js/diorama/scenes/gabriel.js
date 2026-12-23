@@ -306,7 +306,7 @@
     if (come > 0.02) { f.light(262, 170, 260, come * (n === 28 ? 1.9 : 1.5), 1); f.light(120, 90, 150, come * 0.7, 1); }
     const rise = s.track('riseLight', dawn ? 1 : 0, 4); if (rise > 0.02) f.light(250, 240, 210, rise * 1.1, 1);
     if (over > 0.02) f.light(M, 176, 130, over * 1.1, 1);
-    const cast = { nmary: { person: 'mary', scale: 2, x: n === 29 && v > 0.4 ? 140 : M, y: 238, dir: 1, backward: true, pose: n <= 27 ? 'sit' : n === 38 && v > 1 ? 'kneel' : 'stand', look: n <= 27 ? 'down' : n === 35 ? 'up' : n === 36 || n === 29 ? 'down' : 'ahead',
+    const cast = { nmary: { person: 'mary', scale: 2, x: n === 29 ? 140 : M, y: 238, dir: 1, backward: true, pose: n <= 27 ? 'sit' : n === 38 && v > 1 ? 'kneel' : 'stand', look: n <= 27 ? 'down' : n === 35 ? 'up' : n === 36 || n === 29 ? 'down' : 'ahead',
       hand: n <= 27 ? [6, -11 - (Math.floor(t * 2) % 2)] : n === 29 ? [3, -15] : n === 34 ? [7, -15] : n === 35 ? [6, -14] : n === 38 ? [4, -14] : null, smile: n >= 37,
       ...(n <= 27 ? { held: (Q, x, y) => { Q.line(x, y, x, y + 10 + (Math.floor(t * 2) % 2) * 2, 0xf4ecdc); Q.rect(x - 1, y + 10 + (Math.floor(t * 2) % 2) * 2, 3, 4, 0xb87c50); } } : {}) } };
     if (n === 27) { cast.jpass = { person: 'nazjoseph', scale: 1, x: v < 0.3 ? 236 : 372, y: 213, dir: 1, hold: 'wood' }; f.light(lerp(236, 372, clamp(v / 5, 0, 1)), 196, 60, 1.6, 1); }
