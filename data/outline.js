@@ -306,7 +306,8 @@ Bible.outline = {
     ['14:1', 'The Passion', 'The Last Supper, the cross, and the empty tomb.'],
   ],
   LUK: [
-    ['1:1', 'Two Births Foretold', 'The angel Gabriel visits Zacharias and Mary.'],
+    ['1:1', 'Two Births Foretold', 'The angel Gabriel visits Zacharias and Mary.', 'gabriel'],
+    ['1:39', 'The Hill Country of Judaea', 'Mary visits Elisabeth and sings; John is born, and his father speaks again.', 'magnificat'],
     ['2:1', 'The Nativity', 'Jesus is born in a stable, and angels appear to shepherds.'],
     ['2:21', 'The Child in the Temple', 'Simeon and Anna see the child; at twelve he sits among the teachers.'],
     ['3:1', 'The Ministry Begins', 'Baptism, temptation, and rejection in Nazareth.'],
@@ -320,8 +321,8 @@ Bible.outline = {
     ['24:1', 'The Road to Emmaus', 'The tomb is empty; the risen Jesus walks with two disciples, appears to the eleven, and ascends.'],
   ],
   JOH: [
-    ['1:1', 'The Word Was Made Flesh', 'In the beginning was the Word; John the Baptist; the first disciples.'],
-    ['2:1', 'Water into Wine', 'The wedding at Cana and the cleansing of the temple.'],
+    ['1:1', 'The Word Was Made Flesh', 'In the beginning was the Word; John the Baptist; the first disciples.', 'word'],
+    ['2:1', 'Water into Wine', 'The wedding at Cana and the cleansing of the temple.', 'cana'],
     ['3:1', 'Nicodemus', '“Ye must be born again”; “for God so loved the world.”'],
     ['4:1', 'The Woman at the Well', 'Living water for a Samaritan woman.'],
     ['6:1', 'The Bread of Life', 'Five thousand fed, and Jesus walks on the water.'],
@@ -332,7 +333,8 @@ Bible.outline = {
     ['20:1', 'The Risen Lord', 'Mary at the tomb, Thomas believes, breakfast by the sea.'],
   ],
   ACT: [
-    ['1:1', 'Ascension and Pentecost', 'Jesus ascends, and the Spirit comes as wind and fire.'],
+    ['1:1', 'The Ascension', 'Jesus is taken up into a cloud, and Matthias joins the eleven.', 'acts-ascension'],
+    ['2:1', 'Pentecost', 'The Spirit comes as wind and fire, and three thousand believe.', 'acts-pentecost'],
     ['3:1', 'The Early Church', 'Healing, boldness and sharing in Jerusalem.'],
     ['6:8', 'Stephen', 'The first martyr is stoned while Saul looks on.'],
     ['8:1', 'The Gospel Spreads', 'Philip and the Ethiopian official.'],
@@ -373,8 +375,8 @@ Bible.outline = {
   '3JO': [['1:1', 'Hospitality', 'A short letter to Gaius.']],
   JUD: [['1:1', 'Contend for the Faith', 'A warning against false teachers.']],
   REV: [
-    ['1:1', 'The Vision of Christ', 'John sees the risen Christ among golden candlesticks.'],
-    ['2:1', 'Letters to Seven Churches', 'Messages to the churches of Asia.'],
+    ['1:1', 'The Vision of Christ', 'John sees the risen Christ among golden candlesticks.', 'patmos'],
+    ['2:1', 'Letters to Seven Churches', 'Messages to the churches of Asia.', 'letters'],
     ['4:1', 'The Throne in Heaven', 'Worship around the throne, and the Lamb who opens the book.'],
     ['6:1', 'Seals, Trumpets and Vials', 'Judgments upon the earth.'],
     ['12:1', 'The Woman and the Dragon', 'The great battle between good and evil.'],

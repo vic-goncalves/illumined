@@ -1,0 +1,23 @@
+# Acts
+
+Read this instead of the older scenes. When a scene is finished, add a line: what it used up, and anything or anyone new.
+
+## The places
+
+Jerusalem: gold and rose limestone, dusk violet. Damascus: green orchards under a bare tan mountain. Joppa: white and blue over the sea. Caesarea: white marble, new.
+Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, hard blue light. Ephesus: marble street and harbour. Malta: rain and yellow cliffs. Rome: brick red.
+
+## Who's who
+
+- `D.acts` (in `acts-ascension.js`) holds the painters all scenes of Acts share: `masonry` with holes (`arch`, `box`, `any`), `paving`, `column`, `steps`, `billow` (heaped cloud), `jerusalem`, `lamp`,
+  `flame`, `pick`, `num` ('2:14' to 214), `two` (scale 2). Load that scene first.
+- Paul, called Saul until Acts 13, is `actsSaul`: dark red-brown hair and beard, crimson cloak. Same key in every scene.
+- `actsLuke` (grey-green), `actsMatthias` (gold), `actsJustus` (blue).
+
+## Used
+
+- 1, `acts-ascension`: a wall of scrolls by one lamp; the Mount of Olives between the Dead Sea and Jerusalem at every hour; a tower of cloud filling the sky; an attic under black timbers with
+  a hundred people; a red field at sundown with nobody in it.
+- 2, `acts-pentecost`: a violet vaulted hall looking to a gold dawn, red curtains in the wind, a flame over each head; a house front with a landing and a stair in morning sun; a black sun and
+  a red moon; a hill with three crosses and a grave; a white colonnaded pool full of people; a street of stairs climbing to the temple at dusk.
+- `D.acts` also has `scene` (all the wiring), `cast` (needs no list of starts; `set` when called twice in a frame), `crowd` (in knots), `wade` (people in water), `go`.
