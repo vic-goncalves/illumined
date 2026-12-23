@@ -26,3 +26,6 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 6:1-21, `bread-of-life`: a green bowl in the hills from its rim, filling with tiny people; deep grass at chest height against a low copper sun; a dark peak with one path; the lake by night over the
   stem of the boat; a still landing at sunrise. Its own: bread lighting faces through the grass, and looking along the boat. (Matthew 14, `loaves`, has the whole hillside and the moonlit swells.)
 - New in 6, in its scene: `breadLad`, `paintGrass` (rows of blades to stand in), `paintBow`, `paintPeak`, `gather` (a basket for `held`).
+- 6:22-71, `living-bread`: sails on a pink sea past hung nets; the black basalt synagogue under a half-wheel window; the desert camp white with manna; one loaf and one cup, close to, by a night window;
+  a road winding down blue hills with lamps coming, and at dusk the same road with everyone leaving. Its own: that road twice, and the broken loaf with light in it.
+- New there, in its scene: `livingElder`, `livingScribe`, `WAY` (a road by numbers, with walkers on it), `paintTable` (loaf, torn halves, goblet). Ids `manna` and `loaves` belong to other books.
