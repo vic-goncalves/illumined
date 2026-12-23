@@ -29,3 +29,7 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 4, `nazareth`: one great dune; cities of gold standing out of a sea of cloud; the temple's corner, two sheer faces; a dark synagogue with one round of sun on the wall; the brow of the
   hill; a black stone quay with white columns, at noon and sunset; a room behind a fishing net; a mustard hill at sunrise. Its own: the devil is only a shadow with no one to cast it.
 - New in it: `cast2` (a leaning shadow), `SCROLL` and `ROLLED` for `held`, `nazarethVexed`, `nazarethMinister`, `nazarethMother`.
+- 5:1-26, `draught`: a cove like a green bowl full of people; the lake cut open, boats above and a whirl of fish below; a deck deep in silver against a gold sun; a covered street, arch
+  inside arch; a bare ridge before a huge moon; a house in section, sky, roof and room. Its own: the deep, and what is let down into it.
+- New in it: `fish`, `deep` (split level, with a net that fills and tears), `paintStreet`, `paintHouse` (with a ceiling plug that is dug out), `draughtLeper` and `draughtCleansed`, `MAT`.
+- The tools load scenes by file name, so a scene whose name sorts before `gabriel` must look `D.luke` up when it draws, as `draught.js` does.
