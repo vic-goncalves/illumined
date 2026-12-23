@@ -31,3 +31,5 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
   (violet), `actsGamaliel` (white, old), `actsStephen` (white and pale blue, young), `actsPhilip` the deacon (teal).
 - 6:8-7:34, `acts-stephen`: a street under one great arch; a dark blue hall lit by a face (`D.acts.paintTrial`, `D.acts.trial`, used again in 7:35); a road 1500 pixels long from Ur's tower past
   Haran's beehive houses to an oak; the Nile before two pyramids in every season; a painted Egyptian hall; a brickfield; a burning bush under a red mountain. New: `actsRival`, `actsLiar`.
+- 7:35-60, `acts-martyr`: the bed of the sea between two walls of water, seen straight down the road; Sinai's plain by fire, by night with the calf, by day with the tabernacle; Solomon's house on
+  a hill; the earth from above under the stars; heaven open in a ring of cloud; a stony place under the city wall at sundown. New: `actsSaul`, first seen at 7:58, beside the coats.
