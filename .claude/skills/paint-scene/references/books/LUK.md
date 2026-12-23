@@ -48,3 +48,6 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 8:22-56, `othershore`: one curling wave over one boat, then glass; a shore of black basalt columns with tombs in them, by night, red dawn and sun; a harbour stair under a wood of masts; the
   crowd from the ground, robes like tree trunks; a shuttered room that opens on the sea. Its own: the wave, and the view from floor height.
 - New in it: `paintWave`, `paintHems` (a robe as a column, with feet), `PIG`, `shoreWild` and `shoreClothed`, `shoreJairus`, `shoreWife`, `shoreGirl`, `shoreWoman`.
+- 9:1-36, `radiance`: six roads fanning out over a plain from a round threshing floor; a black round chamber with figures in brazier smoke; one steep meadow filled with rings of people; giant
+  cedars with a bright glade between two trunks as a stage; a snow summit at night with rays over the whole sky. Its own: light passed from hand to hand, and its source.
+- New in it: `RINGS` (companies on a hill, bread as light), `apparition` (someone in smoke), `paintCedars`, `paintSummit`, `radianceMoses`, `radianceElijah`, `radianceHerod`.
