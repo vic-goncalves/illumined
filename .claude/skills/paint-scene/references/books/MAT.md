@@ -45,3 +45,7 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
   and ember; Matthew's table under a vine by lamplight; a girl's room by moonlight with one wide window; ripe corn from a hilltop. Its own: one frame, one colour, one dark shape to look past.
 - New in 9: `matthew` (plum) in `characters.js`; in `objects.js`, shared: `D.paintArchway`, `D.paintBarley`, `D.paintBoat`, `D.paintVillage` (a far village on a rise), `D.footGrass`
   (hides the cut foot of a grove); in its scene: `ruler`, `hemwoman`, `maid`, `scribeA` and `B`, `blindA` and `B`, `wineskin`, `paintVine`.
+- 10, `sent`: a mountaintop with a ring of twelve over valleys of mist, by starlight, sunrise, storm and before one enormous sun; a blue lane between two walls with a lit door and a shut
+  one; a black wood by moonlight; a hall of red columns and torches; an almond tree in blossom by a well. Its own: men going over a ridge into the sun under their crosses.
+- New in 10: the rest of the twelve in `characters.js` (`philip bartholomew thomas jamesless thaddaeus zealot judas`); in its scene: `guard` (red, steel), `governor`, `paintLane`, `WOLF`,
+  `paintHall`, `sparrow`, fog kept in a table (`A.fog`).

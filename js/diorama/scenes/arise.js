@@ -18,7 +18,7 @@
   D.PEOPLE.ruler = { ...D.PEOPLE.haran, cloth: [0xb84c54, 0x883444, 0x5c2434] };
   D.PEOPLE.hemwoman = { ...D.PEOPLE.jochebed, cloth: [0xa8c0b0, 0x7c9890, 0x546c6c] };
   D.PEOPLE.maid = { ...D.PEOPLE.daughter, cloth: [0xfcf4e4, 0xe0d0c4, 0xb09ca0] };
-  D.PEOPLE.blindA = { ...D.PEOPLE.jared, cloth: [0x905878, 0x683c60, 0x442844] };
+  D.PEOPLE.blindA = { ...D.PEOPLE.jared, cloth: [0x5088b8, 0x346494, 0x24446c] };
   D.PEOPLE.blindB = { ...D.PEOPLE.methuselah, cloth: [0x8c9878, 0x68745c, 0x485044] };
   D.PEOPLE.dumbman = { ...D.PEOPLE.seth, cloth: [0x988ca8, 0x6c6480, 0x48445c] };
   const WHITE = [0xfcf4e0, 0xd0c0a8];
@@ -93,7 +93,7 @@
     const path = (x) => Math.round(206 - 14 * Math.exp(-(((x - 460) / 130) ** 2)));
     const out = {};
     if (n === 7 && v > 3.2) out.goer = { person: 'palsied', x: 352, dir: 1, held: (Q, x, y) => pallet(Q, x, y - 10, true) };
-    if (n === 31) { out.tellA = { person: 'blindA', x: v < 0.4 ? 236 : 148, dir: -1, hand: [6, -20] }; out.tellB = { person: 'blindB', x: v < 0.4 ? 262 : 330, dir: 1, hand: [6, -20] }; }
+    if (n === 31) { out.tellA = { person: 'blindA', x: v < 0.4 ? 236 : 160, dir: -1, hand: [6, -20] }; out.tellB = { person: 'blindB', x: v < 0.4 ? 262 : 330, dir: 1, hand: [6, -20] }; }
     D.drawCast(f, s, A.mem, out, { goer: 280, tellA: 236, tellB: 262 }, { feet: path, fade: 0.6, walk: () => ({ pace: 16, max: 6 }) });
     D.drawCrowd(f, s, A.mem, 'shore', 22, (i) => {
       if (!(n === 8 || (n === 31 && v > 2.4))) return null;

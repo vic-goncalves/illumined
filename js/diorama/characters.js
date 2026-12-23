@@ -139,6 +139,14 @@
     andrew: person(3, 0, [0x7094b4, 0x507498, 0x385474], { beard: true }),
     james: person(4, 1, [0xc87c58, 0xa05c44, 0x744034], { beard: true }),
     john: person(3, 1, [0xe0bc68, 0xb8904c, 0x886838]),
+    // the rest of the twelve (Matthew 10:2-4)
+    philip: person(0, 2, [0xd88c70, 0xac6454, 0x784044], { beard: true }),
+    bartholomew: person(2, 0, [0x90b0a0, 0x688c80, 0x48645c], { beard: true }),
+    thomas: person(3, 3, [0xa0a4c4, 0x787ca4, 0x545878], { beard: true }),
+    jamesless: person(1, 4, [0xc8b078, 0x9c8454, 0x6c5c3c]),
+    thaddaeus: person(4, 1, [0x8cb8c0, 0x649098, 0x44686c], { beard: true }),
+    zealot: person(2, 3, [0xc05c50, 0x94403c, 0x64282c], { beard: true }),
+    judas: person(4, 3, [0xa89c60, 0x7c7444, 0x545030], { beard: true }),
     matthew: person(1, 1, [0xb878a8, 0x8c5484, 0x5c365c], { beard: true }), // the publican, in dyed cloth
     cleopas: person(1, 4, [0xd8a860, 0xb88a44, 0x8a6430], { beard: true }),
     disciple: person(3, 2, [0xa890c0, 0x8670a0, 0x605078], { beard: true }),
