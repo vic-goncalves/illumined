@@ -142,7 +142,7 @@
     const two = K.two;
     cast.ppeter = two({ person: 'peter', x: n === 311 ? 214 : n === 316 ? 232 : X - 16, y: 240, dir: n === 312 ? (v % 4 < 2 ? 1 : -1) : n === 314 || n === 317 ? -1 : 1, hand: n === 311 ? null : n === 312 ? [8, -13] : n === 314 ? [9, -16] : n === 315 ? [6, -22] : n === 316 ? [9, -17] : n === 317 ? [6, -13] : [8, -18], look: n === 315 ? 'up' : 'ahead' });
     cast.pjohn = two({ person: 'john', x: n === 311 ? 266 : 286, y: 246, dir: -1, look: n === 315 ? 'up' : 'ahead', hand: n === 315 && v > 1 ? [6, -20] : null });
-    cast.plame = two({ person: 'actsLame', x: n === 311 ? 240 : n === 316 ? (v > 0.4 ? 266 : 252) : 256, y: 238, dir: n === 316 ? (v > 1.6 ? 1 : -1) : -1, hand: n === 311 || n === 312 ? [8, -14] : n === 316 && v > 1.6 ? [7, -21] : null, smile: true, look: 'ahead' });
+    cast.plame = two({ person: 'actsLame', x: n === 311 ? 240 : n === 316 ? (v > 0.5 ? 266 : 252) : 256, y: 238, dir: n === 316 ? (v > 1.6 ? 1 : -1) : -1, hand: n === 311 || n === 312 ? [8, -14] : n === 316 && v > 1.6 ? [7, -21] : null, smile: true, look: 'ahead' });
     K.cast(f, s, A, cast);
     f.light(n === 316 ? 264 : X, 212, 84, 0.5 + (n === 316 || n === 315 ? 0.4 : 0), 1);
     A.name = s.track('name', n === 315 || n === 316 || n === 326 ? 1 : 0, 2);

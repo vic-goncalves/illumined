@@ -196,7 +196,7 @@
       const sum = n === 434 ? clamp(v / 5, 0, 1) : 1;
       if (n >= 434) for (let i = 0; i < 26 * sum; i++) { const x = 274 + h2(i, 436) * 26, y = 257 - h2(i, 437) * 5; P.glow(x, y, [1, 0.86, 0.44], 1); P.glow(x + 1, y, [0.94, 0.7, 0.3], 1); }
       const purse = (Q, x, y) => { Q.ellipse(x, y, 4, 4, 0xa85c44); Q.rect(x - 1, y - 6, 3, 2, 0xe8b070); };
-      if (n === 434) ['cainan', 'rebekah', 'nahor'].forEach((w, i) => { const go = v > 0.4 + i * 1.3, bow = v > 3 + i * 1.2; cast[`sell${i}`] = K.two({ person: D.PEOPLE[w] ? w : 'cainan', x: go ? 222 - i * 30 : 120, y: 250 + i * 3, dir: 1, held: bow ? undefined : purse, look: 'down', hand: bow ? [7, -8] : null }); });
+      if (n === 434) ['cainan', 'rebekah', 'nahor'].forEach((w, i) => { const go = v > 0.5 + i * 1.3, bow = v > 3 + i * 1.2; cast[`sell${i}`] = K.two({ person: D.PEOPLE[w] ? w : 'cainan', x: go ? 222 - i * 30 : 120, y: 250 + i * 3, dir: 1, held: bow ? undefined : purse, look: 'down', hand: bow ? [7, -8] : null }); });
       if (n === 435) [['naomi', 226, 1], ['ruth', 194, 1], ['lamech2', 344, -1]].forEach(([w, x, d], i) => { cast[`need${i}`] = K.two({ person: w, x, y: 251 + i * 2, dir: d, smile: v > 1.6, held: v > 1.6 + i ? purse : undefined, hand: [8, -13] }); }), Object.assign(cast.ypeter, { dir: v % 4 < 2 ? -1 : 1, hand: [8, -12] });
       if (n === 437) cast.barnabas = K.two({ person: 'actsBarnabas', x: K.go(v, 118, 236), y: 249, dir: 1, pose: v > 4.4 ? 'kneel' : 'stand', look: 'down', held: v < 5 ? purse : undefined, hand: v < 5 ? [7, -12] : null });
     }
