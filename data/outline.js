@@ -317,7 +317,7 @@ Bible.outline = {
     ['6:17', 'The Sermon on the Plain', 'Blessings and woes, love for enemies, the measure running over, and a house built on rock.', 'plain'],
     ['7:1', 'Only a Word', 'The centurion’s servant, the widow’s son at Nain, and an answer for John.', 'nain'],
     ['7:36', 'She Loved Much', 'A woman weeps at his feet; a sower, a lamp, and his mother at the door.', 'muchloved'],
-    ['8:22', 'The Other Side of the Lake', 'A storm stilled, a man among the tombs set free, and a girl woken.'],
+    ['8:22', 'The Other Side of the Lake', 'A storm stilled, a man among the tombs set free, and a girl woken.', 'othershore'],
     ['9:1', 'The Glory on the Mountain', 'The twelve sent out, five thousand fed, and Jesus shining between Moses and Elijah.'],
     ['9:37', 'His Face toward Jerusalem', 'A boy healed, a child in the midst, a village shut, and seventy sent out two by two.'],
     ['10:25', 'The Good Samaritan', 'Who is my neighbour? Then Martha and Mary, and the one thing needed.'],

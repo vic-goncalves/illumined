@@ -45,3 +45,6 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 7:36-8:21, `muchloved`: a dining room frescoed all round as a garden, over a floor of black and white tiles; one ploughed field in curving furrows with four kinds of ground, sown, sprouting,
   choked and ripe; a dark room with a lamp on a stand. Its own: painted people who act the parable, and a scent drawn in gold ribbons.
 - New in it: `fresco` (a person as wall painting), `plotOf` and `blade` (corn that grows by verse), `muchWoman`, `muchSimon`, `muchSower`, `muchSusanna`, `muchJames`, `muchJoses` (his brothers).
+- 8:22-56, `othershore`: one curling wave over one boat, then glass; a shore of black basalt columns with tombs in them, by night, red dawn and sun; a harbour stair under a wood of masts; the
+  crowd from the ground, robes like tree trunks; a shuttered room that opens on the sea. Its own: the wave, and the view from floor height.
+- New in it: `paintWave`, `paintHems` (a robe as a column, with feet), `PIG`, `shoreWild` and `shoreClothed`, `shoreJairus`, `shoreWife`, `shoreGirl`, `shoreWoman`.
