@@ -35,3 +35,6 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 8, `light-of-the-world`: a tall pale wall with giant shadows of men on it, early and late in the day; the temple court by night between two colossal lampstands; a millstone in a cellar turned by
   men in chains; a cross on a bare hill against the light; Abraham's oak and tent by starlight and at daybreak. Its own: `shade`, the shadows that raise stones and go away one by one.
 - New in 8, in its scene: `lightWoman`, `lightElder`, `lightRuler`, `lightScribe`, `lightSlave`, `shade` (a shadow on a wall, any height, with an arm that lifts), `paintMill`, `paintLampCourt`.
+- 9, `born-blind`: a dyers' lane hung with long wet cloths, drained and nearly dark, then in full colour, then at evening; Siloam under a poppy hill, coming out of the dark in a ring; a teal room
+  with a star lattice and a red carpet. Its own: `drained(f)`, which draws anything with the colour gone out of it, and colour as sight. (The lint's low contrast in 9:1-6 is meant: it is his world.)
+- New in 9, in its scene: `bornMan`, `bornFather`, `bornMother`, `bornElder`, `bornScribe`, `bornRuler`, `cloths`, `star` (the lattice).
