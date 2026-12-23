@@ -136,7 +136,7 @@
     const dark = (x, y) => { if (bayer(Math.round(x), Math.round(y)) < 0.86) W.put(x, y, 0x5068a0); }, ell = (cx, cy, rx, ry) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x / rx) ** 2 + (y / ry) ** 2 <= 1) dark(cx + x, cy + y); }, box = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) dark(x + i, y + j); }, body = (x, y, k2) => { ell(x, y - 50 * k2, 6 * k2, 7 * k2); for (let q = 0; q < 42 * k2; q++) { const u = q / (42 * k2), w = (u < 0.12 ? 4 + u * 40 : u < 0.5 ? 8.6 - u * 3 : 6 + u * 5) * k2; box(x - w, y - 42 * k2 + q, w * 2, 1); } box(x - 3 * k2, y, 3 * k2, 5); box(x + 2 * k2, y, 3 * k2, 5); };
     if (n === 913) for (let i = 0; i < 5; i++) if (v > 0.8 + i * 0.4) { const x = 180 + i * 42; body(x, 192, 0.9 + (i % 2) * 0.1); if (i) box(x - 34, 162, 26, 2); }
     if (n === 914 && v > 0.6) { box(240, 100, 76, 84); box(232, 96, 92, 7); box(232, 181, 92, 7); for (let i = 0; i < 5; i++) for (let j = 0; j < 58; j++) W.put(250 + j, 114 + i * 11, 0xe4ecfc); ell(300, 188, 9, 9); }
-    if (n === 915) { if (v > 0.6) for (const x of [170, 218]) { body(x, 192, 1.15); for (let c = -2; c <= 2; c++) box(x + c * 4 - 1, 192 - 72 - (c % 2 ? 0 : 5), 3, 9); } if (v > 1.8) { for (let i = -46; i <= 46; i++) { const h = 20 - (i / 46) ** 2 * 14; box(316 + i, 176 - (1 - h / 20) * 14, 1, h); } box(314, 106, 3, 62); for (let y = 0; y < 44; y++) { const w = 26 + Math.sin(y / 44 * 3.1) * 8; box(318, 110 + y, w, 1); } } }
+    if (n === 915) { if (v > 0.6) for (const x of [170, 218]) { body(x, 192, 1.15); for (let c = -2; c <= 2; c++) box(x + c * 4 - 1, 192 - 72 - (c % 2 ? 0 : 5), 3, 9); } if (v > 1.8) { const rock = (i) => Math.round(Math.sin(t * 1.1) * i / 14); for (let i = -46; i <= 46; i++) { const h = 20 - (i / 46) ** 2 * 14; box(316 + i, 176 - (1 - h / 20) * 14 + rock(i), 1, h); } box(314, 106, 3, 62); for (let y = 0; y < 44; y++) { const w = 26 + Math.sin(y / 44 * 3.1) * 8; box(318, 110 + y, w, 1); } } }
     if (n === 916 && v > 0.6) { for (let i = 0; i < 9; i++) if (v > 0.6 + i * 0.25) { const x = 170 + i * 24, y = 120 + Math.sin(i / 8 * 3.14) * 34; for (let a = 0; a < 6.28; a += 0.09) for (let r = 0; r < 3; r++) dark(x + Math.cos(a) * (13 - r), y + Math.sin(a) * (8 - r)); } }
     cast.can = two({ person: 'actsAnaniasD', x: n === 910 ? K.go(v, 90, 200) : n === 916 && v > 4.4 ? 110 : 200, y: 244, dir: n === 916 && v > 4.4 ? -1 : 1, look: n === 910 && v > 2 ? 'up' : n === 913 || n === 914 ? 'ahead' : 'up', pose: n === 910 && v > 3.4 ? 'kneel' : 'stand', hand: n === 910 && v > 2 ? [6, -18] : n === 913 && v > 1 ? [8, -15] : n === 914 ? [8, -18] : n === 915 && v > 1 ? [4, -15] : null });
     f.light(200, 216, 60, 0.3, 1); K.cast(f, s, A, cast);
@@ -270,7 +270,7 @@
     if (n >= 937 && n <= 940) cast.tabd = two({ person: 'actsTabitha', x: BX, y: 224, dir: -1, pose: alive ? 'sit' : 'lie', look: 'ahead', blink: !alive, smile: alive, fade: 0.8 });
     const WID = [['naomi', 176], ['hannah', 142], ['ruth', 348], ['jochebed', 384], ['sarai', 108]];
     if (n === 937 || n === 938 || n === 939) WID.forEach(([w, x], i) => { cast[`wid${i}`] = two({ person: w, cloth: [[0x74789c, 0x50527c, 0x34365c], [0x8c6c84, 0x60485f, 0x3e3044]][i % 2], x, y: 248 + (i % 2) * 5, dir: x < BX ? 1 : -1, look: n === 939 && v > 1.4 && i % 2 === 0 ? 'ahead' : 'down', hand: i % 2 ? [4, -17] : null, held: n === 939 && v > 1 + i * 0.5 && i % 2 === 0 ? (Q, a, b) => { const c = COATS[i][1]; Q.rect(a - 7, b - 6, 14, 18, c); Q.rect(a - 7, b - 6, 14, 3, 0xfff0d0); } : undefined }); });
-    if (n === 938) [['cainan', 430], ['eliezer', 458]].forEach(([w, x], i) => { cast[`msg${i}`] = two({ person: w, x: K.go(v, 400 + i * 24, 474 + i * 26, 1), y: 250 + i * 4, dir: 1 }); });
+    if (n === 938) [['cainan', 430], ['eliezer', 458]].forEach(([w, x], i) => { cast[`msg${i}`] = two({ person: w, x: K.go(v, 400 + i * 24, 432 + i * 24, 1), y: 250 + i * 4, dir: 1 }); });
     if (n === 939) cast.jp = two({ person: 'peter', x: K.go(v, 30, 212), y: 250, dir: 1, look: v > 5 ? 'down' : 'ahead' });
     if (n === 940) cast.jp = two({ person: 'peter', x: 212, y: 248, dir: 1, pose: v < 2.4 ? 'kneel' : 'stand', look: v < 1.8 ? 'down' : 'ahead', hand: v > 2.4 ? [9, -15] : [6, -15] });
     if (n === 941) { cast.jp = two({ person: 'peter', x: 224, y: 248, dir: v > 3 ? -1 : 1, hand: v < 2.6 ? [10, -14] : [8, -14] }); cast.taba = two({ person: 'actsTabitha', x: v < 1.4 ? BX : 256, y: Math.round(s.track('tabY', v < 1.4 ? 226 : 248, 0.9)), dir: -1, pose: v < 1.4 ? 'sit' : 'stand', smile: true, hand: v < 2.6 ? [9, -14] : null }); WID.forEach(([w, x], i) => { cast[`wia${i}`] = two({ person: w, cloth: [[0x74789c, 0x50527c, 0x34365c], [0x8c6c84, 0x60485f, 0x3e3044]][i % 2], x: K.go(v, x < BX ? x - 90 : x + 90, x, 1.6), y: 250 + (i % 2) * 5, dir: x < BX ? 1 : -1, smile: true, hand: v > 3.6 ? [6, -19] : null }); }); }
@@ -280,7 +280,7 @@
   }
 
   K.scene({
-    id: 'acts-damascus',
+    id: 'acts-damascus', quiet: ['9:11'],
     verses: {
       '9:1': 'Late at night, in the high priest’s chamber, Saul leans over the table, breathing threats.',
       '9:2': 'Three letters for Damascus. Red seals go down on them, one after another: bring them back in chains.',

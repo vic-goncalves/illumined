@@ -39,3 +39,5 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
   with shadows on its wall; a synagogue of striped stone with lattice windows; the city wall 420 rows high, with a basket (climbing camera); a roof terrace; Caesarea's harbour; the plain of
   Sharon, red with flowers; a white and blue room over the sea at Joppa, hung with coats. New: `actsAnaniasD` (green), `actsAeneas`, `actsTabitha` (white).
 - `D.shaft`'s `lean` is how far right its top is: positive for light that comes in from the right.
+- 10, `acts-cornelius`: a Roman atrium, dark red, with a square of open sky over a pool; Caesarea's aqueduct along the beach; a white housetop at noon with the great sheet let down in the sky
+  (three times); a white lane with a blue gate and hides drying; the shore of a lake at seven different hours. New: `actsCornelius` (white and red, grey hair), `actsSoldier`, `actsServantA` and `B`, `actsWife`, `sheet`.
