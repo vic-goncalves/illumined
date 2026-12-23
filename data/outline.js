@@ -330,7 +330,7 @@ Bible.outline = {
     ['7:1', 'Rivers of Living Water', 'Jesus goes up in secret to the feast of tabernacles, and cries out on its last day.', 'tabernacles'],
     ['8:1', 'The Light of the World', 'The woman taken in adultery; “Before Abraham was, I am.”', 'light-of-the-world'],
     ['9:1', 'The Man Born Blind', '“One thing I know, that, whereas I was blind, now I see.”', 'born-blind'],
-    ['10:1', 'The Good Shepherd', '“I am the door of the sheep”; Solomon’s porch in winter; and back beyond Jordan.'],
+    ['10:1', 'The Good Shepherd', '“I am the door of the sheep”; Solomon’s porch in winter; and back beyond Jordan.', 'good-shepherd'],
     ['11:1', 'Lazarus Raised', 'Jesus weeps, then calls Lazarus out of the tomb.'],
     ['13:1', 'The Upper Room', 'Jesus washes his disciples’ feet and prays for them.'],
     ['18:1', 'The Arrest and the Cross', 'Jesus is betrayed, tried and crucified.'],

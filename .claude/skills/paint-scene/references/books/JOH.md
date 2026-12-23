@@ -38,3 +38,6 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 9, `born-blind`: a dyers' lane hung with long wet cloths, drained and nearly dark, then in full colour, then at evening; Siloam under a poppy hill, coming out of the dark in a ring; a teal room
   with a star lattice and a red carpet. Its own: `drained(f)`, which draws anything with the colour gone out of it, and colour as sight. (The lint's low contrast in 9:1-6 is meant: it is his world.)
 - New in 9, in its scene: `bornMan`, `bornFather`, `bornMother`, `bornElder`, `bornScribe`, `bornRuler`, `cloths`, `star` (the lattice).
+- 10, `good-shepherd`: inside a dry-stone fold with one gap and the sunrise in it; a green valley under snow peaks with a white line of sheep, by day, evening and night; a black ridge at red dusk with a
+  wolf on the skyline; Solomon's porch under falling snow; bare trees by a misty Jordan. Its own: the man standing in the gap, and the porch in snow.
+- New in 10, in its scene: `goodThief`, `goodPorter`, `goodHireling`, `goodElder`, `goodScribe`, `wolf` (33 px, two frames), `paintFold` (dry stones), `PATH` (sheep in file), snowfall in `post`.
