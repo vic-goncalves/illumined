@@ -26,3 +26,6 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 3, `voice`: marble rulers in a row under a purple dusk; a white salt flat by a turquoise sea with rose mountains that sink; the Jordan as a green tunnel of leaning trees, seen
   from the water; a dungeon shaft with Herod's gallery over it; one pillar of rock sixteen ledges high, the camera climbing it. Its own: the ladder of fathers from Jesus up to Adam.
 - New in it: `carve` (a person as a marble statue), `paintRiver` (four pairs of trees meeting overhead), `wade` (half in water), `voiceHerod`, `voicePublican`, `voiceGuard`, `FAN`.
+- 4, `nazareth`: one great dune; cities of gold standing out of a sea of cloud; the temple's corner, two sheer faces; a dark synagogue with one round of sun on the wall; the brow of the
+  hill; a black stone quay with white columns, at noon and sunset; a room behind a fishing net; a mustard hill at sunrise. Its own: the devil is only a shadow with no one to cast it.
+- New in it: `cast2` (a leaning shadow), `SCROLL` and `ROLLED` for `held`, `nazarethVexed`, `nazarethMinister`, `nazarethMother`.
