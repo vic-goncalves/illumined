@@ -14,3 +14,12 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 2, `cana`: a night wedding under one crimson awning on poles; a cold ribbed vault with six stone waterpots, the light off the water moving on the wall, blue and then ruby;
   a green spur down to the lake; the temple blazing white past the dark pillars of its own colonnade, by noon, dawn and moon. Its own: the caustics, and the temple dissolving behind him.
 - New in 2, in its scene: `canaGovernor`, `canaGroom`, `canaBride`, `canaServantA` and `B`, `canaSeller`, `canaChanger`, `canaRuler`, `swag` (the awning), `paintVault`, `table` (a changer's board that tips).
+- 3, `nicodemus`: a rooftop by night with one lamp, four cypresses that bend in the wind, a lit window over the way; a red canyon with the serpent on its pole; the round world from above,
+  dark and then lit from one place; black steps under a blazing door; twin falls among ferns (Aenon), from noon through torchlight to a big sunrise. Its own: the earth's curve, and the wind.
+- New in 3: `nicodemus` (sea green, white turban), who comes back in 7 and 19; in its scene: `cypress` (bends), `paintWorld`, `fall` (falling water), `wade` (someone waist deep), `paintSteps`.
+- 4, `sychar`: silver olives before sunrise; the V between Gerizim and Ebal over white barley, at noon, gold and dusk; Jacob's well from its bottom, a round sky in a black shaft; a dark town
+  gate on the bright field; a red wall at Cana with a pomegranate; a night road to the lake. Its own: the water rising up the shaft, and the town coming white through the corn.
+- New in 4, in its scene: `sycharWoman` (orange), `sycharNoble` (violet, gold turban), `sycharMan`, `Wife` and `Elder` (white), `paintShaft`, `paintOlives` (twisted trunks), terraces dotted with trees.
+- 5, `bethesda`: a viaduct of tall arches against sunrise; the green pool under five vined porches, seen over the water; a long temple aisle in one-point perspective, its sunbars by day, red and
+  cold; a purple hillside of graves lighting door by door; one huge clay lamp with John standing in its flame; a room of scrolls with a bright door. Its own: the graves and the lamp.
+- New in 5, in its scene: `bethMan`, `bethRuler` (indigo, white turban), `bethScribe` (crimson), `bethAngel`, `load` (a rolled mat for `held`), `paintAisle`, `TOMBS`, `paintLamp`.

@@ -115,6 +115,20 @@
     g.at = (depth, opts) => wrap(f.at(depth, opts));
     return g;
   };
+  // a bare branching tree; cols: [lit, shade]. Stands on the layer's foot
+  K.bare = (k, seed, tall, girth, cols) => {
+    const L = k.layer(Math.round(tall * 1.5), tall), W = L.w;
+    const limb = (x, y, a, len, w, d) => {
+      for (let i = 0; i < len; i++) {
+        a += (h2(d * 31 + i, seed) - 0.5) * 0.18; x += Math.cos(a); y += Math.sin(a);
+        const ww = w * (1 - i / len * 0.5);
+        for (let q = -ww; q <= ww; q++) L.put(x + q, y, cols[q < -ww * 0.2 ? 0 : 1]);
+        if (w > 1 && i > len * 0.35 && h2(i + d * 7, seed + 1) < 0.16) limb(x, y, a + (h2(i, d) > 0.5 ? 0.7 : -0.7), len * 0.6, w * 0.5, d + 1 + i);
+      }
+    };
+    limb(W / 2, tall - 1, -1.55, tall * 0.5, girth, 1); limb(W / 2 + 2, tall * 0.62, -0.8, tall * 0.33, girth * 0.5, 2); limb(W / 2 - 2, tall * 0.66, -2.35, tall * 0.33, girth * 0.5, 3);
+    return L;
+  };
   // the plumbing every scene of Acts has. places: { name: { horizon, draw } }; place(n), sky(n, v)
   K.scene = (o) => D.scene({
     id: o.id, textArea: 'top', verses: o.verses, quiet: o.quiet,

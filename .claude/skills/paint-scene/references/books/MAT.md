@@ -56,3 +56,5 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
   hill; still water at dusk behind one bent reed and a smoking lamp. Its own: the reed lifted and the wick lit. New, in its scene: `sabPharA` and `B`, `reed`, `paintHouse`.
 - 13, `parables`: a green cove with a boat in it, by every hour; one long field from path to stones to thorns to good ground; a field by a round thatched barn, by moon, at harvest and by
   fire; a mustard tree; an oven; a dark tent with one pearl; a net from under the sea; Nazareth's synagogue at blue dusk. New, in its scene: `fish`, `paintField`, `paintBed`, `parAngel`.
+- 14, `loaves`: Herod's red hall over a black mirror floor, John's barred cell low in its wall; a ridge at grey dawn and by starlight; one huge green hillside with five thousand painted on
+  it (`folk` layer); swell behind swell by moonlight (`paintSwell`), Peter sinking (`clipAt`); palms at Gennesaret. The outline now splits here: 14:1 and 15:1 (`Crumbs and Signs`, unpainted).

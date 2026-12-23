@@ -26,3 +26,11 @@ John is at scale 1 (29 pixels) beside them, and that contrast is the book's look
   Pergamos; dyed cloths against the sun, with people behind them; grey-green burial mounds under a moon; a bronze door as high as a tower, open on a green valley; white terraces of
   water; an ivied arch at night. In its scene: `stone` (masonry tone), `paintStreet`, `paintPools`, the cup is `D.REV.cup`. Scene files load alphabetically in the tools, so take
   `D.REV = D.REV || {}` and call its painters only from `setup` and `frame`.
+- 4-5, `throne`: a door of light in the clouds over black rocks; the throne on a sea of glass, under one emerald ring, the elders in two curved tiers (green and gold; dark for John's
+  weeping); the four living creatures side by side, 176 px tall; a camera going down from heaven through caves; rings of angels on violet; sky, land, cave and sea in one cut.
+- New in 4-5, in `throne.js` on `D.REV`: `fan` (a feathered wing), `living(k, 'lion' | 'calf' | 'man' | 'eagle', size)` with `drawLiving`, `lamb(P, x, y, k, dir, t)`, `book(P, x, y,
+  sealed, open, k)`, `presence` and `emerald` (paint into a layer), `throne(k)`, `angel(k, h, { cols, arms, raise })` (a great angel in a layer), `harp` for `held`, `half` (a layer at half size).
+- 6-7, `seals`: horsemen 146 px high across a streaming sky (white, red, black, sick green) over a low dark land; under an altar like a tower; between two cliffs full of dens, over a
+  sea, with the sky rolled up; the round earth with an angel at each corner; twelve tribes in blocks at violet dawn; a white multitude back to the throne; springs in a green valley.
+- New in 6-7, in `seals.js` on `D.REV`: `limb` (a round limb through points), `steed(k, frames, { h, cols, mane, head: 'lion', rider: { cloth, cloak, crown, item } })` (a galloping
+  horse and rider, as layers) with `gallop`, `ITEM` (bow, sword, scales, none), `mirror` (a layer turned round, its glow kept; `D.flip` loses glow).
