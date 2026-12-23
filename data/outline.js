@@ -377,7 +377,7 @@ Bible.outline = {
     ['2:1', 'Letters to Seven Churches', 'Messages to the churches of Asia.', 'letters'],
     ['4:1', 'The Throne in Heaven', 'Worship around the throne, and the Lamb who opens the book.', 'throne'],
     ['6:1', 'The Seven Seals', 'Four horsemen, the souls under the altar, and a multitude in white.', 'seals'],
-    ['8:1', 'The Seven Trumpets', 'Hail and fire, a burning mountain, a falling star, and locusts out of the pit.'],
+    ['8:1', 'The Seven Trumpets', 'Hail and fire, a burning mountain, a falling star, and locusts out of the pit.', 'trumpets'],
     ['10:1', 'The Little Book and the Two Witnesses', 'A mighty angel on sea and land, and two prophets in the great city.'],
     ['12:1', 'The Woman and the Dragon', 'The great battle between good and evil.'],
     ['17:1', 'The Fall of Babylon', 'The great city falls.'],

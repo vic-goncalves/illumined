@@ -34,3 +34,7 @@ John is at scale 1 (29 pixels) beside them, and that contrast is the book's look
   sea, with the sky rolled up; the round earth with an angel at each corner; twelve tribes in blocks at violet dawn; a white multitude back to the throne; springs in a green valley.
 - New in 6-7, in `seals.js` on `D.REV`: `limb` (a round limb through points), `steed(k, frames, { h, cols, mane, head: 'lion', rider: { cloth, cloak, crown, item } })` (a galloping
   horse and rider, as layers) with `gallop`, `ITEM` (bow, sword, scales, none), `mirror` (a layer turned round, its glow kept; `D.flip` loses glow).
+- 8-9, `trumpets`: a golden altar and a rope of incense beside seven angels on steps; a valley a third burnt; a burning mountain over ships; falls in three shelves of violet rock; sun and moon in
+  one sky, a third dark; the pit under a column of turning smoke; a locust 230 px high against a low sun; four chained angels in the Euphrates; lion-headed horses; five idols in a ruin.
+- New in 8-9, in `trumpets.js`: `D.REV.trumpet(L, x, y, angle, length, width)`; in its scene `herald` (an angel with a trumpet, sounding or at rest), `paintLocust`, `swarm`, the scrolling
+  smoke in `pit`. An angel's wings in `D.REV.angel` are lifted by `raise` -1, folded by 0.8.
