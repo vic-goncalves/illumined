@@ -332,7 +332,8 @@ Bible.outline = {
     ['20:1', 'The Risen Lord', 'Mary at the tomb, Thomas believes, breakfast by the sea.'],
   ],
   ACT: [
-    ['1:1', 'Ascension and Pentecost', 'Jesus ascends, and the Spirit comes as wind and fire.'],
+    ['1:1', 'The Ascension', 'Jesus is taken up into a cloud, and Matthias joins the eleven.', 'acts-ascension'],
+    ['2:1', 'Pentecost', 'The Spirit comes as wind and fire, and three thousand believe.'],
     ['3:1', 'The Early Church', 'Healing, boldness and sharing in Jerusalem.'],
     ['6:8', 'Stephen', 'The first martyr is stoned while Saul looks on.'],
     ['8:1', 'The Gospel Spreads', 'Philip and the Ethiopian official.'],
