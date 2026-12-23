@@ -144,7 +144,7 @@
       P.rect(228, r(232) - 6, 18, 6, 0xc89468); P.rect(227, r(232) - 8, 20, 2, 0xf4d0a0); D.fire(P, t, 237, r(232) - 9, 2, 6, 1); f.light(237, r(232) - 16, 96, 0.8, 1);
       if (v > 1.5) { who('ph', 'nahor', 408, { dir: -1, turban: [0xfcf4e0, 0xd0c0a8], hand: [8, -17] }); who('ph2', 'terah', 434, { dir: -1, turban: [0xfcf4e0, 0xd0c0a8], look: 'down' }); }
     }
-    D.drawCast(f, s, A.mem, cast, { sj: 130, p1: 96, p2: 72, d1: 110, d2: 84, blind: 254, lame: 295, leper: 336, deaf: 377, dead: 418, poor: 459, g0: 254, g1: 296, g2: 322, g3: 170, ph: 440, ph2: 466 }, { feet: (x) => stepRow(x) + 5, fade: 0.9, walk: () => ({ pace: 26, max: 5 }) });
+    D.drawCast(f, s, A.mem, cast, { sj: 130, p1: 96, p2: 72, d1: 110, d2: 84, blind: 254, lame: 295, leper: 336, deaf: 377, dead: 418, poor: 459, g0: 254, g1: 296, g2: 322, g3: 170, ph: 440, ph2: 466 }, { feet: (x) => Math.round(lerp(stepRow(x), stepRow(x + 22), clamp((D.mod(x - 6, 22) - 11) / 11, 0, 1))) + 5, fade: 0.9, walk: () => ({ pace: 26, max: 5 }) });
   }
 
   // ---------------------------------------------------------------- through the reeds
