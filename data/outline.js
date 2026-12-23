@@ -314,7 +314,7 @@ Bible.outline = {
     ['4:1', 'Tempted and Turned Away', 'Forty days in the wilderness, then Nazareth, which casts him out, and Capernaum, which comes to be healed.', 'nazareth'],
     ['5:1', 'Launch Out into the Deep', 'A net full of fish, a leper made clean, and a man let down through a roof.', 'draught'],
     ['5:27', 'Lord of the Sabbath', 'Levi’s feast, new wine, the cornfields, a withered hand, and twelve chosen.', 'newwine'],
-    ['6:17', 'The Sermon on the Plain', 'Blessings and woes, love for enemies, the measure running over, and a house built on rock.'],
+    ['6:17', 'The Sermon on the Plain', 'Blessings and woes, love for enemies, the measure running over, and a house built on rock.', 'plain'],
     ['7:1', 'Only a Word', 'The centurion’s servant, the widow’s son at Nain, and an answer for John.'],
     ['7:36', 'She Loved Much', 'A woman weeps at his feet; a sower, a lamp, and his mother at the door.'],
     ['8:22', 'The Other Side of the Lake', 'A storm stilled, a man among the tombs set free, and a girl woken.'],

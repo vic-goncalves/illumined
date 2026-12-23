@@ -36,3 +36,6 @@ Births by night and lamplight; the hill country of Judaea in dry-stone terraces 
 - 5:27-6:16, `newwine`: a toll booth on one great stone bridge; a feast under a huge tree hung with lamps, which go out; a cellar of jars as tall as men; corn from a mouse's height; the
   holy place dim, for David; a cool hall behind three lattice windows; a mountain with star tracks wheeling round it. Its own: light that comes through something.
 - New in it: `ear` (a giant ear of corn), `skin` (a wineskin that swells and splits), `cell` (a lattice), `newwinePhariseeA` and `B` (indigo, plum), `newwineGroom`, `newwineBride`, `newwineWithered`.
+- 6:17-49, `plain`: a flooded plain that mirrors the sky; a long ochre wall in low sun; a ditch between a fig and a thorn at sunset; a house cut open to its footings, on rock and on earth, in a
+  flood. Its own: reflections that show what each one will be.
+- New in it: `onGlass` (a person with a different reflection), `act` in `wall` (a person and their large shadow), `paintFooting`, `plainPoor`, `plainRich`, `plainFoe`, `plainFriend`, `plainWeeper`.
