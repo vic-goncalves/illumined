@@ -3,7 +3,7 @@
 For whoever picks this up next, in a fresh session. Updated 23 December 2026. Keep it under a page.
 
 ## Start here
-- Work from the branch **`claude/peaceful-cray-q05qus`**. It is the live site (GitHub Pages builds from it) and has everything. `main` is an old version: don't start there.
+- Work from **`main`**: it has everything. GitHub Pages builds the live site from `claude/peaceful-cray-q05qus`; `tools/deploy.sh` pushes to both, so they stay the same.
 - Painting: use the `paint-scene` skill (`.claude/skills/paint-scene/SKILL.md`). It holds the style, the recipe and the tools. Open `references/genesis.png` and `references/gospels.png` first.
 - Deploying: commit, then `sh tools/deploy.sh MAT.15`. Check the live address before calling it live.
 

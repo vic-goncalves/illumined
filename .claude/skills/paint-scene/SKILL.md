@@ -384,7 +384,7 @@ only once a second scene needs it.
 
 ### 8. Put it on the site
 
-The live site is GitHub Pages, built from the branch `claude/peaceful-cray-q05qus` (not `main`, which is old). When the owner has said to deploy as you go:
+The live site is GitHub Pages, built from the branch `claude/peaceful-cray-q05qus`; the script below moves `main` along with it. When the owner has said to deploy as you go:
 
 ```bash
 sh tools/deploy.sh MAT.15       # after committing; opens the page in a browser first, then pushes
