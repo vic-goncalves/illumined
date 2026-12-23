@@ -35,3 +35,7 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
   a hill; the earth from above under the stars; heaven open in a ring of cloud; a stony place under the city wall at sundown. New: `actsSaul`, first seen at 7:58, beside the coats.
 - 8, `acts-philip`: a dark room as its door bursts open; rolling hills with paths, dawn and night; Samaria's white colonnade climbing to a temple, by day and in coloured fire; an olive grove at
   evening; the Gaza road, with a camera that follows a chariot; an oasis; the coast road. New: `actsSimon` (violet, gold turban), `actsEunuch` (gold, white turban), `chariot` (in its scene).
+- 9, `acts-damascus`: the high priest's chamber by moonlight; a noon road under snowy Hermon, whited out by beams; one room, black with a thread of light, then full of colour; a white court
+  with shadows on its wall; a synagogue of striped stone with lattice windows; the city wall 420 rows high, with a basket (climbing camera); a roof terrace; Caesarea's harbour; the plain of
+  Sharon, red with flowers; a white and blue room over the sea at Joppa, hung with coats. New: `actsAnaniasD` (green), `actsAeneas`, `actsTabitha` (white).
+- `D.shaft`'s `lean` is how far right its top is: positive for light that comes in from the right.

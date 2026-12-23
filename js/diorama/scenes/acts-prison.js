@@ -336,7 +336,7 @@
     places: { store: { horizon: 200, draw: store }, street: { horizon: 150, draw: street }, prison: { horizon: 200, draw: prison }, court: { horizon: 140, draw: court }, back: { horizon: 200, draw: back }, waste: { horizon: 160, draw: waste }, tables: { horizon: 150, draw: tables } },
     setup: (k) => ({ store: paintStore(k), street: paintStreet(k), prison: paintPrison(k), court: paintCourt(k), back: paintBack(k), waste: paintWaste(k), tables: paintTables(k) }),
     post(f, s, A, t, v, n, where) {
-      if (where === 'store') D.shaft(f, t, 236, 256, 0.55, { spread: 54, lean: -150, color: 0xfff0c8 });
+      if (where === 'store') D.shaft(f, t, 236, 256, 0.55, { spread: 54, lean: 150, color: 0xfff0c8 });
       if (where === 'prison' && A.glory > 0.03) D.shaft(f, t, 236, 230, A.glory * 0.7, { spread: 60, lean: 0, color: 0xfff4c8 });
       if (where === 'back') D.shaft(f, t, 240, 240, 0.25 + A.up * 0.6, { spread: 44, lean: 30, color: 0xffe0a8 });
       if (where === 'waste') { D.haze(f, t, 196, 232, 0xf8e0b8, 0.2 + A.fall * 0.3, 14); }
