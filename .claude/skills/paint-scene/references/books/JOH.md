@@ -23,3 +23,6 @@ Light and darkness, water, conversations by night, one person at a time. Few peo
 - 5, `bethesda`: a viaduct of tall arches against sunrise; the green pool under five vined porches, seen over the water; a long temple aisle in one-point perspective, its sunbars by day, red and
   cold; a purple hillside of graves lighting door by door; one huge clay lamp with John standing in its flame; a room of scrolls with a bright door. Its own: the graves and the lamp.
 - New in 5, in its scene: `bethMan`, `bethRuler` (indigo, white turban), `bethScribe` (crimson), `bethAngel`, `load` (a rolled mat for `held`), `paintAisle`, `TOMBS`, `paintLamp`.
+- 6:1-21, `bread-of-life`: a green bowl in the hills from its rim, filling with tiny people; deep grass at chest height against a low copper sun; a dark peak with one path; the lake by night over the
+  stem of the boat; a still landing at sunrise. Its own: bread lighting faces through the grass, and looking along the boat. (Matthew 14, `loaves`, has the whole hillside and the moonlit swells.)
+- New in 6, in its scene: `breadLad`, `paintGrass` (rows of blades to stand in), `paintBow`, `paintPeak`, `gather` (a basket for `held`).
