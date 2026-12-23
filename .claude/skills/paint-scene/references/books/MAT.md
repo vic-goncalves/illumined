@@ -52,3 +52,5 @@ Jerusalem stands on a ridge behind its wall. Herod's city is bigger and whiter t
 - 11, `rest`: a black rock cut open at sunset with a lit cell inside and a fortress on top; a white town climbing in steps from blue water; the Jordan out through three screens of reeds;
   the lake from a height by night, its towns going dark; one great tree at sunrise. Its own: Elijah's chariot of fire over the river, and loads put down on the grass.
 - New in 11, in its scene: `jdisc` and `jdisc2` (John's disciples), `courtier`, `paintRock`, `paintSteps`, `paintReeds`, `bundle` (a load, on a back or on the ground).
+- 12:1-21, `sabbath`: a path down inside corn taller than people; the holy place (`D.paintHolyPlace`); a blue stone synagogue with one round window and a beam that moves; a pit on a green
+  hill; still water at dusk behind one bent reed and a smoking lamp. Its own: the reed lifted and the wick lit. New, in its scene: `sabPharA` and `B`, `reed`, `paintHouse`.
