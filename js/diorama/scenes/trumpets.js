@@ -39,6 +39,7 @@
     if (blowing) R.trumpet(B, W / 2 + h * 0.08, B.h - 3 - h * 0.9, -0.3, h * 0.82, h * 0.022); else R.trumpet(B, W / 2 + h * 0.02, B.h - 3 - h * 0.62, 1.35, h * 0.5, h * 0.018);
     return { L: B, cx: W / 2 };
   }
+  R.herald = herald;
   const drawHerald = (f, H, x, foot, o) => f.layer(H.L, 1, { x: Math.round(x - H.cx), y: Math.round(foot - H.L.h), ...o });
   // the angel of this verse, high at the side, sounding; `left` seconds until it has gone again
   function sound(f, s, A, v, t, x, foot) { const k = clamp(v / 0.6, 0, 1); drawHerald(f, A.blow, x, foot + Math.sin(t * 1.3) * 2, { reveal: k }); f.light(x + 40, foot - 60, 80, 0.5 * k, 1); }

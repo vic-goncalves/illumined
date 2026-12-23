@@ -378,7 +378,7 @@ Bible.outline = {
     ['4:1', 'The Throne in Heaven', 'Worship around the throne, and the Lamb who opens the book.', 'throne'],
     ['6:1', 'The Seven Seals', 'Four horsemen, the souls under the altar, and a multitude in white.', 'seals'],
     ['8:1', 'The Seven Trumpets', 'Hail and fire, a burning mountain, a falling star, and locusts out of the pit.', 'trumpets'],
-    ['10:1', 'The Little Book and the Two Witnesses', 'A mighty angel on sea and land, and two prophets in the great city.'],
+    ['10:1', 'The Little Book and the Two Witnesses', 'A mighty angel on sea and land, and two prophets in the great city.', 'little-book'],
     ['12:1', 'The Woman and the Dragon', 'The great battle between good and evil.'],
     ['17:1', 'The Fall of Babylon', 'The great city falls.'],
     ['19:1', 'The Return of the King', 'The rider on the white horse, and the final judgment.'],

@@ -38,3 +38,7 @@ John is at scale 1 (29 pixels) beside them, and that contrast is the book's look
   one sky, a third dark; the pit under a column of turning smoke; a locust 230 px high against a low sun; four chained angels in the Euphrates; lion-headed horses; five idols in a ruin.
 - New in 8-9, in `trumpets.js`: `D.REV.trumpet(L, x, y, angle, length, width)`; in its scene `herald` (an angel with a trumpet, sounding or at rest), `paintLocust`, `swarm`, the scrolling
   smoke in `pit`. An angel's wings in `D.REV.angel` are lifted by `raise` -1, folded by 0.8.
+- 10-11, `little-book`: an angel in a mantle of cloud, fire for feet, astride a shore; his hand alone, holding the book down beside a pillar of fire; the temple front at violet evening, with a
+  torchlit crowd passing in front; two witnesses in a dark wood between olives and lampstands; a city square by night, with a seven-headed shadow; ranges with villages taking the light over
+  a bank of cloud; the open temple and the ark, framed in cloud.
+- New in 10-11, in its scene: `pillarOfFire`, `paintHand` (a great open hand), `paintCity`, the ark with its cherubim in `paintArk`, `bolt` (lightning, in `post`). `D.REV.herald(k, h, blowing, warm)`.
