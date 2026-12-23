@@ -23,3 +23,6 @@ Antioch: river and lamps. Philippi: grey mountain stone. Athens: honey marble, h
 - `D.acts` also has `scene` (all the wiring), `cast` (needs no list of starts; `set` when called twice in a frame), `crowd` (in knots), `wade` (people in water), `go`.
 - 3, `acts-gate`: two bronze doors on a flight of steps, opening on the inner court; Solomon's porch down its whole length in one-point perspective, with bars of evening light on the floor; a
   hill with one tree, dead and dry, then green after rain, then by starlight. New: `actsLame`, `D.acts.bare` (a branching dead tree).
+- 4, `acts-council`: the temple wall end to end at nightfall with a file of torches (camera travels); the council, three rings of seats round a lit floor, green stone; a corner of wall and its
+  missing stone at noon; a walled yard with a fig, by night, with crowned giants behind the wall, and by day; a field over the sea in Cyprus. New: `actsCaptain`, `actsPriest`, `actsCaiaphas`, `actsBarnabas` (orange).
+- `D.paintLand` fills its layer from the top row it is given: keep it in its own layer, never on one with walls in it.
