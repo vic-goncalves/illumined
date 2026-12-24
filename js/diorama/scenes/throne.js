@@ -345,6 +345,7 @@
   D.scene({
     id: 'throne',
     textArea: 'top',
+    focus: Object.fromEntries('4:2 4:3 4:4 4:5 4:6 4:9 4:10 4:11 5:1 5:2 5:5 5:6 5:7 5:8 5:9 5:10 5:11 5:12 5:13 5:14'.split(' ').map((v) => [v, 240])), // on a phone: the throne in the middle
     verses: {
       '4:1': 'Night on the island. Above John a door stands open in the clouds, full of light.',
       '4:2': 'He is standing by a sea of glass. A throne is set there, and what sits on it is light.',
