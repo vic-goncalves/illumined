@@ -5,7 +5,7 @@
   'use strict';
   const B = window.Bible, D = window.Diorama, Notes = window.Notes, Progress = window.Progress, Plans = window.Plans, Home = window.Home, Library = window.Library, Flags = window.Flags;
   const $ = (id) => document.getElementById(id);
-  const PLACE_KEY = 'illumined.place', MODE_KEY = 'illumined.mode', RECENT_KEY = 'illumined.recent';
+  const PLACE_KEY = 'illumined.place', MODE_KEY = 'illumined.mode', RECENT_KEY = 'illumined.recent', HINT_KEY = 'illumined.wide-hint';
   const MODES = ['immersive', 'read', 'study'];
   const scenes = new Map(D.scenes.map((s) => [s.id, s]));
 
@@ -19,7 +19,14 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let clock = 0, lastTick = 0, paused = false;
   const still = () => paused || reduced.matches || !!selEl;
-  const paint = () => { stage.render(clock, img.data); ctx.putImageData(img, 0, 0); };
+  const camera = new D.Camera(stage);
+  let columns = D.W, zoom = 1; // on a phone the frame is a window onto the scene: how many of its columns show, and their size on screen
+  function paint() {
+    stage.render(clock, img.data);
+    ctx.putImageData(img, 0, 0);
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.transform = columns < D.W ? `translateX(${-Math.round(camera.follow(columns, still()) * zoom * dpr) / dpr}px)` : '';
+  }
   // Jumps to how the verse looks once everything in it has happened. Two steps, because a scene may start
   // a movement some seconds into its verse, and that movement needs time to finish as well.
   function settle() {
@@ -31,12 +38,17 @@
   function fitCanvas() {
     const frame = $('frame');
     const full = document.fullscreenElement === frame;
+    frame.classList.toggle('window', small() && !full && !isWide());
+    if (isWide()) { fitWide(); return; }
+    frame.style.height = '';
     const dpr = window.devicePixelRatio || 1;
     // measure the scene column (sized by the page layout), never the frame or its wrapper, which this
     // function sizes itself; and leave everything alone while the column is hidden
     const { paddingLeft, paddingRight } = getComputedStyle($('stage'));
     const column = $('stage').clientWidth && $('stage').clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
     if (!full && !column) return;
+    if (small() && !full) { fitWindow(column); return; }
+    columns = D.W;
     const availW = (full ? innerWidth : column) * dpr, availH = (full ? innerHeight : Infinity) * dpr;
     const fit = Math.min(availW / D.W, availH / D.H);
     // whole-number scaling keeps art pixels perfectly even; use it when it barely shrinks the scene
@@ -49,6 +61,93 @@
     canvas.style.width = `${w}px`;
     canvas.style.height = `${(w * D.H) / D.W}px`;
   }
+  // On a phone: the scene at its full height through a square window that follows whoever the verse is about. A verse at
+  // a time leaves room for the largest square; with the whole chapter below, the window is lower, and stays as wide.
+  function fitWindow(column) {
+    const frame = $('frame'), room = $('ruler').clientHeight || innerHeight; // the ruler doesn't change as the browser's bars come and go
+    const immersive = state.mode === 'immersive';
+    const h = Math.round(Math.min(column, Math.max(180, immersive ? room - $('bar').offsetHeight - (sideways.matches ? 44 : 262) : sideways.matches ? room - $('bar').offsetHeight - 44 : room * 0.4)));
+    const w = immersive ? h : Math.min(column, (h * D.W) / D.H);
+    zoom = h / D.H;
+    columns = w / zoom;
+    frame.parentElement.style.width = '';
+    Object.assign(frame.style, { width: `${w}px`, height: `${h}px`, minHeight: '' });
+    Object.assign(canvas.style, { width: `${D.W * zoom}px`, height: `${h}px` });
+    if (stage.def) paint();
+  }
+
+  // ---- the whole scene, filling a phone held sideways. The iPhone has no full screen for a page to ask for, and many
+  // people keep the screen from turning, so while the phone is upright the picture itself lies on its side.
+  const narrow = matchMedia('(max-width: 899px)');
+  const sideways = matchMedia('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
+  const small = () => narrow.matches || sideways.matches;
+  const isWide = () => document.body.classList.contains('wide');
+  const lying = () => isWide() && innerHeight > innerWidth; // drawn on its side
+  function fitWide() {
+    const frame = $('frame'), long = Math.max(innerWidth, innerHeight), short = Math.min(innerWidth, innerHeight);
+    frame.classList.toggle('lying', lying());
+    const w = Math.min(long, (short * D.W) / D.H);
+    columns = D.W;
+    canvas.style.transform = '';
+    frame.parentElement.style.width = '';
+    Object.assign(frame.style, { width: `${long}px`, height: `${short}px`, minHeight: '' });
+    Object.assign(canvas.style, { width: `${w}px`, height: `${(w * D.H) / D.W}px` });
+  }
+  let ownScreen = false; // whether the browser gave the page the whole screen (Android does)
+  async function openWide() {
+    if (isWide() || !state.def || atHome()) return;
+    closeTools(); closeView();
+    document.body.classList.add('wide');
+    for (const el of [$('bar'), $('reader'), $('notebook')]) el.inert = true;
+    $('expand').setAttribute('aria-label', 'Close full screen');
+    $('hint').hidden = !!localStorage.getItem(HINT_KEY);
+    fitCanvas();
+    if (!document.documentElement.requestFullscreen) return;
+    try {
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      ownScreen = true;
+      if (!isWide()) { closeWide(); return; }
+      await screen.orientation.lock('landscape');
+    } catch { /* not allowed here: the picture on its side does as well */ }
+  }
+  function closeWide() {
+    if (ownScreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    ownScreen = false;
+    if (!isWide()) return;
+    document.body.classList.remove('wide');
+    for (const el of [$('bar'), $('reader'), $('notebook')]) el.inert = false;
+    $('frame').classList.remove('lying');
+    $('expand').setAttribute('aria-label', 'Full screen scene');
+    fitCanvas();
+    if (state.mode !== 'immersive' && !atHome()) centerVerse(state.verse, false);
+  }
+  // Turning the phone on its side while reading opens the picture; turning it back closes it.
+  sideways.addEventListener('change', () => {
+    fitCanvas();
+    if (!sideways.matches) closeWide();
+    else if (state.mode !== 'study' && !selEl && !$('picker').open && $('drawer').hidden) openWide();
+  });
+  document.addEventListener('fullscreenchange', () => { if (ownScreen && !document.fullscreenElement) closeWide(); });
+
+  // A swipe across the picture turns to the next verse or the one before. Filling the screen, a tap does too: on the
+  // left third back, elsewhere on.
+  function turnVerse(dir) {
+    const v = state.verse + dir;
+    if (isWide()) { localStorage.setItem(HINT_KEY, '1'); $('hint').hidden = true; }
+    if (v >= 1 && v <= state.verseEls.length) keyVerse(v); else step(dir);
+  }
+  let from = null;
+  const along = (e) => (lying() ? [e.clientY, -e.clientX] : [e.clientX, e.clientY]); // as the reader sees it
+  $('frame').addEventListener('pointerdown', (e) => { from = small() || isWide() ? (e.isPrimary && !e.target.closest('button') ? along(e) : null) : null; });
+  $('frame').addEventListener('pointerup', (e) => {
+    if (!from) return;
+    const [x, y] = along(e), dx = x - from[0], dy = y - from[1];
+    from = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) turnVerse(dx < 0 ? 1 : -1);
+    else if (isWide() && Math.hypot(dx, dy) < 12) turnVerse(x < Math.max(innerWidth, innerHeight) / 3 ? -1 : 1);
+  });
+  $('frame').addEventListener('pointercancel', () => { from = null; });
+
   new ResizeObserver(fitCanvas).observe($('stage'));
   addEventListener('resize', fitCanvas);
   document.addEventListener('fullscreenchange', fitCanvas);
@@ -126,11 +225,10 @@
   // ------------------------------------------------------------ scene follows the reading
   // The verse being read is the one nearest the middle of the reading area: level with the
   // middle of the scene on a wide screen, the middle of the space below it on a narrow one.
-  const narrow = matchMedia('(max-width: 899px)');
   // The middle of the picture (or, on a narrow screen, of the space below it).
   function sceneLine() {
     if (!$('stage').clientWidth) return ($('bar').getBoundingClientRect().bottom + innerHeight) / 2;
-    if (narrow.matches) return ($('stage').getBoundingClientRect().bottom + innerHeight) / 2;
+    if (narrow.matches && !sideways.matches) return ($('stage').getBoundingClientRect().bottom + innerHeight) / 2;
     const f = $('frame').getBoundingClientRect();
     return (f.top + f.bottom) / 2;
   }
@@ -182,7 +280,7 @@
     syncScene(false, v);
     if (state.mode !== 'immersive') centerVerse(v, true);
   }
-  for (const type of ['wheel', 'touchmove', 'pointerdown']) addEventListener(type, () => byKeys(false), { passive: true });
+  for (const type of ['wheel', 'touchmove', 'pointerdown']) addEventListener(type, () => { if (!isWide()) byKeys(false); }, { passive: true });
 
   function goVerse(v, smooth) {
     if (state.mode === 'immersive') syncScene(false, v); else centerVerse(v, smooth);
@@ -204,6 +302,7 @@
 
   function syncScene(force, v = currentVerse()) {
     if (!force && v === state.verse && state.seg) return;
+    if (v !== state.verse && state.mode === 'immersive' && small()) scrollTo(0, 0); // a long verse was scrolled; the next starts at its top
     state.verse = v;
     clearTimeout(placeTimer);
     placeTimer = setTimeout(savePlace, 250);
@@ -219,7 +318,7 @@
     markNear();
     renderFlag();
     $('step-back').disabled = v === 1 && !neighbour(-1);
-    if (!def) return;
+    if (!def) { closeWide(); return; }
     if (!hadScene) fitCanvas();
     const ref = `${state.chapter}:${v}`;
     const refs = B.refs(seg);
@@ -231,7 +330,7 @@
     showVerse(ref, def.verses[ref]);
     // what the scene is showing right now, in plain words, and where this verse sits in the story
     $('moment').textContent = def.verses[ref];
-    $('seg-ref').textContent = `${B.book(state.code).name} ${ref} · ${index + 1} of ${refs.length}`;
+    $('seg-ref').innerHTML = `<span class="where">${B.book(state.code).name} ${ref} · </span>${index + 1} of ${refs.length}`;
     [...$('progress').children].forEach((dot, i) => {
       dot.classList.toggle('past', i < index);
       dot.classList.toggle('current', i === index);
@@ -266,6 +365,7 @@
     const [c, v] = B.parse(ref);
     $('vo-ref').textContent = `${B.book(state.code).name} ${ref}`;
     $('vo-text').innerHTML = verseHtml(B.text[state.code][c - 1][v - 1]);
+    overlay.classList.toggle('long', $('vo-text').textContent.length > 240);
     overlay.dataset.area = (state.def && state.def.textArea) || 'top';
     if (!reduced.matches)
       $('vo-text').animate([{ opacity: 0, transform: 'translateY(6px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
@@ -366,6 +466,7 @@
     for (const tab of ['open-home', 'open-plan', 'open-scenes', 'open-settings']) if (tab === id) $(tab).setAttribute('aria-current', 'page'); else $(tab).removeAttribute('aria-current');
   }
   function showPage(name) {
+    closeWide();
     closeView();
     page = name;
     if (state.seg && !atHome()) savePlace();
@@ -538,6 +639,7 @@
     autosize(ta);
     ta.focus({ preventScroll: true });
     ta.setSelectionRange(ta.value.length, ta.value.length);
+    if (small()) $('tools').scrollIntoView({ block: 'nearest' });
   }
   function closeTools() {
     if (!selEl) return;
@@ -765,7 +867,7 @@
   $('prev').onclick = () => turnTo(neighbour(-1));
 
   $('next').onclick = finish;
-  const toggleFull = () => (document.fullscreenElement ? document.exitFullscreen() : $('frame').requestFullscreen());
+  const toggleFull = () => (isWide() ? closeWide() : small() ? openWide() : document.fullscreenElement ? document.exitFullscreen() : $('frame').requestFullscreen());
   $('expand').onclick = toggleFull;
   $('pause').onclick = () => setPaused(!paused);
   $('step-back').onclick = () => step(-1);
@@ -835,6 +937,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey || $('picker').open || e.target.closest('textarea')) return;
     if ([' ', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) byKeys(false); // the browser scrolls
     const reading = !atHome() && $('drawer').hidden && $('view-panel').hidden;
+    if (e.key === 'Escape' && isWide()) { closeWide(); return; }
     if (e.key === 'Escape') { if (inSettings() && $('drawer').hidden) closeSettings(); closeTools(); closeDrawer(); closeView(); hideSelbar(); return; }
     if (Keys.isArrow(e) && !reading) { Keys.move(!$('view-panel').hidden ? $('view-panel') : !$('drawer').hidden ? $('drawer') : $('home-page'), e); return; }
     if (e.target.closest('input, select')) return;

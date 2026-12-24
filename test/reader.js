@@ -234,12 +234,39 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert(await phone.isVisible('.note-inline'), 'the phone has no side panel, so the note belongs under its verse');
   await shot(phone, 'phone-study');
 
-  // on a phone the scene keeps its shape inside the margins
-  const small = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await small.goto(url + '#MAR.4.38');
-  await small.waitForSelector('.v.reading');
-  const [w, h] = await small.$eval('#scene', (c) => { const r = c.getBoundingClientRect(); return [r.width, r.height]; });
-  assert(w <= 358 && Math.abs(w / h - 480 / 270) < 0.01, `the scene is stretched: ${w} x ${h}`);
+  // on a phone the scene is a square window onto the whole picture, which keeps its shape and always fills it
+  const small = await open({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }, '#MAR.4.38');
+  await mode(small, 'immersive');
+  await small.waitForTimeout(600);
+  const box = () => small.evaluate(() => { const r = (id) => { const q = document.getElementById(id).getBoundingClientRect(); return { l: q.left, r: q.right, w: q.width, h: q.height }; }; return { frame: r('frame'), scene: r('scene') }; });
+  const { frame, scene } = await box();
+  assert(frame.w <= 358 && frame.w > 300 && Math.abs(frame.w - frame.h) < 1, `not a square inside the margins: ${frame.w} x ${frame.h}`);
+  assert(Math.abs(scene.w / scene.h - 480 / 270) < 0.01, `the scene is stretched: ${scene.w} x ${scene.h}`);
+  assert(scene.l <= frame.l + 0.6 && scene.r >= frame.r - 0.6, 'the picture does not fill its window');
+  // full screen lies on its side while the phone is upright, and shows all of the scene; taps turn the verse
+  await small.evaluate(() => { delete Element.prototype.requestFullscreen; }); // as on an iPhone
+  await small.tap('#expand');
+  await small.waitForTimeout(300);
+  const all = await box();
+  assert(Math.abs(all.scene.h / all.scene.w - 480 / 270) < 0.01 && all.scene.h > 600, `not on its side: ${all.scene.w} x ${all.scene.h}`);
+  assert(await small.isVisible('#vo-text'));
+  await small.touchscreen.tap(200, 450);
+  assert.strictEqual(await verse(small), 39);
+  await small.touchscreen.tap(200, 60);
+  assert.strictEqual(await verse(small), 38);
+  // turning the phone and back closes it; turning it again opens it
+  const isWide = () => small.evaluate(() => document.body.classList.contains('wide'));
+  await small.setViewportSize({ width: 750, height: 342 });
+  await small.waitForTimeout(300);
+  assert(await isWide());
+  await small.setViewportSize({ width: 390, height: 664 });
+  await small.waitForTimeout(300);
+  assert(!(await isWide()), 'turning the phone upright leaves full screen');
+  await small.setViewportSize({ width: 750, height: 342 });
+  await small.waitForTimeout(300);
+  assert(await isWide(), 'turning the phone on its side fills the screen');
+  await small.tap('#expand');
+  assert(!(await isWide()));
   await small.close();
   await browser.close();
 

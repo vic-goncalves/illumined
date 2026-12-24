@@ -6,6 +6,7 @@ const ROOT = path.join(__dirname, '..');
 
 function loadScenes() {
   require(path.join(ROOT, 'js/diorama/engine.js'));
+  require(path.join(ROOT, 'js/diorama/camera.js'));
   require(path.join(ROOT, 'js/diorama/characters.js'));
   require(path.join(ROOT, 'js/diorama/nature.js'));
   require(path.join(ROOT, 'js/diorama/materials.js'));

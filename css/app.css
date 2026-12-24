@@ -40,7 +40,7 @@
 
 * { box-sizing: border-box; }
 html { background: var(--bg); color: var(--ink); font-family: var(--serif); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
-body { margin: 0; min-height: 100vh; }
+body { margin: 0; min-height: 100vh; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 button, input, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
@@ -88,6 +88,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 5px; border-radius: 5p
 .bar-actions [aria-current] { color: var(--ink); background: var(--hover); }
 .passage svg { color: var(--muted); }
 .bar-actions { justify-self: end; display: flex; gap: 2px; }
+.tab-icon { display: none; }
 .count { font-weight: 400; color: var(--muted); }
 .count[hidden] { display: none; }
 
@@ -164,6 +165,29 @@ canvas { display: block; max-width: 100%; image-rendering: pixelated; image-rend
 }
 .vo-text i { color: #f6ead0; }
 .frame:fullscreen .vo-text { font-size: 2.05cqw; }
+
+/* on a phone the frame is a window, and the scene moves behind it (fitWindow in app.js) */
+.frame.window { display: block; place-items: start; margin: 0 auto; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.window canvas, .wide canvas { max-width: none; }
+.window :is(.pause, .expand) { top: 10px; bottom: auto; } /* in the sky: people stand at the bottom */
+.window .flag, .wide .flag { left: 12px; right: auto; }
+.ruler { position: fixed; top: 0; width: 0; height: 100svh; visibility: hidden; pointer-events: none; }
+.when-wide, .wide .when-small { display: none; }
+.wide .when-wide { display: inline; }
+
+/* the whole scene over the whole screen of a phone, lying on its side while the phone is upright (fitWide in app.js) */
+body.wide { overflow: hidden; }
+.wide .stage { z-index: 60; }
+.wide .frame { position: fixed; z-index: 60; top: 0; left: 0; max-width: none; border-radius: 0; background: #000; box-shadow: none; touch-action: none; -webkit-user-select: none; user-select: none; --start: env(safe-area-inset-left); --end: env(safe-area-inset-right); }
+.wide .frame.lying { left: 100%; transform-origin: 0 0; transform: rotate(90deg); --start: env(safe-area-inset-top); --end: env(safe-area-inset-bottom); }
+.wide :is(.pause, .expand) { opacity: 0.85; right: calc(var(--end) + 14px); width: 44px; height: 44px; }
+.wide .expand { top: 14px; bottom: auto; }
+.wide .pause { bottom: 14px; }
+.wide .verse-overlay { background: linear-gradient(to bottom, rgba(22, 16, 12, 0.72), rgba(22, 16, 12, 0.5) 60%, transparent); padding: 18px calc(var(--end) + 72px) 40px calc(var(--start) + 72px); }
+.wide .vo-text { font-size: max(15px, 2.05cqw); line-height: 1.45; }
+.wide .long .vo-text { max-width: 44em; font-size: max(13px, 1.7cqw); line-height: 1.4; }
+.hint { position: absolute; left: 50%; bottom: 18px; margin: 0; padding: 8px 16px; border-radius: 999px; transform: translateX(-50%); white-space: nowrap; font-family: var(--sans); font-size: 0.84rem; color: #fffaf0; background: rgba(20, 16, 12, 0.6); pointer-events: none; }
+body:not(.wide) .hint { display: none; }
 
 /* a story without a painted scene: the page on its own, centred */
 body.no-scene .stage { display: none; }
@@ -350,7 +374,7 @@ body.no-scene:not(.by-keys) .v.reading .vn { color: var(--faint); }
   position: static; height: auto; padding-top: 20px; margin: 0 auto;
   width: min(100%, max(320px, (100vh - var(--bar-h) - 350px) * 16 / 9)); /* leaves room for the verse and its buttons */
 }
-[data-mode="immersive"] .frame:not(:fullscreen) .verse-overlay { display: none; } /* the verse is right below */
+[data-mode="immersive"]:not(.wide) .frame:not(:fullscreen) .verse-overlay { display: none; } /* the verse is right below */
 [data-mode="immersive"] .stage-inner { margin: 0 auto; }
 [data-mode="immersive"] .moment { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip: rect(0 0 0 0); }
 [data-mode="immersive"] .caption { padding-top: 12px; }
@@ -609,7 +633,7 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .page { padding: 24px 22px 28px 26px; border-radius: var(--radius); }
   .v-add { right: -14px; opacity: 0.8; }
   .brand { display: none; }
-  .bar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 0 10px 0 12px; }
+  .bar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 2px; padding: 0 8px 0 12px; }
   .place { gap: 2px; }
   #open-view { padding: 0 8px; }
   .passage { min-width: 0; }
@@ -618,10 +642,12 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .passage kbd { display: none; }
   .bar-actions button { padding: 10px 8px; }
   .tools-row { flex-wrap: wrap; }
-  .pause { opacity: 1; right: 10px; }
-  .expand { display: none; }
+  .pause { opacity: 1; }
+  .pause { right: 54px; }
+  .expand { opacity: 1; right: 10px; }
+  .pause, .expand { bottom: 10px; width: 38px; height: 38px; }
   /* the page below says the same words */
-  .frame:not(:fullscreen) .verse-overlay, .moment { display: none; }
+  .frame:not(:fullscreen, .wide .frame) .verse-overlay, .moment { display: none; }
   /* the pencil belongs to the verse being read, inside its own margin */
   .v-add { display: none; right: 4px; opacity: 1; }
   .v.reading { padding-right: 40px; }
@@ -689,7 +715,69 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .track .strip { grid-row: 2; grid-column: 1 / -1; }
 }
 
-/* on a phone, while reading, the chapter's name needs the room; Scenes is a tap away on the home page */
-@media (max-width: 520px) {
-  body:not(.at-home) #open-scenes { display: none; }
+/* ---------------------------------------------------------------- a phone in the hand */
+@media (max-width: 620px) {
+  .tab-icon { display: block; }
+  /* where the page runs up under the phone's clock, the bar grows to stay clear of it */
+  :root { --bar-h: calc(56px + env(safe-area-inset-top)); }
+  .bar, .drawer-head { padding-top: env(safe-area-inset-top); }
+  .picker-head { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .picker-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #open-view, .bar-actions button { min-width: 42px; height: 42px; justify-content: center; }
+  .passage { flex: 0 1 auto; min-height: 40px; }
+
+  /* outside the reader, the pages are tabs under the thumb, and the box to find a passage has the top to itself */
+  .at-home .bar { grid-template-columns: minmax(0, 1fr); padding: env(safe-area-inset-top) 16px 0; backdrop-filter: none; background: var(--bg); }
+  .at-home .passage { width: 100%; justify-content: flex-start; }
+  .at-home .place { width: 100%; }
+  .at-home .bar-actions { position: fixed; justify-self: stretch; z-index: 21; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+  .at-home .bar-actions button, .at-home .bar-actions .badge { position: relative; display: flex; flex-direction: column; gap: 3px; width: auto; height: 50px; margin: 0; padding: 4px 0; border-radius: 12px; font-family: var(--sans); font-size: 0.7rem; font-weight: 500; color: var(--muted); align-self: stretch; align-items: center; }
+  .at-home .bar-actions [aria-current] { color: var(--accent); background: none; }
+  .at-home .bar-actions .badge svg { width: 22px; height: 22px; }
+  .at-home .badge::after { content: "Settings" / ""; }
+  .at-home .count { position: absolute; top: 3px; left: calc(50% + 12px); font-size: 0.68rem; }
+  .home { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  .plan-start { bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .at-home .toast { bottom: calc(74px + env(safe-area-inset-bottom)); }
+
+  /* in the reader the chapter's name needs the room: the rest are icons, and Plan and Scenes are a tap away on Home */
+  body:not(.at-home) :is(#open-plan, #open-scenes) { display: none; }
+  body:not(.at-home) .tab-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  body:not(.at-home) .bar-actions button { position: relative; padding: 0; }
+  body:not(.at-home) .bar-actions .badge { width: 42px; margin: 0; }
+  body:not(.at-home) .count { position: absolute; top: 2px; right: 3px; min-width: 15px; padding: 0 3px; border-radius: 8px; font-size: 0.62rem; line-height: 15px; font-weight: 600; text-align: center; color: var(--paper); background: var(--accent); }
+
+  /* the story's name and place on one line */
+  .meta { display: flex; gap: 5px; white-space: nowrap; }
+  .meta #seg-title { overflow: hidden; text-overflow: ellipsis; }
+  .meta .where, .meta .sep { display: none; }
+  .meta #seg-ref { margin-left: auto; }
+
+  /* a verse at a time: as much of it as fits in sight, fading out above the buttons when there is more */
+  [data-mode="immersive"] .stage { padding-bottom: 0; }
+  [data-mode="immersive"] .reader { padding-top: 6px; }
+  [data-mode="immersive"]:not(.no-scene) .v.reading { font-size: calc(1.26rem * var(--text-scale)); line-height: 1.52; }
+  [data-mode="immersive"] .stepper::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; margin-bottom: 1px; pointer-events: none; background: linear-gradient(to top, var(--bg), transparent); }
+  [data-mode="immersive"]:has(#text .verse-tools) .stepper { display: none; } /* writing needs the room, and the keyboard is up */
+  .verse-tools { scroll-margin: calc(var(--bar-h) + 12px) 0 16px; }
+
+  /* anything smaller and an iPhone zooms the page to type in it */
+  input, select, textarea, .notes-search, #tool-to { font-size: 16px; }
+  .icon-btn { width: 42px; height: 42px; }
+  .sizes .btn { min-height: 42px; }
+  .swatches { gap: 10px; }
+  .swatches button { width: 32px; height: 32px; }
+  .swatches .none::after { left: 8px; right: 8px; }
+  .tool { min-height: 40px; padding: 8px 16px; }
+}
+
+/* a phone on its side with the picture closed: the scene on the left, the words on the right */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  :root { --bar-h: 48px; }
+  body:not(.no-scene):is([data-mode="immersive"], [data-mode="read"]) .layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 20px; padding: 0 16px; }
+  body:not(.no-scene) .stage, [data-mode="immersive"]:not(.no-scene) .stage { position: sticky; top: var(--bar-h); width: 100%; height: auto; padding: 4px 0 0; border: 0; }
+  body:not(.no-scene) .stage .progress { display: none; }
+  [data-mode="immersive"]:not(.no-scene) .page { padding: 0 4px; }
+  [data-mode="immersive"]:not(.no-scene) .reader { width: 100%; padding: 4px 0 0; }
+  [data-mode="immersive"]:not(.no-scene) .stepper { position: sticky; bottom: 0; padding: 8px 0; }
 }

@@ -74,6 +74,8 @@
   D.scene({
     id: 'twelve',
     textArea: 'top',
+    // on a phone: Jacob and what he sees over the bed, not the crowd of sons on either side
+    focus: Object.fromEntries([...Array(20).keys()].map((i) => [`49:${i + 1}`, 222]).concat([28, 29, 30, 31, 32, 33].map((v) => [`49:${v}`, 222]))),
     verses: {
       '49:1': 'Evening in Jacob’s tent. He calls his sons: gather yourselves, that I may tell you what shall befall you in the last days.',
       '49:2': 'Gather and hear, you sons of Jacob; listen to Israel your father. They stand round the bed.',

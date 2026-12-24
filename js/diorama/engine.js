@@ -214,6 +214,16 @@
       if (this.state.goto(index, t)) { this.prev.set(this.out); this.fadeStart = t; }
     }
 
+    // Slides the picture that is fading out dx columns to the right, repeating its edge.
+    shiftFade(dx) {
+      if (!dx) return;
+      const { prev } = this;
+      for (let y = 0; y < H; y++) {
+        const row = prev.slice(y * W * 3, (y + 1) * W * 3);
+        for (let x = 0; x < W; x++) { const from = clamp(x - dx, 0, W - 1) * 3, i = (y * W + x) * 3; prev[i] = row[from]; prev[i + 1] = row[from + 1]; prev[i + 2] = row[from + 2]; }
+      }
+    }
+
     render(t, rgba) {
       const s = this.state, def = this.def;
       s.now = t;
@@ -248,6 +258,7 @@
       if (f.hasWater) reflectWater(this, t);
       if (def.post) def.post(f, s, this.assets);
       this.figures = f.figures;
+      this.seen = f.seen;
 
       const mix = clamp((t - this.fadeStart) / 0.9, 0, 1), prev = this.prev;
       for (let p = 0; p < N; p++) {
@@ -285,7 +296,7 @@
   function frameApi(stage, t) {
     const { alb, emis, mask, out } = stage;
     const f = {
-      W, H, t, lights: [], figures: {}, ambient: [1, 1, 1], warmColor: [1, 0.78, 0.5], haze: 0.08, camX: 0, camY: 0, hasWater: false,
+      W, H, t, lights: [], figures: {}, seen: [], ambient: [1, 1, 1], warmColor: [1, 0.78, 0.5], haze: 0.08, camX: 0, camY: 0, hasWater: false,
       wash: 0, // how far point lights pull what they light toward their own colour (0: green grass by a fire turns lime)
       sunAt: null, // [screen x, screen y, strength]: set by D.shine and D.overcast; painters cast shadows from it
       camera(x, y) { f.camX = x; f.camY = y || 0; },
@@ -349,6 +360,9 @@
         if (reveal <= 0) return shapes({ put() {}, glow() {}, shadow() {}, as });
         // screen pixel -> the albedo or light written there, to tell later whether something covered it
         const fig = opts.figure ? (f.figures[opts.figure] = f.figures[opts.figure] || new Map()) : null;
+        // the columns this one reaches on screen, each time it is drawn, for the camera to follow (camera.js)
+        const seen = fig ? { name: opts.figure, x0: W, x1: -1, n: 0 } : null;
+        const note = (x) => { if (!seen.n++) f.seen.push(seen); if (x < seen.x0) seen.x0 = x; if (x > seen.x1) seen.x1 = x; };
         const P = {
           as,
           // The shadow of something standing at (x, y), `half` wide and `tall` high, falling away from the sun.
@@ -378,7 +392,7 @@
             alb[i] = c[0]; alb[i + 1] = c[1]; alb[i + 2] = c[2];
             emis[i] = emis[i + 1] = emis[i + 2] = 0;
             if (!sky) { mask[p] = 1; stage.reflect[p] = -1; }
-            if (fig) fig.set(p, alb[i] + alb[i + 1] * 7 + alb[i + 2] * 49);
+            if (fig) { fig.set(p, alb[i] + alb[i + 1] * 7 + alb[i + 2] * 49); note(x); }
           },
           glow(x, y, c, k) {
             x = f.sx(x, depth); y = f.sy(y, depth);
@@ -388,7 +402,7 @@
             const i = (y * W + x) * 3;
             emis[i] = c[0] * k; emis[i + 1] = c[1] * k; emis[i + 2] = c[2] * k;
             if (!sky) { alb[i] = alb[i + 1] = alb[i + 2] = 0; mask[y * W + x] = 1; }
-            if (fig) fig.set(y * W + x, -(emis[i] + emis[i + 1] * 7 + emis[i + 2] * 49));
+            if (fig) { fig.set(y * W + x, -(emis[i] + emis[i + 1] * 7 + emis[i + 2] * 49)); note(x); }
           },
         };
         return shapes(P);

@@ -18,6 +18,14 @@ Open `index.html` in a browser; no build step or server needed.
 - `SCENES.md`: the checklist of every story in the Bible, ticked when its scene is painted.
 - Notes, highlights, plans and reading history are saved in your browser. Use **Notes → Save a copy** to keep a backup.
 
+## On a phone
+
+- The scene is a square that follows whoever the verse is about (`js/diorama/camera.js`). It is worked out from where the scene draws its people and which of them the
+  verse's line in `verses` names, so every scene has it with nothing to paint or set. When two who matter stand too far apart it visits one, then the other; with no one there it looks slowly around.
+- A scene can say where to look instead: `focus: { '1:3': 240, '1:16': [120, 360] }`, columns of the 480 (several are visited in turn).
+- `node tools/square.js OUT_DIR ID` shows the square on every verse. `node test/camera.js` checks it.
+- Full screen is the whole scene, sideways. Turning the phone opens and closes it; the button does too, and works with the screen's rotation locked. Tap or swipe for the next verse.
+
 ## Adding a scene
 
 A scene is one continuous world for a story (an outline segment), choreographed verse by verse.

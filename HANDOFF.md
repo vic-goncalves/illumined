@@ -24,6 +24,10 @@ Matthew 9-11, 12:1-21, 13 and 14; Luke 1-2; John 1-5; Acts 1-4; Revelation 1-7 (
    See whether those painters are still pushing (`git log -1 --format=%cr origin/paint/luke`) before starting another on the same book.
 3. **Mark** and the letters: nothing begun.
 
+## Phone
+The scene is a square that follows the people the verse names (`js/diorama/camera.js`, README "On a phone"); full screen lies sideways. New scenes get this by themselves:
+name people in `verses`, and draw them with `D.person` or `D.drawCast`. Look at a new scene with `node tools/square.js OUT ID`; a `focus` in the scene overrides a verse.
+
 ## Not done
 - `tools/lint.js` without `--alone` (does a scene look too much like another in its book?) has not been run on anything from Matthew 9 on. It takes about 20 minutes: run it once a book is finished.
 - The scripts in `index.html` have no version on them, so browsers keep old files for up to ten minutes after a deploy. The owner saw this as "not live". Offered, not yet asked for: a
