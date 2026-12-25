@@ -214,12 +214,12 @@
       if (this.state.goto(index, t)) { this.prev.set(this.out); this.fadeStart = t; }
     }
 
-    // Slides the picture that is fading out dx columns to the right, repeating its edge.
-    shiftFade(dx) {
-      if (!dx) return;
-      const { prev } = this;
+    // Slides the picture that is fading out dx columns to the right and dy rows down, repeating its edge.
+    shiftFade(dx, dy = 0) {
+      if (!dx && !dy) return;
+      const { prev } = this, old = prev.slice();
       for (let y = 0; y < H; y++) {
-        const row = prev.slice(y * W * 3, (y + 1) * W * 3);
+        const at = clamp(y - dy, 0, H - 1) * W * 3, row = old.subarray(at, at + W * 3);
         for (let x = 0; x < W; x++) { const from = clamp(x - dx, 0, W - 1) * 3, i = (y * W + x) * 3; prev[i] = row[from]; prev[i + 1] = row[from + 1]; prev[i + 2] = row[from + 2]; }
       }
     }
@@ -361,8 +361,8 @@
         // screen pixel -> the albedo or light written there, to tell later whether something covered it
         const fig = opts.figure ? (f.figures[opts.figure] = f.figures[opts.figure] || new Map()) : null;
         // the columns this one reaches on screen, each time it is drawn, for the camera to follow (camera.js)
-        const seen = fig ? { name: opts.figure, x0: W, x1: -1, n: 0 } : null;
-        const note = (x) => { if (!seen.n++) f.seen.push(seen); if (x < seen.x0) seen.x0 = x; if (x > seen.x1) seen.x1 = x; };
+        const seen = fig ? { name: opts.figure, x0: W, x1: -1, y0: H, y1: -1, n: 0 } : null;
+        const note = (x, y) => { if (!seen.n++) f.seen.push(seen); if (x < seen.x0) seen.x0 = x; if (x > seen.x1) seen.x1 = x; if (y < seen.y0) seen.y0 = y; if (y > seen.y1) seen.y1 = y; };
         const P = {
           as,
           // The shadow of something standing at (x, y), `half` wide and `tall` high, falling away from the sun.
@@ -392,7 +392,7 @@
             alb[i] = c[0]; alb[i + 1] = c[1]; alb[i + 2] = c[2];
             emis[i] = emis[i + 1] = emis[i + 2] = 0;
             if (!sky) { mask[p] = 1; stage.reflect[p] = -1; }
-            if (fig) { fig.set(p, alb[i] + alb[i + 1] * 7 + alb[i + 2] * 49); note(x); }
+            if (fig) { fig.set(p, alb[i] + alb[i + 1] * 7 + alb[i + 2] * 49); note(x, y); }
           },
           glow(x, y, c, k) {
             x = f.sx(x, depth); y = f.sy(y, depth);
@@ -402,7 +402,7 @@
             const i = (y * W + x) * 3;
             emis[i] = c[0] * k; emis[i + 1] = c[1] * k; emis[i + 2] = c[2] * k;
             if (!sky) { alb[i] = alb[i + 1] = alb[i + 2] = 0; mask[y * W + x] = 1; }
-            if (fig) { fig.set(y * W + x, -(emis[i] + emis[i + 1] * 7 + emis[i + 2] * 49)); note(x); }
+            if (fig) { fig.set(y * W + x, -(emis[i] + emis[i + 1] * 7 + emis[i + 2] * 49)); note(x, y); }
           },
         };
         return shapes(P);

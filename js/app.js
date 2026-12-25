@@ -20,12 +20,14 @@
   let clock = 0, lastTick = 0, paused = false;
   const still = () => paused || reduced.matches || !!selEl;
   const camera = new D.Camera(stage);
-  let columns = D.W, zoom = 1; // on a phone the frame is a window onto the scene: how many of its columns show, and their size on screen
+  let columns = D.W, rows = D.H, zoom = 1; // the frame can be a window onto the scene: how much of it shows, and the size of its pixels on screen
   function paint() {
     stage.render(clock, img.data);
     ctx.putImageData(img, 0, 0);
     const dpr = window.devicePixelRatio || 1;
-    canvas.style.transform = columns < D.W ? `translateX(${-Math.round(camera.follow(columns, still()) * zoom * dpr) / dpr}px)` : '';
+    if (columns >= D.W && rows >= D.H) { canvas.style.transform = ''; return; }
+    const x = camera.follow(columns, still(), rows), px = (v) => -Math.round(v * zoom * dpr) / dpr;
+    canvas.style.transform = `translate(${px(x)}px, ${px(rows < D.H ? camera.y : 0)}px)`;
   }
   // Jumps to how the verse looks once everything in it has happened. Two steps, because a scene may start
   // a movement some seconds into its verse, and that movement needs time to finish as well.
@@ -40,24 +42,25 @@
     const full = document.fullscreenElement === frame;
     frame.classList.toggle('window', small() && !full && !isWide());
     if (isWide()) { fitWide(); return; }
+    if (full) { frame.style.width = frame.style.height = frame.style.minHeight = frame.parentElement.style.width = ''; fill(innerWidth, innerHeight); return; }
     frame.style.height = '';
+    canvas.style.margin = '';
     const dpr = window.devicePixelRatio || 1;
     // measure the scene column (sized by the page layout), never the frame or its wrapper, which this
     // function sizes itself; and leave everything alone while the column is hidden
     const { paddingLeft, paddingRight } = getComputedStyle($('stage'));
     const column = $('stage').clientWidth && $('stage').clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
-    if (!full && !column) return;
-    if (small() && !full) { fitWindow(column); return; }
-    columns = D.W;
-    const availW = (full ? innerWidth : column) * dpr, availH = (full ? innerHeight : Infinity) * dpr;
-    const fit = Math.min(availW / D.W, availH / D.H);
+    if (!column) return;
+    if (small()) { fitWindow(column); return; }
+    columns = D.W; rows = D.H;
+    const fit = (column * dpr) / D.W;
     // whole-number scaling keeps art pixels perfectly even; use it when it barely shrinks the scene
     const k = Math.floor(fit);
-    const w = ((k >= 1 && (full || k / fit > 0.9) ? k : fit) * D.W) / dpr;
+    const w = ((k >= 1 && k / fit > 0.9 ? k : fit) * D.W) / dpr;
     // the frame hugs the canvas, so no dark edges show around the scene
-    frame.style.width = full ? '' : `${w}px`;
-    frame.parentElement.style.width = full ? '' : `${w}px`; // the caption is as wide as the picture
-    frame.style.minHeight = full ? '' : `${(w * D.H) / D.W}px`;
+    frame.style.width = `${w}px`;
+    frame.parentElement.style.width = `${w}px`; // the caption is as wide as the picture
+    frame.style.minHeight = `${(w * D.H) / D.W}px`;
     canvas.style.width = `${w}px`;
     canvas.style.height = `${(w * D.H) / D.W}px`;
   }
@@ -69,6 +72,7 @@
     const h = Math.round(Math.min(column, Math.max(180, immersive ? room - $('bar').offsetHeight - (sideways.matches ? 44 : 262) : sideways.matches ? room - $('bar').offsetHeight - 44 : room * 0.4)));
     const w = immersive ? h : Math.min(column, (h * D.W) / D.H);
     zoom = h / D.H;
+    rows = D.H;
     columns = w / zoom;
     frame.parentElement.style.width = '';
     Object.assign(frame.style, { width: `${w}px`, height: `${h}px`, minHeight: '' });
@@ -86,13 +90,28 @@
   function fitWide() {
     const frame = $('frame'), long = Math.max(innerWidth, innerHeight), short = Math.min(innerWidth, innerHeight);
     frame.classList.toggle('lying', lying());
-    const w = Math.min(long, (short * D.W) / D.H);
-    columns = D.W;
-    canvas.style.transform = '';
     frame.parentElement.style.width = '';
     Object.assign(frame.style, { width: `${long}px`, height: `${short}px`, minHeight: '' });
-    Object.assign(canvas.style, { width: `${w}px`, height: `${(w * D.H) / D.W}px` });
+    fill(long, short);
   }
+  // The scene over a whole screen, edge to edge. Few screens have its shape, so a little of it falls outside and the
+  // camera keeps the people in; only a screen far from its shape (an upright tablet) still shows a margin.
+  function fill(w, h) {
+    zoom = Math.min(Math.max(w / D.W, h / D.H), w / D.H, h / 190);
+    columns = Math.min(D.W, w / zoom); rows = Math.min(D.H, h / zoom);
+    Object.assign(canvas.style, { width: `${D.W * zoom}px`, height: `${D.H * zoom}px`, marginLeft: `${Math.max(0, w - D.W * zoom) / 2}px`, marginTop: `${Math.max(0, h - D.H * zoom) / 2}px` });
+    if (stage.def) paint();
+  }
+  // The buttons leave the picture alone after a moment, and come back at a touch or when the mouse moves.
+  let idleTimer = 0;
+  function awake() {
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    if (isWide() || document.fullscreenElement) idleTimer = setTimeout(() => document.body.classList.add('idle'), 3000);
+  }
+  for (const type of ['pointerdown', 'pointermove', 'keydown']) addEventListener(type, awake, { passive: true });
+  // What the phone draws around the page (the clock, a browser's bars) goes black with the picture, else takes the page's colour.
+  const tint = () => { document.querySelector('meta[name="theme-color"]').content = isWide() ? '#000000' : getComputedStyle(document.body).backgroundColor; };
   let ownScreen = false; // whether the browser gave the page the whole screen (Android does)
   async function openWide() {
     if (isWide() || !state.def || atHome()) return;
@@ -101,7 +120,9 @@
     for (const el of [$('bar'), $('reader'), $('notebook')]) el.inert = true;
     $('expand').setAttribute('aria-label', 'Close full screen');
     $('hint').hidden = !!localStorage.getItem(HINT_KEY);
-    fitCanvas();
+    // Safari on an iPhone keeps its bars whatever a page does; opened from the Home Screen there are none
+    $('hint-home').hidden = !(/iPhone/.test(navigator.userAgent) && !navigator.standalone && window.top === window);
+    fitCanvas(); awake(); tint();
     if (!document.documentElement.requestFullscreen) return;
     try {
       await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
@@ -118,7 +139,7 @@
     for (const el of [$('bar'), $('reader'), $('notebook')]) el.inert = false;
     $('frame').classList.remove('lying');
     $('expand').setAttribute('aria-label', 'Full screen scene');
-    fitCanvas();
+    fitCanvas(); awake(); tint();
     if (state.mode !== 'immersive' && !atHome()) centerVerse(state.verse, false);
   }
   // Turning the phone on its side while reading opens the picture; turning it back closes it.
@@ -150,7 +171,7 @@
 
   new ResizeObserver(fitCanvas).observe($('stage'));
   addEventListener('resize', fitCanvas);
-  document.addEventListener('fullscreenchange', fitCanvas);
+  document.addEventListener('fullscreenchange', () => { fitCanvas(); awake(); });
 
   function loop(ms) {
     requestAnimationFrame(loop); // first, so that one bad frame doesn't stop every frame after it
@@ -772,6 +793,7 @@
   function applyView() {
     document.documentElement.style.setProperty('--text-scale', view.size / 100);
     document.documentElement.dataset.theme = view.dark ? 'dark' : 'light';
+    tint();
     localStorage.setItem(VIEW_KEY, JSON.stringify(view));
     if (state.seg && !atHome() && state.mode !== 'immersive') centerVerse(state.verse, false);
   }

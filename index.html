@@ -6,6 +6,9 @@
 <title>Pixel Bible</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#f1ece3">
+<meta name="apple-mobile-web-app-title" content="Pixel Bible">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -46,7 +49,7 @@
       <button class="expand" id="expand" aria-label="Full screen scene" title="Full screen (F)">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="when-small" d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="when-wide" d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
-      <p class="hint" id="hint" hidden>Tap for the next verse. Tap the left side to go back.</p>
+      <p class="hint" id="hint" hidden>Tap for the next verse. Tap the left side to go back.<span id="hint-home" hidden><br>To lose Safari’s bars: Share, then Add to Home Screen.</span></p>
     </div>
     <div class="caption">
       <p class="meta"><span id="seg-title"></span> <span class="sep">·</span> <span id="seg-ref"></span></p>

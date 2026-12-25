@@ -243,12 +243,13 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert(frame.w <= 358 && frame.w > 300 && Math.abs(frame.w - frame.h) < 1, `not a square inside the margins: ${frame.w} x ${frame.h}`);
   assert(Math.abs(scene.w / scene.h - 480 / 270) < 0.01, `the scene is stretched: ${scene.w} x ${scene.h}`);
   assert(scene.l <= frame.l + 0.6 && scene.r >= frame.r - 0.6, 'the picture does not fill its window');
-  // full screen lies on its side while the phone is upright, and shows all of the scene; taps turn the verse
+  // full screen lies on its side while the phone is upright, and covers the screen; taps turn the verse
   await small.evaluate(() => { delete Element.prototype.requestFullscreen; }); // as on an iPhone
   await small.tap('#expand');
   await small.waitForTimeout(300);
   const all = await box();
   assert(Math.abs(all.scene.h / all.scene.w - 480 / 270) < 0.01 && all.scene.h > 600, `not on its side: ${all.scene.w} x ${all.scene.h}`);
+  assert(all.scene.l <= all.frame.l + 0.6 && all.scene.r >= all.frame.r - 0.6 && all.frame.w === 390 && all.frame.h === 664, 'the picture does not reach the edges of the screen');
   assert(await small.isVisible('#vo-text'));
   await small.touchscreen.tap(200, 450);
   assert.strictEqual(await verse(small), 39);

@@ -24,7 +24,8 @@ Open `index.html` in a browser; no build step or server needed.
   verse's line in `verses` names, so every scene has it with nothing to paint or set. When two who matter stand too far apart it visits one, then the other; with no one there it looks slowly around.
 - A scene can say where to look instead: `focus: { '1:3': 240, '1:16': [120, 360] }`, columns of the 480 (several are visited in turn).
 - `node tools/square.js OUT_DIR ID` shows the square on every verse. `node test/camera.js` checks it.
-- Full screen is the whole scene, sideways. Turning the phone opens and closes it; the button does too, and works with the screen's rotation locked. Tap or swipe for the next verse.
+- Full screen is the scene, sideways, over the whole screen: what doesn't fit its shape falls outside, and the camera keeps the people in (also up and down). On an iPhone only
+  a site opened from the Home Screen loses the browser's bars (`app.webmanifest`). Turning the phone opens and closes it; the button does too, and works with the screen's rotation locked. Tap or swipe for the next verse.
 
 ## Adding a scene
 

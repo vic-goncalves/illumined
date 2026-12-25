@@ -113,7 +113,7 @@ kbd { display: inline-block; min-width: 1.5em; padding: 0 5px; border-radius: 5p
   box-shadow: 0 1px 2px rgba(36, 32, 28, 0.08), 0 12px 32px -16px rgba(36, 32, 28, 0.25);
   container-type: inline-size;
 }
-.frame:fullscreen { border-radius: 0; background: #000; box-shadow: none; }
+.frame:fullscreen { display: block; place-items: start; border-radius: 0; background: #000; box-shadow: none; }
 canvas { display: block; max-width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
 .pause { right: 54px; }
 .pause .when-paused, .pause[aria-pressed="true"] .when-playing { display: none; }
@@ -168,7 +168,10 @@ canvas { display: block; max-width: 100%; image-rendering: pixelated; image-rend
 
 /* on a phone the frame is a window, and the scene moves behind it (fitWindow in app.js) */
 .frame.window { display: block; place-items: start; margin: 0 auto; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-.window canvas, .wide canvas { max-width: none; }
+.window canvas, .wide canvas, .frame:fullscreen canvas { max-width: none; }
+.frame:fullscreen, .wide .frame { overflow: hidden; }
+body.idle :is(.pause, .expand):not(:focus-visible) { opacity: 0; pointer-events: none; }
+.idle .frame:fullscreen { cursor: none; }
 .window :is(.pause, .expand) { top: 10px; bottom: auto; } /* in the sky: people stand at the bottom */
 .window .flag, .wide .flag { left: 12px; right: auto; }
 .ruler { position: fixed; top: 0; width: 0; height: 100svh; visibility: hidden; pointer-events: none; }
@@ -180,7 +183,7 @@ body.wide { overflow: hidden; }
 .wide .stage { z-index: 60; }
 .wide .frame { position: fixed; z-index: 60; top: 0; left: 0; max-width: none; border-radius: 0; background: #000; box-shadow: none; touch-action: none; -webkit-user-select: none; user-select: none; --start: env(safe-area-inset-left); --end: env(safe-area-inset-right); }
 .wide .frame.lying { left: 100%; transform-origin: 0 0; transform: rotate(90deg); --start: env(safe-area-inset-top); --end: env(safe-area-inset-bottom); }
-.wide :is(.pause, .expand) { opacity: 0.85; right: calc(var(--end) + 14px); width: 44px; height: 44px; }
+.wide :is(.pause, .expand) { transition: opacity 0.4s; opacity: 0.85; right: calc(var(--end) + 14px); width: 44px; height: 44px; }
 .wide .expand { top: 14px; bottom: auto; }
 .wide .pause { bottom: 14px; }
 .wide .verse-overlay { background: linear-gradient(to bottom, rgba(22, 16, 12, 0.72), rgba(22, 16, 12, 0.5) 60%, transparent); padding: 18px calc(var(--end) + 72px) 40px calc(var(--start) + 72px); }
@@ -188,6 +191,8 @@ body.wide { overflow: hidden; }
 .wide .long .vo-text { max-width: 44em; font-size: max(13px, 1.7cqw); line-height: 1.4; }
 .hint { position: absolute; left: 50%; bottom: 18px; margin: 0; padding: 8px 16px; border-radius: 999px; transform: translateX(-50%); white-space: nowrap; font-family: var(--sans); font-size: 0.84rem; color: #fffaf0; background: rgba(20, 16, 12, 0.6); pointer-events: none; }
 body:not(.wide) .hint { display: none; }
+@keyframes hint-gone { to { opacity: 0; visibility: hidden; } }
+.hint { animation: hint-gone 0.6s 7s forwards; text-align: center; line-height: 1.5; border-radius: 18px; }
 
 /* a story without a painted scene: the page on its own, centred */
 body.no-scene .stage { display: none; }

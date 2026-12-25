@@ -4,7 +4,7 @@
 // The same verse at the same moment always gives the same view. Works in the browser and under Node.
 (function (D) {
   'use strict';
-  const { W, clamp, TAU } = D;
+  const { W, H, clamp, TAU } = D;
 
   // Looks (D.PEOPLE) whose name isn't the one a scene's words use.
   const CALLED = {
@@ -32,7 +32,7 @@
 
   class Camera {
     // view: how many of the scene's 480 columns show at once.
-    constructor(stage) { this.stage = stage; this.x = W / 2; this.v = 0; this.held = W / 2; this.def = null; this.cut = null; }
+    constructor(stage) { this.stage = stage; this.x = W / 2; this.v = 0; this.held = W / 2; this.y = 0; this.vy = 0; this.heldY = 0; this.def = null; this.cut = null; }
 
     // Who is in the picture now: { x, half, w }, w being how much they matter.
     subjects() {
@@ -43,7 +43,7 @@
         let named = 0;
         for (const word of called(name)) named = Math.max(named, said.get(word) || 0);
         const minor = name === 'crowd' || name === 'children' || HERD.has(name), kind = minor ? 0.25 : 1;
-        out.push({ x: (s.x0 + s.x1) / 2, half: wide / 2, named, minor, w: Math.sqrt(Math.min(s.n, 2200)) * kind * (wide > 230 ? 0.3 : 1) * (1 + named) ** 1.5 });
+        out.push({ x: (s.x0 + s.x1) / 2, y0: s.y0, y1: s.y1, half: wide / 2, named, minor, w: Math.sqrt(Math.min(s.n, 2200)) * kind * (wide > 230 ? 0.3 : 1) * (1 + named) ** 1.5 });
       }
       // a flock or a crowd, however many are in it, never outweighs the person it stands around
       const main = Math.max(0, ...out.filter((s) => !s.minor).map((s) => s.w)), rest = out.reduce((n, s) => n + (s.minor ? s.w : 0), 0);
@@ -79,26 +79,41 @@
       return outside.some((s) => s.w > top * 0.55) ? this.best(outside, view) : first;
     }
 
-    // Call after each stage.render(). Returns the left edge of the window, in the scene's own pixels (not rounded).
+    // The top edge, when a screen longer than the scene leaves no room for all of its height: mostly sky is given up,
+    // as the ground is where people stand, but never the head or feet of whoever matters most.
+    aimY(rows) {
+      const { state, def } = this.stage, spare = H - rows;
+      const all = (def.focus && def.focus[state.cur]) !== undefined ? [] : this.subjects(), top = Math.max(0, ...all.map((s) => s.w));
+      const main = all.filter((s) => s.w > top * 0.55 && s.y1 - s.y0 < rows);
+      if (!main.length) return spare / 2;
+      const head = Math.min(...main.map((s) => s.y0)) - 10, feet = Math.max(...main.map((s) => s.y1)) + 8;
+      return clamp(clamp(spare * 0.7, feet - rows, Math.max(feet - rows, head)), 0, spare);
+    }
+
+    // Call after each stage.render(). Returns the left edge of the window, in the scene's own pixels (not rounded);
+    // the top edge is then in this.y, for a window only so many rows high.
     // settled: be there at once (the scene is standing still).
-    follow(view, settled) {
+    follow(view, settled, rows = H) {
       const { stage } = this, s = stage.state, t = s.now;
       if (stage.def !== this.def) { this.def = stage.def; this.said = mentions(stage.def, s.refs); }
-      const half = view / 2, cut = stage.fadeStart !== this.cut || view !== this.view;
+      const half = view / 2, cut = stage.fadeStart !== this.cut || view !== this.view || rows !== this.rows;
       const dt = clamp(t - (this.t ?? t), 0, 0.1);
       if (cut) { this.cutAt = t; this.held = -1e3; }
-      this.t = t; this.cut = stage.fadeStart; this.view = view;
+      this.t = t; this.cut = stage.fadeStart; this.view = view; this.rows = rows;
       const to = clamp(this.aim(view), half, W - half);
       if (Math.abs(to - this.held) > 7) this.held = to; // small shifts of weight don't move the camera
+      const toY = rows < H ? this.aimY(rows) : 0;
+      if (cut || Math.abs(toY - this.heldY) > 5) this.heldY = toY;
       if (cut || settled) {
         // the old picture is still fading out: slide it along, so that it stays where it was on the screen
-        if (cut) stage.shiftFade(Math.round(this.held - this.x));
-        this.x = this.held; this.v = 0;
+        if (cut) stage.shiftFade(Math.round(this.held - this.x), Math.round(this.heldY - this.y));
+        this.x = this.held; this.v = 0; this.y = this.heldY; this.vy = 0;
       } else {
         // a critically damped spring: starts and stops softly, quicker while a new picture is still appearing
-        const w = 2 / (t - this.cutAt < 1 ? 0.35 : 0.85), k = Math.exp(-w * dt), off = this.x - this.held, step = (this.v + w * off) * dt;
-        this.v = (this.v - w * step) * k;
-        this.x = this.held + (off + step) * k;
+        const w = 2 / (t - this.cutAt < 1 ? 0.35 : 0.85), k = Math.exp(-w * dt);
+        const glide = (at, v, goal) => { const off = at - goal, step = (v + w * off) * dt; return [goal + (off + step) * k, (v - w * step) * k]; };
+        [this.x, this.v] = glide(this.x, this.v, this.held);
+        [this.y, this.vy] = glide(this.y, this.vy, this.heldY);
       }
       return clamp(this.x, half, W - half) - half;
     }
