@@ -264,15 +264,9 @@
     f.layer(L, opts.depth || 1, { ...opts, x: Math.round(x - L.w / 2), y: Math.round(y - L.h + 1) });
   };
 
-  // Wind-blown bands of mist or dust lying across the land, after lighting: between screen rows y0 and y1.
-  D.haze = function (f, t, y0, y1, color, a, speed) {
-    if (a <= 0.01) return;
-    const c = rgb(color);
-    for (let y = y0; y < y1; y++) {
-      const fall = Math.sin(((y - y0) / (y1 - y0)) * Math.PI);
-      for (let x = 0; x < f.W; x++) if ((vnoise(x / 70 + t * (speed === undefined ? 0.06 : speed), y / 7, 77) * 1.5 - 0.35) * fall * a > bayer(x, y)) f.blend(x, y, c, 0.35);
-    }
-  };
+  // Bands of mist or dust used to be drawn here. The owner turned them down (they read as a screen of dots), so this draws
+  // nothing, for the scenes that still call it. Don't use it in new ones.
+  D.haze = function () {};
 
   // A shaft of light coming down to (x, y) on the screen: soft-edged, wider below, drifting motes in it.
   // lean: how far it slants; spread: its half width at the bottom.

@@ -42,7 +42,7 @@ Only the wiring: the composition, colours and places are yours to invent.
       f.haze = 0.08; f.wash = 0.4;
       ({ court, road })[where](f, s, A, t, v, n);
     },
-    post(f, s, A) {},                                              // light effects only: D.haze, D.shaft, D.particles, D.rise
+    post(f, s, A) {},                                              // light effects only: D.shaft, D.particles, D.rise
   });
 })(globalThis.Diorama);
 ```
@@ -84,7 +84,7 @@ the colour in a gust and at rest; `on` keeps it off a path or a pool.
 - `D.drawSea(f, t, row, [crest, light, mid, deep], rough)`. A still pool or river: paint it in the land, then `f.water(x0, y0, x1, y1, bankRow, 1)`.
 - A fire on an altar: `A.smoke = D.drawAltar(f, t, A.altar, x, footRow, k)` draws the altar from `D.paintAltar` with its fire standing in it and its light; `k` 0 out, 0.2 embers, 1 a blaze. It returns where the smoke starts, for `D.rise`.
 - Any other fire: `D.fire(P.as('fire'), t, x, y, w, h, 1)` with `f.light(x, y - 6, 110, 1, 1)`. Smoke, in `post`: `D.rise(f, t, x, y, 4, 1, 60, 0xf0c090)`: half width, thickness, lean, colour.
-- In `post`: `D.haze(f, t, y0, y1, colour, 0.2, 6)`, `D.shaft(f, t, x, y, 0.5, { spread: 30, lean: 40, color })`.
+- In `post`: `D.shaft(f, t, x, y, 0.5, { spread: 30, lean: 40, color })`.
 
 ## People and animals
 

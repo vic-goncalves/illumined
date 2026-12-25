@@ -351,7 +351,7 @@
       '1:74': 'People of starlight walk free across the dark.',
       '1:75': 'They kneel.',
       '1:76': 'He takes his little son in his arms, and down in the valley a road begins to show.',
-      '1:77': 'The mist draws off the valley floor, and the sky turns pale.',
+      '1:77': 'The dark draws off the valley floor, and the sky turns pale.',
       '1:78': 'The sun rises in the notch of the mountains.',
       '1:79': 'The people who sat in the dark get up, and walk to the road in the light.',
       '1:80': 'A boy alone in a red canyon looks up at the sun; and then he is a man.',
