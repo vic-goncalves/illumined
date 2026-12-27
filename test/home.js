@@ -164,7 +164,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   // each day's heading, then its chapters
   const list = () => page.$$eval('.plan-row:has(.checklist) strong, .checklist li', (els) => els.map((e) => (e.matches('strong') ? e.textContent : `${e.textContent}${e.matches('.done') ? ' ✓' : ''}`)));
   assert.deepStrictEqual(await list(), ['Today', 'Ruth 1 ✓', 'Ruth 2', 'Tomorrow', 'Ruth 3', 'Ruth 4']);
-  assert.strictEqual(await page.textContent('.plan-row small'), 'Monday, December 21 · 1 chapter to read');
+  assert.strictEqual(await page.textContent('.plan-row small'), 'Monday, December 21 · 1 chapter');
   await shot(page, 'plan-today');
   await page.click('[aria-label="Ruth 2 read"]');
   assert.deepStrictEqual(await list(), ['Today', 'Ruth 1 ✓', 'Ruth 2 ✓', 'Tomorrow', 'Ruth 3', 'Ruth 4']);

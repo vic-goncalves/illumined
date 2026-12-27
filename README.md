@@ -20,7 +20,7 @@ Open `index.html` in a browser; no build step or server needed.
 
 ## On a phone
 
-- The scene is a square that follows whoever the verse is about (`js/diorama/camera.js`). It is worked out from where the scene draws its people and which of them the
+- A verse at a time, a swipe turns to the next. The scene is a square, giving up height only for a verse too long to fit under it, that follows whoever the verse is about (`js/diorama/camera.js`). It is worked out from where the scene draws its people and which of them the
   verse's line in `verses` names, so every scene has it with nothing to paint or set. When two who matter stand too far apart it visits one, then the other; with no one there it looks slowly around.
 - A scene can say where to look instead: `focus: { '1:3': 240, '1:16': [120, 360] }`, columns of the 480 (several are visited in turn).
 - `node tools/square.js OUT_DIR ID` shows the square on every verse. `node test/camera.js` checks it.

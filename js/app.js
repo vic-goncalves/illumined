@@ -64,13 +64,41 @@
     canvas.style.width = `${w}px`;
     canvas.style.height = `${(w * D.H) / D.W}px`;
   }
-  // On a phone: the scene at its full height through a square window that follows whoever the verse is about. A verse at
-  // a time leaves room for the largest square; with the whole chapter below, the window is lower, and stays as wide.
+  // On a phone: the scene at its full height through a window that follows whoever the verse is about. A verse at a time,
+  // it is as wide as the page and up to a square; it gives up height, never below the whole scene, so that a long verse
+  // (or the note being written on it) is all in sight. With the whole chapter below, the window is lower.
   function fitWindow(column) {
     const frame = $('frame'), room = $('ruler').clientHeight || innerHeight; // the ruler doesn't change as the browser's bars come and go
-    const immersive = state.mode === 'immersive';
-    const h = Math.round(Math.min(column, Math.max(180, immersive ? room - $('bar').offsetHeight - (sideways.matches ? 44 : 262) : sideways.matches ? room - $('bar').offsetHeight - 44 : room * 0.4)));
-    const w = immersive ? h : Math.min(column, (h * D.W) / D.H);
+    const immersive = state.mode === 'immersive', aside = sideways.matches, el = state.verseEls[state.verse - 1];
+    if (immersive && !aside && el) { easeWindow(column, Math.round(Math.max((column * D.H) / D.W, Math.min(column, room - around(el))))); return; }
+    cancelAnimationFrame(easing); easing = 0; aim = '';
+    const h = Math.round(Math.min(column, Math.max(180, aside ? room - $('bar').offsetHeight - 44 : room * 0.4)));
+    setWindow(immersive ? h : Math.min(column, (h * D.W) / D.H), h);
+  }
+  // Everything on the screen that isn't the picture. A short verse counts as three lines, so the picture stays
+  // square and still from one to the next.
+  function around(el) {
+    const line = parseFloat(getComputedStyle(el).lineHeight), note = $('text').querySelector('.note-inline.near'), writing = !!selEl;
+    const words = Math.max(el.offsetHeight, writing ? 0 : line * 3 + 10) + (note && !writing ? Math.min(note.offsetHeight, 64) + 12 : 0);
+    return $('bar').offsetHeight + 8 + $('stage').querySelector('.caption').offsetHeight + 6 + words + (writing ? $('tools').offsetHeight + 40 : document.querySelector('.stepper').offsetHeight + 10);
+  }
+  let easing = 0, aim = '';
+  function easeWindow(w, h) {
+    const to = `${w} ${h}`, frame = $('frame'), h0 = frame.offsetHeight;
+    if (to === aim) { if (!easing) setWindow(w, h); return; }
+    const calm = !aim || reduced.matches || !!selEl || Math.abs(frame.offsetWidth - w) > 1;
+    aim = to;
+    cancelAnimationFrame(easing); easing = 0;
+    if (calm) { setWindow(w, h); return; }
+    const start = performance.now();
+    easing = requestAnimationFrame(function turn(now) {
+      const k = Math.min(1, Math.max(0, (now - start) / 380)), e = 1 - (1 - k) ** 3;
+      setWindow(w, h0 + (h - h0) * e);
+      easing = k < 1 ? requestAnimationFrame(turn) : 0;
+    });
+  }
+  function setWindow(w, h) {
+    const frame = $('frame');
     zoom = h / D.H;
     rows = D.H;
     columns = w / zoom;
@@ -158,6 +186,7 @@
     if (v >= 1 && v <= state.verseEls.length) keyVerse(v); else step(dir);
   }
   let from = null;
+  let turning = null; // where a finger went down on the words
   const along = (e) => (lying() ? [e.clientY, -e.clientX] : [e.clientX, e.clientY]); // as the reader sees it
   $('frame').addEventListener('pointerdown', (e) => { from = small() || isWide() ? (e.isPrimary && !e.target.closest('button') ? along(e) : null) : null; });
   $('frame').addEventListener('pointerup', (e) => {
@@ -168,6 +197,15 @@
     else if (isWide() && Math.hypot(dx, dy) < 12) turnVerse(x < Math.max(innerWidth, innerHeight) / 3 ? -1 : 1);
   });
   $('frame').addEventListener('pointercancel', () => { from = null; });
+  // the words turn the same way, a verse at a time
+  $('reader').addEventListener('pointerdown', (e) => { turning = small() && state.mode === 'immersive' && !selEl && e.isPrimary && e.pointerType !== 'mouse' && !e.target.closest('button') ? [e.clientX, e.clientY] : null; });
+  $('reader').addEventListener('pointerup', (e) => {
+    if (!turning) return;
+    const dx = e.clientX - turning[0], dy = e.clientY - turning[1];
+    turning = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5 && !String(getSelection())) turnVerse(dx < 0 ? 1 : -1);
+  });
+  $('reader').addEventListener('pointercancel', () => { turning = null; });
 
   new ResizeObserver(fitCanvas).observe($('stage'));
   addEventListener('resize', fitCanvas);
@@ -341,7 +379,7 @@
     renderFlag();
     $('step-back').disabled = v === 1 && !neighbour(-1);
     if (!def) { closeWide(); return; }
-    if (!hadScene) fitCanvas();
+    if (!hadScene || (small() && state.mode === 'immersive')) fitCanvas(); // the picture makes room for the verse
     const ref = `${state.chapter}:${v}`;
     const refs = B.refs(seg);
     const index = refs.indexOf(ref);
@@ -537,7 +575,7 @@
       try { await navigator.clipboard.writeText(Flags.text()); toast('Copied the flagged scenes'); } catch { toast('The browser would not copy'); }
     },
     view: () => view,
-    modes: () => MODES.map((m) => [m, ...MODE_ABOUT[m]]),
+    modes: () => MODES.map((m) => [m, ...((small() && MODE_ABOUT_SMALL[m]) || MODE_ABOUT[m])]),
     mode: () => state.mode,
     setMode,
     saveCopy() {
@@ -661,8 +699,14 @@
     autosize(ta);
     ta.focus({ preventScroll: true });
     ta.setSelectionRange(ta.value.length, ta.value.length);
-    if (small()) $('tools').scrollIntoView({ block: 'nearest' });
+    if (small()) { if (state.def) fitCanvas(); $('tools').scrollIntoView({ block: 'nearest' }); }
   }
+  // the keyboard has come up over the page: keep what is being written above it
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => {
+    if (!selEl || !small()) return;
+    const under = $('tools').getBoundingClientRect().bottom + 8 - visualViewport.offsetTop - visualViewport.height;
+    if (under > 0) scrollBy(0, under);
+  });
   function closeTools() {
     if (!selEl) return;
     const el = selEl;
@@ -671,6 +715,7 @@
     el.classList.remove('selected');
     document.body.append($('tools'));
     paintNotes();
+    if (small() && state.mode === 'immersive') { scrollTo(0, 0); if (state.def) fitCanvas(); }
   }
   function markSwatch(color) {
     for (const b of $('tools').querySelectorAll('[data-color]')) b.setAttribute('aria-pressed', String(b.dataset.color === color));
@@ -791,6 +836,7 @@
   // ------------------------------------------------------------ view: how the page looks and turns
   const VIEW_KEY = 'illumined.view';
   const MODE_ABOUT = { immersive: ['Immersive', 'One verse at a time, under its scene'], read: ['Read', 'Scroll the whole chapter beside the scene'], study: ['Study', 'The chapter beside your notes'] };
+  const MODE_ABOUT_SMALL = { read: ['Read', 'The whole chapter, under its scene'], study: ['Study', 'The chapter and your notes, without the scene'] };
   const view = Object.assign({ size: 100, dark: false }, stored(VIEW_KEY, {}));
   function applyView() {
     document.documentElement.style.setProperty('--text-scale', view.size / 100);
@@ -836,7 +882,7 @@
     await Promise.all([...new Set(entries.map((e) => e.code))].map((code) => B.load(code)));
 
     if (!entries.length) {
-      body.innerHTML = `<div class="notes-empty"><p>No notes yet.</p><p>Use the pencil beside a verse, or select words to highlight them. Your notes gather here.</p></div>`;
+      body.innerHTML = `<div class="notes-empty"><p>No notes yet.</p><p>Tap a verse and then the pencil beside it, or select words to highlight them. Your notes gather here.</p></div>`;
     } else {
       const search = document.createElement('input');
       search.type = 'search';

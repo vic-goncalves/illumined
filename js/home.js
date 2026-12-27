@@ -172,7 +172,7 @@
     for (const i of plan.items) if (!i.doneAt && !now.includes(i)) later.set(days.get(i.id), [...(later.get(days.get(i.id)) || []), i]);
     const left = now.filter((i) => !i.doneAt).length, tomorrow = Plans.addDays(today, 1);
     body.append(h('p', { className: 'quiet', textContent: `${done === total ? '✓ Finished · ' : ''}${done} of ${total} read${last ? ` · finishes ${show(last, { month: 'long', day: 'numeric', year: 'numeric' })}` : ''}` }));
-    if (now.length) body.append(dayCard(app, now, 'Today', `${date(today, today)} · ${left ? `${plural(left, 'chapter')} to read` : '✓ Done'}`, null, next && button('Read', () => app.read(next), 'btn primary', { id: 'read-today', ariaLabel: `Read ${B.rangeLabel(next)}` })));
+    if (now.length) body.append(dayCard(app, now, 'Today', `${date(today, today)} · ${left ? plural(left, 'chapter') : '✓ Done'}`, null, next && button('Read', () => app.read(next), 'btn primary', { id: 'read-today', ariaLabel: `Read ${B.rangeLabel(next)}` })));
     for (const [day, items] of [...later].slice(0, showAll ? later.size : 3)) body.append(day === tomorrow ? plainDay(app, items, 'Tomorrow', date(day, today)) : plainDay(app, items, date(day, today), ''));
     if (showAll && before.length) body.append(plainDay(app, before, 'Already read', plural(before.length, 'chapter')));
     if (!showAll && (later.size > 3 || before.length)) body.append(button(`Show all ${total}`, () => { showAll = true; app.redraw(); }, 'btn ghost more'));

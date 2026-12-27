@@ -172,7 +172,7 @@ canvas { display: block; max-width: 100%; image-rendering: pixelated; image-rend
 .frame:fullscreen, .wide .frame { overflow: hidden; }
 body.idle :is(.pause, .expand):not(:focus-visible) { opacity: 0; pointer-events: none; }
 .idle .frame:fullscreen { cursor: none; }
-.window :is(.pause, .expand) { top: 10px; bottom: auto; } /* in the sky: people stand at the bottom */
+.window :is(.pause, .expand) { top: 8px; bottom: auto; } /* in the sky: people stand at the bottom */
 .window .flag, .wide .flag { left: 12px; right: auto; }
 .ruler { position: fixed; top: 0; width: 0; height: 100svh; visibility: hidden; pointer-events: none; }
 .when-wide, .wide .when-small { display: none; }
@@ -446,7 +446,7 @@ body.no-scene:not(.by-keys) .v.reading .vn { color: var(--faint); }
 }
 .notes-search:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
 .notes-search:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.notes-search::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; background: center / 10px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1l-8 8' stroke='%236b6359' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+:is(.notes-search, #find)::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; background: center / 10px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1l-8 8' stroke='%236b6359' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .note-group { margin: 14px 0 4px; font-family: var(--sans); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .note-item { display: grid; grid-template-columns: 10px 1fr; column-gap: 12px; margin: 0 -10px 2px; width: calc(100% + 20px); }
 .note-item::before { content: ""; grid-row: span 3; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--accent); }
@@ -586,6 +586,7 @@ dialog::backdrop { background: rgba(26, 22, 18, 0.28); backdrop-filter: blur(2px
 dialog[open] { display: flex; flex-direction: column; height: min(88vh, 940px); }
 .picker-head { display: flex; gap: 8px; padding: 16px 16px 10px 24px; }
 #find { flex: 1; font-size: 1.05rem; }
+#find:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .chapters-head { display: flex; align-items: center; gap: 8px; margin: 6px 0 6px -12px; }
 .chapters-head h2 { margin: 0; font-weight: normal; font-size: 1.3rem; }
 .found { display: block; width: calc(100% + 20px); margin: 0 -10px; padding: 9px 10px; border-radius: 10px; text-align: left; line-height: 1.5; }
@@ -636,7 +637,14 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .dot { width: 7px; height: 7px; }
   .reader { padding: 16px 0; margin: 0 auto; }
   .page { padding: 24px 22px 28px 26px; border-radius: var(--radius); }
-  .v-add { right: -14px; opacity: 0.8; }
+  /* the box above already names the chapter: its title is enough */
+  .running-head { display: none; }
+  .chapter-head { margin: 4px 0 20px; }
+  .chapter-num { font-size: 1.7rem; }
+  .chapter-num::after { margin-top: 12px; }
+  /* nothing shows through the bar, and it is one surface with the picture under it */
+  .bar { background: var(--bg); backdrop-filter: none; }
+  body:not(.at-home) .bar { border-color: transparent; box-shadow: none; }
   .brand { display: none; }
   .bar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 2px; padding: 0 8px 0 12px; }
   .place { gap: 2px; }
@@ -647,15 +655,16 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .passage kbd { display: none; }
   .bar-actions button { padding: 10px 8px; }
   .tools-row { flex-wrap: wrap; }
-  .pause { opacity: 1; }
-  .pause { right: 54px; }
-  .expand { opacity: 1; right: 10px; }
-  .pause, .expand { bottom: 10px; width: 38px; height: 38px; }
+  .pause { right: 50px; }
+  .expand { right: 8px; }
+  .pause, .expand { bottom: 8px; width: 38px; height: 38px; border-radius: 50%; opacity: 1; background: rgba(20, 16, 12, 0.42); backdrop-filter: none; }
+  .pause svg, .expand svg { width: 14px; height: 14px; }
   /* the page below says the same words */
   .frame:not(:fullscreen, .wide .frame) .verse-overlay, .moment { display: none; }
   /* no box round the verse being read: its darker words are enough. A highlight keeps its colour */
   .v.reading { border-left-color: transparent; }
   .v:is(.reading, :hover):not(.hl-gold, .hl-rose, .hl-sage, .hl-sky) { background-color: transparent; }
+  .v.selected { box-shadow: none; }
   /* scrolling shows no pencil: it comes to a verse that was tapped, in the page's margin, so the words never move */
   .v-add, .v-add:hover { display: none; right: -6px; width: 44px; height: 44px; margin-top: -8px; padding-right: 4px; justify-items: end; background: none; box-shadow: none; color: var(--accent); transform: none; opacity: 1; }
   .v:is(.picked.reading, .selected) .v-add { display: grid; background: none; color: var(--accent); }
@@ -670,6 +679,10 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .tiles { grid-template-columns: 1fr 1fr; }
   .plan-row { padding: 14px 16px; gap: 14px; }
   .plan-row.plain { padding: 0 16px; }
+  /* the pictures of the views, as they are here: one thing under another */
+  .mode-art.read { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .mode-art.study { grid-template-columns: 1fr; grid-template-rows: 1fr 9px; }
+  .mode-art.study i:last-child { height: auto; }
   .drawer { box-shadow: none; }
   dialog[open] { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border-radius: 0; }
   .picker-head { padding: 12px 8px 8px 16px; }
@@ -736,6 +749,10 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .at-home .bar { grid-template-columns: minmax(0, 1fr); padding: env(safe-area-inset-top) 16px 0; backdrop-filter: none; background: var(--bg); }
   .at-home .passage { width: 100%; justify-content: flex-start; }
   .at-home .place { width: 100%; }
+  /* Settings: the title and its Done on one line, as quiet as the tabs below */
+  #close-settings { margin-top: 10px; background: none; color: var(--accent); padding-right: 4px; }
+  /* the kinds of book, two by two */
+  .narrow.wide > div > .pills { display: grid; grid-template-columns: 1fr 1fr; }
   .at-home .bar-actions { position: fixed; justify-self: stretch; z-index: 21; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
   .at-home .bar-actions button, .at-home .bar-actions .badge { position: relative; display: flex; flex-direction: column; gap: 3px; width: auto; height: 50px; margin: 0; padding: 4px 0; border-radius: 12px; font-family: var(--sans); font-size: 0.7rem; font-weight: 500; color: var(--muted); align-self: stretch; align-items: center; }
   .at-home .bar-actions [aria-current] { color: var(--accent); background: none; }
@@ -761,10 +778,16 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
 
   /* a verse at a time: as much of it as fits in sight, fading out above the buttons when there is more */
   [data-mode="immersive"] .stage { padding-bottom: 0; }
-  [data-mode="immersive"] .reader { padding-top: 6px; }
+  [data-mode="immersive"] .reader { padding-top: 6px; touch-action: pan-y; }
+  /* back is an arrow, so that the way on has the width of a thumb */
+  .step-name { display: none; }
+  [data-mode="immersive"] .v.reading { margin-top: 0; }
+  [data-mode="immersive"] #step-back { width: 56px; padding: 8px 0; }
+  [data-mode="immersive"] #step-note { padding: 8px 22px; }
   [data-mode="immersive"]:not(.no-scene) .v.reading { font-size: calc(1.26rem * var(--text-scale)); line-height: 1.52; }
   [data-mode="immersive"] .stepper::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; margin-bottom: 1px; pointer-events: none; background: linear-gradient(to top, var(--bg), transparent); }
   [data-mode="immersive"]:has(#text .verse-tools) .stepper { display: none; } /* writing needs the room, and the keyboard is up */
+  [data-mode="immersive"]:has(#text .verse-tools) .reader { padding-bottom: 16px; }
   .verse-tools { scroll-margin: calc(var(--bar-h) + 12px) 0 16px; }
 
   /* anything smaller and an iPhone zooms the page to type in it */
@@ -783,7 +806,20 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   body:not(.no-scene):is([data-mode="immersive"], [data-mode="read"]) .layout { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 20px; padding: 0 16px; }
   body:not(.no-scene) .stage, [data-mode="immersive"]:not(.no-scene) .stage { position: sticky; top: var(--bar-h); width: 100%; height: auto; padding: 4px 0 0; border: 0; }
   body:not(.no-scene) .stage .progress { display: none; }
+  .meta { display: flex; gap: 5px; white-space: nowrap; }
+  .meta #seg-title { overflow: hidden; text-overflow: ellipsis; }
+  .meta .where, .meta .sep { display: none; }
+  .meta #seg-ref { margin-left: auto; }
   [data-mode="immersive"]:not(.no-scene) .page { padding: 0 4px; }
   [data-mode="immersive"]:not(.no-scene) .reader { width: 100%; padding: 4px 0 0; }
   [data-mode="immersive"]:not(.no-scene) .stepper { position: sticky; bottom: 0; padding: 8px 0; }
+}
+
+/* a finger doesn't hover: without this, whatever was tapped last stays tinted */
+@media (hover: none) {
+  .btn.primary:hover { opacity: 1; }
+  .btn:not(.primary):hover { background: var(--paper); }
+  .ghost:hover, .bar-actions button:hover, #open-view:not([aria-expanded="true"]):hover { background: none; }
+  .btn:active { opacity: 0.8; }
+  :is(.expand, .pause):hover { background: rgba(20, 16, 12, 0.42); transform: none; }
 }

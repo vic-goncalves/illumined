@@ -234,13 +234,21 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   assert(await phone.isVisible('.note-inline'), 'the phone has no side panel, so the note belongs under its verse');
   await shot(phone, 'phone-study');
 
-  // on a phone the scene is a square window onto the whole picture, which keeps its shape and always fills it
+  // on a phone the scene is a window onto the whole picture, which keeps its shape and always fills it: a square over a
+  // short verse, and lower over a long one, so that the verse is all in sight
   const small = await open({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }, '#MAR.4.38');
   await mode(small, 'immersive');
   await small.waitForTimeout(600);
   const box = () => small.evaluate(() => { const r = (id) => { const q = document.getElementById(id).getBoundingClientRect(); return { l: q.left, r: q.right, w: q.width, h: q.height }; }; return { frame: r('frame'), scene: r('scene') }; });
   const { frame, scene } = await box();
-  assert(frame.w <= 358 && frame.w > 300 && Math.abs(frame.w - frame.h) < 1, `not a square inside the margins: ${frame.w} x ${frame.h}`);
+  assert(Math.abs(frame.w - 358) < 1 && frame.h <= frame.w + 1 && frame.h >= (frame.w * 9) / 16 - 1, `not as wide as the page, or the wrong shape: ${frame.w} x ${frame.h}`);
+  const spare = await small.evaluate(() => document.querySelector('.stepper').getBoundingClientRect().top - document.querySelector('.v.reading').getBoundingClientRect().bottom);
+  assert(spare >= 0, `the verse is under the buttons by ${-spare}`);
+  const tall = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, '#MAR.4.38');
+  await tall.waitForTimeout(600);
+  const square = await tall.$eval('#frame', (el) => [el.offsetWidth, el.offsetHeight]);
+  assert(Math.abs(square[0] - square[1]) <= 1, `room for a square, but it is ${square}`);
+  await tall.close();
   assert(Math.abs(scene.w / scene.h - 480 / 270) < 0.01, `the scene is stretched: ${scene.w} x ${scene.h}`);
   assert(scene.l <= frame.l + 0.6 && scene.r >= frame.r - 0.6, 'the picture does not fill its window');
   // full screen lies on its side while the phone is upright, and covers the screen; taps turn the verse
