@@ -653,6 +653,9 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .pause, .expand { bottom: 10px; width: 38px; height: 38px; }
   /* the page below says the same words */
   .frame:not(:fullscreen, .wide .frame) .verse-overlay, .moment { display: none; }
+  /* no box round the verse being read: its darker words are enough. A highlight keeps its colour */
+  .v.reading { border-left-color: transparent; }
+  .v:is(.reading, :hover):not(.hl-gold, .hl-rose, .hl-sage, .hl-sky) { background-color: transparent; }
   /* scrolling shows no pencil: it comes to a verse that was tapped, in the page's margin, so the words never move */
   .v-add, .v-add:hover { display: none; right: -6px; width: 44px; height: 44px; margin-top: -8px; padding-right: 4px; justify-items: end; background: none; box-shadow: none; color: var(--accent); transform: none; opacity: 1; }
   .v:is(.picked.reading, .selected) .v-add { display: grid; background: none; color: var(--accent); }
