@@ -1,6 +1,6 @@
 # Where things stand
 
-For whoever picks this up next, in a fresh session. Updated 23 December 2026. Keep it under a page.
+For whoever picks this up next, in a fresh session. Updated 27 December 2026. Keep it under a page.
 
 ## Start here
 - Work from **`main`**: it has everything. GitHub Pages builds the live site from `claude/peaceful-cray-q05qus`; `tools/deploy.sh` pushes to both, so they stay the same.
@@ -12,7 +12,7 @@ For whoever picks this up next, in a fresh session. Updated 23 December 2026. Ke
 - Keep going without stopping to ask, deploy each finished story, and use several painters for books that don't touch each other.
 
 ## Live
-Matthew 9-11, 12:1-21, 13 and 14; Luke 1-2; John 1-5; Acts 1-4; Revelation 1-7 (besides Genesis, Jonah, parts of Exodus and Leviticus, and the older Matthew 1-8).
+Matthew 9-11, 12:1-21, 13 and 14; Luke 1-2; John 1-5; Acts 1-4; Revelation 1-7 (besides Genesis, Jonah, Isaiah 45, parts of Exodus and Leviticus, and the older Matthew 1-8).
 `SCENES.md` has the full checklist.
 
 ## Next

@@ -235,6 +235,8 @@ Bible.outline = {
     ['13:1', 'Oracles Against the Nations', 'Judgment on Babylon, Egypt and others.'],
     ['36:1', 'Hezekiah and Assyria', 'Jerusalem is delivered from the Assyrian army.'],
     ['40:1', 'Comfort Ye My People', 'God the Creator promises to bring his people home.'],
+    ['45:1', 'Cyrus and the Gates of Brass', 'God calls Cyrus by name to free the captives: every knee shall bow to him.', 'cyrus'],
+    ['46:1', 'The Fall of Babylon', 'Babylon’s idols are carried away, and the LORD calls his people out.'],
     ['52:13', 'The Suffering Servant', 'The servant wounded for our transgressions.'],
     ['55:1', 'New Heavens and a New Earth', 'An invitation to all, and the promise of renewal.'],
   ],
