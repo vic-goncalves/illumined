@@ -653,12 +653,10 @@ mark { color: inherit; background: var(--hl-gold); border-radius: 3px; }
   .pause, .expand { bottom: 10px; width: 38px; height: 38px; }
   /* the page below says the same words */
   .frame:not(:fullscreen, .wide .frame) .verse-overlay, .moment { display: none; }
-  /* the pencil belongs to the verse being read, inside its own margin */
-  .v-add { display: none; right: 4px; opacity: 1; }
-  .v.reading { padding-right: 40px; }
-  .v.reading .v-add { display: grid; width: 32px; height: 32px; }
-  [data-mode="immersive"] .v.reading { padding-right: 16px; }
-  [data-mode="immersive"] .v.reading .v-add { display: none; } /* Note is under the thumb already */
+  /* scrolling shows no pencil: it comes to a verse that was tapped, in the page's margin, so the words never move */
+  .v-add, .v-add:hover { display: none; right: -6px; width: 44px; height: 44px; margin-top: -8px; padding-right: 4px; justify-items: end; background: none; box-shadow: none; color: var(--accent); transform: none; opacity: 1; }
+  .v:is(.picked.reading, .selected) .v-add { display: grid; background: none; color: var(--accent); }
+  [data-mode="immersive"] .v .v-add { display: none !important; } /* Note is under the thumb already */
   .tool-range { order: -1; width: 100%; }
   .hero { min-height: 52vh; }
   .hero.plain { min-height: 0; }

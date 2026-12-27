@@ -330,6 +330,7 @@
     const seg = B.segmentAt(state.code, state.chapter, v);
     const def = (seg && scenes.get(seg.scene)) || null;
     state.verseEls.forEach((el) => el.classList.toggle('reading', Number(el.dataset.v) === v));
+    state.verseEls.forEach((el) => { if (Number(el.dataset.v) !== v) el.classList.remove('picked'); });
     // stories without a painted scene are just the page, on its own
     const hadScene = !!state.def, prevSeg = state.seg;
     document.body.classList.toggle('no-scene', !def);
@@ -722,6 +723,7 @@
     if (!el || String(getSelection())) return;
     closeTools();
     goVerse(Number(el.dataset.v), true);
+    for (const v of state.verseEls) v.classList.toggle('picked', v === el); // on a phone, this brings its pencil
   });
   $('text').addEventListener('keydown', (e) => {
     const el = e.target.closest('.v');
